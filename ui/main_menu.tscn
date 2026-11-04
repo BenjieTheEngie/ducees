@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://b4jilrmsgfmpg"]
+
+[ext_resource type="Script" uid="uid://bdnwhem4frcmg" path="res://ui/main_menu.gd" id="1_script"]
+
+[node name="MainMenu" type="Control" unique_id=1254642539]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+game_scene_path = "uid://l2llowo20bqw"
+
+[node name="Background" type="ColorRect" parent="." unique_id=840622489]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0588, 0.0824, 0.1176, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=2064541190]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuContent" type="VBoxContainer" parent="CenterContainer" unique_id=1923409718]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="CenterContainer/MenuContent" unique_id=764793280]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.775, 0.278, 1)
+theme_override_font_sizes/font_size = 52
+text = "SUPER MARKET DASH"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/MenuContent" unique_id=146354381]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.89, 0.93, 1)
+theme_override_font_sizes/font_size = 20
+text = "Race. Shop. Cause chaos."
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="CenterContainer/MenuContent" unique_id=1107671296]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "START SHOPPING"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MenuContent" unique_id=1340701106]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "QUIT"

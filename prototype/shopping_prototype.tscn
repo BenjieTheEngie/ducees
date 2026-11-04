@@ -1,0 +1,155 @@
+[gd_scene format=3 uid="uid://l2llowo20bqw"]
+
+[ext_resource type="PackedScene" uid="uid://bw0cu3mfc4ani" path="res://level.tscn" id="1_level"]
+[ext_resource type="Script" uid="uid://bjtxn5ter3whq" path="res://prototype/shopping_round.gd" id="2_round"]
+[ext_resource type="Script" uid="uid://b4dn8831ep3ng" path="res://prototype/grocery_pickup.gd" id="3_pickup"]
+[ext_resource type="Script" uid="uid://ck3nxcsxc21c1" path="res://prototype/checkout_zone.gd" id="4_checkout"]
+[ext_resource type="PackedScene" uid="uid://bux11hjd7ry6l" path="res://addons/Assets/Poly-Survival Food/Prefab/SM_Bread_Black.prefab.scn" id="5_172cq"]
+[ext_resource type="PackedScene" uid="uid://c4h5lmbew73w1" path="res://addons/Assets/Poly-Survival Food/Prefab/SM_Fried_Egg.prefab.scn" id="6_3ve82"]
+[ext_resource type="PackedScene" uid="uid://bdga3bo3gr63i" path="res://addons/Assets/Poly-Survival Food/Prefab/SM_Banana_Raw.prefab.scn" id="6_c1nty"]
+[ext_resource type="PackedScene" uid="uid://b8fl56kvifr0w" path="res://addons/Assets/Poly-Survival Food/Prefab/SM_Milk.prefab.scn" id="6_sb1jj"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myue2"]
+size = Vector3(0.5, 0.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_172cq"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
+radius = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pickup"]
+albedo_color = Color(0.98, 0.66, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pickup"]
+size = Vector3(0.55, 0.55, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_checkout"]
+size = Vector3(4, 2, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_checkout"]
+size = Vector3(4, 0.04, 2)
+
+[node name="ShoppingPrototype" type="Node3D" unique_id=681397560]
+
+[node name="Level" parent="." unique_id=142521280 instance=ExtResource("1_level")]
+
+[node name="RoundManager" type="Node" parent="." unique_id=1817916266 node_paths=PackedStringArray("status_label")]
+script = ExtResource("2_round")
+status_label = NodePath("../HUD/StatusLabel")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=689716136]
+
+[node name="StatusLabel" type="Label" parent="HUD" unique_id=2651874]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 580.0
+offset_bottom = 270.0
+theme_override_font_sizes/font_size = 24
+text = "Preparing grocery list..."
+
+[node name="Milk" type="Area3D" parent="." unique_id=1478800950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4)
+collision_layer = 0
+script = ExtResource("3_pickup")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Milk" unique_id=9890239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30167162, 0, -0.18216896)
+shape = SubResource("BoxShape3D_myue2")
+
+[node name="SM_Milk" parent="Milk" unique_id=1970756641 instance=ExtResource("6_sb1jj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32629815, 0.06013441, -0.18960714)
+
+[node name="Label3D" type="Label3D" parent="Milk" unique_id=1142828854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+text = "MILK"
+font_size = 48
+
+[node name="Bread" type="Area3D" parent="." unique_id=564463343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, -7)
+collision_layer = 0
+script = ExtResource("3_pickup")
+item_id = &"Bread"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bread" unique_id=916140090]
+shape = SubResource("BoxShape3D_172cq")
+
+[node name="SM_Bread_Black" parent="Bread" unique_id=284720406 instance=ExtResource("5_172cq")]
+
+[node name="Label3D" type="Label3D" parent="Bread" unique_id=1948156623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+text = "BREAD"
+font_size = 48
+
+[node name="Eggs" type="Area3D" parent="." unique_id=1414522876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1, -10)
+collision_layer = 0
+script = ExtResource("3_pickup")
+item_id = &"Eggs"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Eggs" unique_id=1981939137]
+shape = SubResource("SphereShape3D_pickup")
+
+[node name="SM_Fried_Egg" parent="Eggs" unique_id=895192513 instance=ExtResource("6_3ve82")]
+
+[node name="Label3D" type="Label3D" parent="Eggs" unique_id=1341446769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+text = "EGGS"
+font_size = 48
+
+[node name="Cereal" type="Area3D" parent="." unique_id=1913100738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -13)
+collision_layer = 0
+script = ExtResource("3_pickup")
+item_id = &"Cereal"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cereal" unique_id=1032252583]
+shape = SubResource("SphereShape3D_pickup")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Cereal" unique_id=1850848074]
+material_override = SubResource("StandardMaterial3D_pickup")
+mesh = SubResource("BoxMesh_pickup")
+
+[node name="Label3D" type="Label3D" parent="Cereal" unique_id=452029427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+text = "CEREAL"
+font_size = 48
+
+[node name="Bananas" type="Area3D" parent="." unique_id=630393226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1, -16)
+collision_layer = 0
+script = ExtResource("3_pickup")
+item_id = &"Bananas"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bananas" unique_id=2089330086]
+shape = SubResource("SphereShape3D_pickup")
+
+[node name="SM_Banana_Raw" parent="Bananas" unique_id=1280916061 instance=ExtResource("6_c1nty")]
+
+[node name="Label3D" type="Label3D" parent="Bananas" unique_id=1757760310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+text = "BANANAS"
+font_size = 48
+
+[node name="Checkout" type="Area3D" parent="." unique_id=838379837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -21)
+collision_layer = 0
+script = ExtResource("4_checkout")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Checkout" unique_id=1266592886]
+shape = SubResource("BoxShape3D_checkout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Checkout" unique_id=606694652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.97, 0)
+mesh = SubResource("BoxMesh_checkout")
+
+[node name="Label3D" type="Label3D" parent="Checkout" unique_id=2007446397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+pixel_size = 0.008
+billboard = 1
+text = "CHECKOUT"
+font_size = 72
