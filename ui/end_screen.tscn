@@ -32,12 +32,12 @@ grow_vertical = 2
 [node name="EndContent" type="VBoxContainer" parent="CenterContainer"]
 layout_mode = 2
 custom_minimum_size = Vector2(460, 0)
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="CenterContainer/EndContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.38, 1)
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 42
 text = "SHOPPING COMPLETE!"
 horizontal_alignment = 1
 
@@ -47,6 +47,20 @@ theme_override_colors/font_color = Color(0.90, 0.94, 0.92, 1)
 theme_override_font_sizes/font_size = 22
 text = "You made it to checkout."
 horizontal_alignment = 1
+
+[node name="RecordLabel" type="Label" parent="CenterContainer/EndContent"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.35, 1)
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="ReplayButton" type="Button" parent="CenterContainer/EndContent"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+theme_override_font_sizes/font_size = 23
+text = "SHOP AGAIN"
 
 [node name="MenuButton" type="Button" parent="CenterContainer/EndContent"]
 custom_minimum_size = Vector2(0, 60)

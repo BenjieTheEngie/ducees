@@ -1,11 +1,18 @@
 extends Node3D
 
+const Rules = preload("res://game/round_rules.gd")
+
 ## Reuse the existing level/player without changing the legacy prototype's spawn.
 @onready var player: CharacterBody3D = $Level/tmpPlayer
 @onready var spawn_point: Marker3D = $PlayerSpawn
+@onready var round_manager: Node = $RoundManager
 
 
 func _ready() -> void:
+	# Root _ready runs before the round manager's deferred list selection.
+	var mode: int = Rules.valid_mode(int(get_tree().get_meta(Rules.MODE_META, Rules.DEFAULT_MODE)))
+	round_manager.set("number_of_items", Rules.item_count(mode))
+	round_manager.set("record_mode", mode)
 	player.global_transform = spawn_point.global_transform
 	player.velocity = Vector3.ZERO
 	var cart: Node = player.get_node_or_null("CarriageArm/CarriageBody")

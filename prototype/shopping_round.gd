@@ -6,10 +6,15 @@ extends Node
 signal shopping_list_changed
 signal round_completed
 
+const Rules = preload("res://game/round_rules.gd")
+const Records = preload("res://game/round_records.gd")
+const SoundCues = preload("res://game/sound_cues.gd")
+
 @export_range(1, 10, 1) var number_of_items: int = 3
 @export var status_label: Label
 @export var show_unrequested_products: bool = false
 @export var show_location_hints: bool = true
+@export var record_mode: int = -1
 
 var required_items: Array[StringName] = []
 var collected_items: Dictionary = {}
@@ -23,10 +28,18 @@ var _paused_at_ms: int = -1
 var _paused_total_ms: int = 0
 var _last_display_tenth: int = -1
 var _hud_message: String = ""
+var _audio: AudioStreamPlayer
+var _pickup_cue: AudioStreamWAV
+var _denied_cue: AudioStreamWAV
 
 
 func _ready() -> void:
 	add_to_group("shopping_round")
+	_audio = AudioStreamPlayer.new()
+	_audio.volume_db = -9.0
+	add_child(_audio)
+	_pickup_cue = SoundCues.pickup_sound()
+	_denied_cue = SoundCues.denied_sound()
 	# Let every grocery Area3D join the tree before choosing the list.
 	call_deferred("_start_round")
 
@@ -106,17 +119,21 @@ func _elapsed_ms() -> int:
 
 
 func _format_elapsed(ms: int) -> String:
-	var minutes: int = floori(float(ms) / 60000.0)
-	var seconds: int = floori(float(ms % 60000) / 1000.0)
-	var tenths: int = floori(float(ms % 1000) / 100.0)
-	return "%02d:%02d.%d" % [minutes, seconds, tenths]
+	return Rules.format_time(ms)
+
+
+func _play_cue(cue: AudioStreamWAV) -> void:
+	if is_instance_valid(_audio):
+		_audio.stream = cue
+		_audio.play()
 
 
 func try_collect(item_id: StringName) -> bool:
-	if _round_started_ms < 0 or finished or not required_items.has(item_id) or collected_items.has(item_id):
+	if _round_started_ms < 0 or finished or _paused_at_ms >= 0 or not required_items.has(item_id) or collected_items.has(item_id):
 		return false
 
 	collected_items[item_id] = true
+	_play_cue(_pickup_cue)
 	shopping_list_changed.emit()
 	if collected_items.size() == required_items.size():
 		_update_hud("All groceries collected! Head to CHECKOUT.")
@@ -127,21 +144,31 @@ func try_collect(item_id: StringName) -> bool:
 
 
 func try_checkout() -> bool:
-	if _round_started_ms < 0 or finished:
+	if _round_started_ms < 0 or finished or _paused_at_ms >= 0:
 		return false
 
 	if required_items.is_empty() or collected_items.size() < required_items.size():
+		_play_cue(_denied_cue)
 		_update_hud("Still missing groceries! Return after collecting them.")
 		return false
 
 	var final_ms: int = _elapsed_ms()
 	finished = true
 	# SceneTree survives scene changes; the result is consumed by EndScreen.
+	var replay_path: String = ""
+	if get_tree().current_scene != null:
+		replay_path = get_tree().current_scene.scene_file_path
+	var record: Dictionary = {}
+	if record_mode >= 0:
+		record = Records.record_run(record_mode, final_ms, collected_items.size(), required_items.size())
 	get_tree().set_meta(RESULT_META, {
 		"time_text": _format_elapsed(final_ms),
 		"elapsed_ms": final_ms,
 		"collected": collected_items.size(),
-		"required": required_items.size()
+		"required": required_items.size(),
+		"record_mode": record_mode,
+		"record": record,
+		"replay_path": replay_path
 	})
 	_update_hud("YOU WIN! Shopping run complete.")
 	round_completed.emit()

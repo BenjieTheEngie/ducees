@@ -33,7 +33,7 @@ grow_vertical = 2
 [node name="MenuContent" type="VBoxContainer" parent="CenterContainer" unique_id=1923409718]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 15
 
 [node name="Title" type="Label" parent="CenterContainer/MenuContent" unique_id=764793280]
 layout_mode = 2
@@ -49,6 +49,18 @@ theme_override_font_sizes/font_size = 20
 text = "Race. Shop. Cause chaos."
 horizontal_alignment = 1
 
+[node name="ModeOption" type="OptionButton" parent="CenterContainer/MenuContent"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+
+[node name="BestTime" type="Label" parent="CenterContainer/MenuContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.89, 1)
+theme_override_font_sizes/font_size = 16
+text = "PERSONAL BEST: No completed run"
+horizontal_alignment = 1
+
 [node name="PlayButton" type="Button" parent="CenterContainer/MenuContent" unique_id=1107671296]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
@@ -60,3 +72,9 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "QUIT"
+
+[node name="Controls" type="Label" parent="CenterContainer/MenuContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "W/S Drive  |  A/D Steer  |  Mouse Look  |  Esc Pause"
+horizontal_alignment = 1
