@@ -29,7 +29,7 @@ def main():
         output = destination / name
         output.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / name, output)
-    for folder in ["store", "game", "ui", "assets/products", "tests"]:
+    for folder in ["store", "game", "ui", "assets/products", "tests", "network"]:
         shutil.copytree(root / folder, destination / folder, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns(".godot", "__pycache__"))
     proto = destination / "prototype"

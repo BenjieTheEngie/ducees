@@ -10,6 +10,7 @@ const MatchRecords = preload("res://game/match_records.gd")
 @onready var best_label: Label = $CenterContainer/MenuContent/BestTime
 @onready var play_button: Button = $CenterContainer/MenuContent/PlayButton
 @onready var practice_button: Button = $CenterContainer/MenuContent/PracticeButton
+@onready var multiplayer_button: Button = $CenterContainer/MenuContent/MultiplayerButton
 @onready var quit_button: Button = $CenterContainer/MenuContent/QuitButton
 
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	_update_best(selected)
 	play_button.pressed.connect(_on_play_pressed)
 	practice_button.pressed.connect(_on_practice_pressed)
+	multiplayer_button.pressed.connect(_on_multiplayer_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	play_button.grab_focus()
 
@@ -54,6 +56,12 @@ func _start_game(practice: bool) -> void:
 	var error: Error = get_tree().change_scene_to_file(game_scene_path)
 	if error != OK:
 		push_error("Failed to load shopping scene: %s (error %d)" % [game_scene_path, error])
+
+
+func _on_multiplayer_pressed() -> void:
+	var error: Error = get_tree().change_scene_to_file("res://network/NetworkGame.tscn")
+	if error != OK:
+		push_error("Cannot open party lobby: %d" % error)
 
 
 func _on_quit_pressed() -> void:

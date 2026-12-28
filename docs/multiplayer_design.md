@@ -1,7 +1,11 @@
-# Multiplayer architecture
+# Multiplayer architecture and first party prototype
 
-Target: peer-hosted four-player direct-IP games, one host-authoritative match clock and money score. Individual racers retain separate collection, checkout, delivery and order state. Initial order sequences use the same seed for fairness; the host awards payment only after a completed checkout and arrival at the outdoor loading bay. Equal earnings share the same finishing place.
+Main menu -> Multiplayer - Private Party. Host creates an ENet server (default UDP 24567); friends join using the host's LAN/direct IP and same port. Host starts with 2-4 connected players. Direct IP is not matchmaking or NAT traversal. Host firewall must permit the selected UDP port; use LAN first. No public service or cloud deployment is needed.
 
-The match authority is deliberately scene-independent and tested directly. Network clients must not send inventory, rewards, or arbitrary world positions; the eventual host simulates movement from bounded input and evaluates proximity to product/checkouts/delivery. The host can still cheat in a peer-hosted game; no promise of competitive anti-cheat or dedicated servers.
+## Authority
+Only the peer host simulates the racer CharacterBody3D from bounded throttle/yaw/pitch commands, tracks shared five-minute countdown, validates proximity to grocery pickups, checkout and loading bay, and awards cash. Identical seeded order sequences provide a provisional fairness rule; each player's collected groceries and earnings remain independent. Host sends visual snapshots around 20 Hz and final standings reliably. Equal earnings share a place. A stale input stops driving; duplicate commands are rejected. Disconnected clients are removed; host disconnect ends the match.
 
-Current scope: local direct-IP/LAN, not internet matchmaking, relay, NAT traversal, Steam integration or networked cart rigid-body physics. These are separate milestones. Offline modes stay available.
+## Prototype limits
+Remote carts are visuals attached to host-driven character bodies, not synchronized rigid bodies. No client prediction/interpolation, online wallet persistence, security against malicious hosts, relay/NAT traversal, Steam integration, player sabotage, or networked NPCs yet. The local solo and practice modes retain their separate existing cart physics and local wallet. Escape releases the mouse but does not pause a shared match. Human grocery-uniform models are original low-poly placeholders consistent with the notes.
+
+The next validation step is a two-process localhost integration test plus a manual LAN playtest with friends.

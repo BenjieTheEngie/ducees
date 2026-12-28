@@ -40,7 +40,7 @@ def check_active_resources():
     paths = [ROOT / p for p in ["project.godot", "level.tscn", "player.gd",
                                "carriage_body.gd", "prototype/shopping_round.gd",
                                "prototype/checkout_zone.gd"]]
-    for directory in ["store", "game", "ui", "assets/products", "tests"]:
+    for directory in ["store", "game", "ui", "assets/products", "tests", "network"]:
         paths.extend(p for p in (ROOT / directory).rglob("*") if p.suffix in {".gd", ".tscn"})
     for path in paths:
         check(path.is_file(), f"missing active file: {path.relative_to(ROOT)}")

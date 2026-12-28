@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://network/network_game.gd" id="1_net"]
+[ext_resource type="PackedScene" path="res://store/DuckeesStoreLayout.tscn" id="2_store"]
+[ext_resource type="PackedScene" path="res://store/StoreStock.tscn" id="3_stock"]
+[ext_resource type="PackedScene" path="res://store/DeliveryBay.tscn" id="4_bay"]
+[ext_resource type="Texture2D" path="res://textures/tiles.png" id="5_tiles"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+albedo_texture = ExtResource("5_tiles")
+uv1_scale = Vector3(100, 100, 100)
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector2(83, 83)
+
+[sub_resource type="WorldBoundaryShape3D" id="FloorShape"]
+
+[sub_resource type="BoxMesh" id="CheckoutPlate"]
+size = Vector3(2.2, 0.025, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="CheckoutMaterial"]
+albedo_color = Color(0.24, 0.63, 0.36, 1)
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+bg_color = Color(0.055, 0.075, 0.095, 0.94)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 18.0
+content_margin_right = 18.0
+content_margin_top = 14.0
+content_margin_bottom = 14.0
+
+[node name="NetworkGame" type="Node3D"]
+script = ExtResource("1_net")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-62, -35, 0)
+light_energy = 1.1
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Store" parent="." instance=ExtResource("2_store")]
+
+[node name="Stock" parent="." instance=ExtResource("3_stock")]
+
+[node name="DeliveryBay" parent="." instance=ExtResource("4_bay")]
+
+[node name="Racers" type="Node3D" parent="."]
+
+[node name="LobbyCamera" type="Camera3D" parent="."]
+position = Vector3(14, 20, 22)
+rotation_degrees = Vector3(-44, 22, 0)
+current = true
+
+[node name="CheckoutOne" type="Node3D" parent="."]
+position = Vector3(11.85, 1.05, -7)
+
+[node name="Plate" type="MeshInstance3D" parent="CheckoutOne"]
+position = Vector3(0, -1.03, 0)
+mesh = SubResource("CheckoutPlate")
+material_override = SubResource("CheckoutMaterial")
+
+[node name="Marker" type="Label3D" parent="CheckoutOne"]
+position = Vector3(0, 1.05, 0)
+billboard = 1
+text = "CHECKOUT 1"
+font_size = 64
+pixel_size = 0.008
+outline_size = 8
+
+[node name="CheckoutTwo" type="Node3D" parent="."]
+position = Vector3(16.05, 1.05, -7)
+
+[node name="Plate" type="MeshInstance3D" parent="CheckoutTwo"]
+position = Vector3(0, -1.03, 0)
+mesh = SubResource("CheckoutPlate")
+material_override = SubResource("CheckoutMaterial")
+
+[node name="Marker" type="Label3D" parent="CheckoutTwo"]
+position = Vector3(0, 1.05, 0)
+billboard = 1
+text = "CHECKOUT 2"
+font_size = 64
+pixel_size = 0.008
+outline_size = 8
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Lobby" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="UI/Lobby"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.04, 0.07, 0.75)
+
+[node name="Center" type="CenterContainer" parent="UI/Lobby"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="UI/Lobby/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Content" type="VBoxContainer" parent="UI/Lobby/Center/Panel"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
+text = "DUCKEES PARTY"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+autowrap_mode = 2
+text = "Private direct-IP multiplayer (2-4 players)"
+horizontal_alignment = 1
+
+[node name="Address" type="LineEdit" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+text = "127.0.0.1"
+placeholder_text = "Host IP address"
+
+[node name="Port" type="SpinBox" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+min_value = 1024
+max_value = 65535
+value = 24567
+prefix = "UDP port:"
+
+[node name="Mode" type="OptionButton" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+
+[node name="Host" type="Button" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "HOST GAME"
+
+[node name="Join" type="Button" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "JOIN GAME"
+
+[node name="Start" type="Button" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "START MATCH"
+
+[node name="Back" type="Button" parent="UI/Lobby/Center/Panel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "BACK TO MAIN MENU"
+
+[node name="HUD" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 380.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Status" type="Label" parent="UI/HUD/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 2
+text = "Waiting for host..."
+
+[node name="Leave" type="Button" parent="UI/HUD"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -154.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 58.0
+text = "LEAVE MATCH"
+
+[node name="Results" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Shade" type="ColorRect" parent="UI/Results"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.04, 0.07, 0.85)
+
+[node name="Center" type="CenterContainer" parent="UI/Results"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="UI/Results/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Content" type="VBoxContainer" parent="UI/Results/Center/Panel"]
+layout_mode = 2
+custom_minimum_size = Vector2(500, 0)
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="UI/Results/Center/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
+text = "FINAL STANDINGS"
+horizontal_alignment = 1
+
+[node name="Standings" type="Label" parent="UI/Results/Center/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="Menu" type="Button" parent="UI/Results/Center/Panel/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+text = "RETURN TO MAIN MENU"

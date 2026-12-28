@@ -73,6 +73,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "PRACTICE - ONE ORDER"
 
+[node name="MultiplayerButton" type="Button" parent="CenterContainer/MenuContent"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "MULTIPLAYER - PRIVATE PARTY"
+
 [node name="QuitButton" type="Button" parent="CenterContainer/MenuContent" unique_id=1340701106]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
