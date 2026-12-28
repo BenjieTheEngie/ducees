@@ -1,0 +1,820 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://store/props/DuckeesSupermarketShelf.tscn" id="1_shelf"]
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereMesh" id="Sphere"]
+radius = 0.5
+height = 1.0
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="Cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.18, 0.23, 0.27, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_metal"]
+albedo_color = Color(0.37, 0.45, 0.49, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_freezer"]
+albedo_color = Color(0.29, 0.64, 0.76, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_deli"]
+albedo_color = Color(0.72, 0.32, 0.32, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_bakery"]
+albedo_color = Color(0.79, 0.59, 0.35, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_produce"]
+albedo_color = Color(0.24, 0.55, 0.34, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(1, 0.71, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_checkout"]
+albedo_color = Color(0.35, 0.41, 0.5, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_cream"]
+albedo_color = Color(0.93, 0.9, 0.78, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_tile"]
+albedo_color = Color(0.14, 0.22, 0.23, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_duck"]
+albedo_color = Color(0.97, 0.93, 0.8, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_orange"]
+albedo_color = Color(1, 0.57, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.11, 0.12, 0.14, 1)
+roughness = 0.8
+
+[sub_resource type="BoxShape3D" id="Block_1"]
+size = Vector3(40, 3.5, 0.24)
+
+[sub_resource type="BoxShape3D" id="Block_2"]
+size = Vector3(0.24, 3.5, 41.2)
+
+[sub_resource type="BoxShape3D" id="Block_3"]
+size = Vector3(0.24, 3.5, 41.2)
+
+[sub_resource type="BoxShape3D" id="Block_4"]
+size = Vector3(22, 3.5, 0.24)
+
+[sub_resource type="BoxShape3D" id="Block_5"]
+size = Vector3(10, 3.5, 0.24)
+
+[sub_resource type="BoxShape3D" id="Block_6"]
+size = Vector3(0.23, 3.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Block_7"]
+size = Vector3(0.23, 3.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="Block_8"]
+size = Vector3(8.1, 0.5, 0.32)
+
+[sub_resource type="BoxShape3D" id="Block_9"]
+size = Vector3(13.4, 1.8, 1.65)
+
+[sub_resource type="BoxShape3D" id="Block_10"]
+size = Vector3(13.7, 0.15, 1.85)
+
+[sub_resource type="BoxShape3D" id="Block_11"]
+size = Vector3(13.1, 0.1, 0.46)
+
+[sub_resource type="BoxShape3D" id="Block_12"]
+size = Vector3(9, 1.2, 1.75)
+
+[sub_resource type="BoxShape3D" id="Block_13"]
+size = Vector3(9.2, 0.15, 1.95)
+
+[sub_resource type="BoxShape3D" id="Block_14"]
+size = Vector3(2.6, 1.15, 17.5)
+
+[sub_resource type="BoxShape3D" id="Block_15"]
+size = Vector3(2.85, 0.12, 17.8)
+
+[sub_resource type="BoxShape3D" id="Block_16"]
+size = Vector3(1.55, 1.12, 7.4)
+
+[sub_resource type="BoxShape3D" id="Block_17"]
+size = Vector3(1.55, 1.12, 7.4)
+
+[sub_resource type="CylinderShape3D" id="ProduceBounds"]
+radius = 2.15
+height = 0.84
+
+[sub_resource type="CylinderShape3D" id="StatueBounds"]
+radius = 1.48
+height = 2.85
+
+[node name="DuckeesStoreLayout" type="Node3D"]
+
+
+[node name="Perimeter" type="Node3D" parent="."]
+
+
+[node name="Departments" type="Node3D" parent="."]
+
+
+[node name="Aisles" type="Node3D" parent="."]
+
+
+[node name="Produce" type="Node3D" parent="."]
+
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+
+[node name="CheckoutLanes" type="Node3D" parent="."]
+
+
+[node name="Wayfinding" type="Node3D" parent="."]
+
+
+[node name="BackWall" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(0, 1.75, -27.8)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/BackWall"]
+scale = Vector3(40, 3.5, 0.24)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/BackWall"]
+shape = SubResource("Block_1")
+
+[node name="LeftWall" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(-20, 1.75, -7.2)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/LeftWall"]
+scale = Vector3(0.24, 3.5, 41.2)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/LeftWall"]
+shape = SubResource("Block_2")
+
+[node name="RightWall" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(20, 1.75, -7.2)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/RightWall"]
+scale = Vector3(0.24, 3.5, 41.2)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/RightWall"]
+shape = SubResource("Block_3")
+
+[node name="FrontLeftWall" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(-9, 1.75, 13.4)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/FrontLeftWall"]
+scale = Vector3(22, 3.5, 0.24)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/FrontLeftWall"]
+shape = SubResource("Block_4")
+
+[node name="FrontRightWall" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(15, 1.75, 13.4)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/FrontRightWall"]
+scale = Vector3(10, 3.5, 0.24)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_wall")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/FrontRightWall"]
+shape = SubResource("Block_5")
+
+[node name="EntranceLeftPost" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(2, 1.75, 13.35)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/EntranceLeftPost"]
+scale = Vector3(0.23, 3.5, 0.5)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_gold")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/EntranceLeftPost"]
+shape = SubResource("Block_6")
+
+[node name="EntranceRightPost" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(10, 1.75, 13.35)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/EntranceRightPost"]
+scale = Vector3(0.23, 3.5, 0.5)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_gold")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/EntranceRightPost"]
+shape = SubResource("Block_7")
+
+[node name="EntranceHeader" type="StaticBody3D" parent="Perimeter"]
+position = Vector3(6, 3.25, 13.35)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Perimeter/EntranceHeader"]
+scale = Vector3(8.1, 0.5, 0.32)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_gold")
+
+[node name="Collision" type="CollisionShape3D" parent="Perimeter/EntranceHeader"]
+shape = SubResource("Block_8")
+
+[node name="FridgeFreezerCase" type="StaticBody3D" parent="Departments"]
+position = Vector3(-12.1, 0.9, -25)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/FridgeFreezerCase"]
+scale = Vector3(13.4, 1.8, 1.65)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_freezer")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/FridgeFreezerCase"]
+shape = SubResource("Block_9")
+
+[node name="FridgeFreezerTop" type="StaticBody3D" parent="Departments"]
+position = Vector3(-12.1, 1.875, -25)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/FridgeFreezerTop"]
+scale = Vector3(13.7, 0.15, 1.85)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_metal")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/FridgeFreezerTop"]
+shape = SubResource("Block_10")
+
+[node name="FridgeDisplayLedge" type="StaticBody3D" parent="Departments"]
+position = Vector3(-12.1, 0.92, -24)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/FridgeDisplayLedge"]
+scale = Vector3(13.1, 0.1, 0.46)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_cream")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/FridgeDisplayLedge"]
+shape = SubResource("Block_11")
+
+[node name="BakeryCounter" type="StaticBody3D" parent="Departments"]
+position = Vector3(7.1, 0.6, -25)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/BakeryCounter"]
+scale = Vector3(9, 1.2, 1.75)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/BakeryCounter"]
+shape = SubResource("Block_12")
+
+[node name="BakeryCounterTop" type="StaticBody3D" parent="Departments"]
+position = Vector3(7.1, 1.275, -25)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/BakeryCounterTop"]
+scale = Vector3(9.2, 0.15, 1.95)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_cream")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/BakeryCounterTop"]
+shape = SubResource("Block_13")
+
+[node name="DeliCounter" type="StaticBody3D" parent="Departments"]
+position = Vector3(-17, 0.575, -9)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/DeliCounter"]
+scale = Vector3(2.6, 1.15, 17.5)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_deli")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/DeliCounter"]
+shape = SubResource("Block_14")
+
+[node name="DeliCounterTop" type="StaticBody3D" parent="Departments"]
+position = Vector3(-17, 1.21, -9)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="Departments/DeliCounterTop"]
+scale = Vector3(2.85, 0.12, 17.8)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_cream")
+
+[node name="Collision" type="CollisionShape3D" parent="Departments/DeliCounterTop"]
+shape = SubResource("Block_15")
+
+[node name="Counter1" type="StaticBody3D" parent="CheckoutLanes"]
+position = Vector3(14.1, 0.56, -11.8)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="CheckoutLanes/Counter1"]
+scale = Vector3(1.55, 1.12, 7.4)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_checkout")
+
+[node name="Collision" type="CollisionShape3D" parent="CheckoutLanes/Counter1"]
+shape = SubResource("Block_16")
+
+[node name="Belt1" type="MeshInstance3D" parent="CheckoutLanes"]
+position = Vector3(14.1, 1.145, -12.5)
+scale = Vector3(1.48, 0.05, 4.1)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_tile")
+
+[node name="Register1" type="MeshInstance3D" parent="CheckoutLanes"]
+position = Vector3(14.1, 1.295, -9.1)
+scale = Vector3(0.56, 0.35, 0.5)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_gold")
+
+[node name="Counter2" type="StaticBody3D" parent="CheckoutLanes"]
+position = Vector3(18, 0.56, -11.8)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Visual" type="MeshInstance3D" parent="CheckoutLanes/Counter2"]
+scale = Vector3(1.55, 1.12, 7.4)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_checkout")
+
+[node name="Collision" type="CollisionShape3D" parent="CheckoutLanes/Counter2"]
+shape = SubResource("Block_17")
+
+[node name="Belt2" type="MeshInstance3D" parent="CheckoutLanes"]
+position = Vector3(18, 1.145, -12.5)
+scale = Vector3(1.48, 0.05, 4.1)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_tile")
+
+[node name="Register2" type="MeshInstance3D" parent="CheckoutLanes"]
+position = Vector3(18, 1.295, -9.1)
+scale = Vector3(0.56, 0.35, 0.5)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_gold")
+
+[node name="Aisle_A1" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_A1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, -20.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_A1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, -17.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_A1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, -14.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_A1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, -11.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_5" parent="Aisles/Aisle_A1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, -8.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="A1Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-10.7, 2.78, -7)
+billboard = 1
+text = "A1"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_A2" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_A2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, -20.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_A2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, -17.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_A2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, -14.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_A2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, -11.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_5" parent="Aisles/Aisle_A2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, -8.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="A2Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-6.6, 2.78, -7)
+billboard = 1
+text = "A2"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_A3" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_A3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, -20.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_A3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, -17.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_A3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, -14.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_A3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, -11.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_5" parent="Aisles/Aisle_A3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, -8.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="A3Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-2.5, 2.78, -7)
+billboard = 1
+text = "A3"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_A4" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_A4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, -20.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_A4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, -17.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_A4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, -14.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_A4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, -11.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_5" parent="Aisles/Aisle_A4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, -8.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="A4Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(1.6, 2.78, -7)
+billboard = 1
+text = "A4"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_B1" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_B1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, -1)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_B1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, 1.9)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_B1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, 4.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_B1" instance=ExtResource("1_shelf")]
+position = Vector3(-10.7, 0, 7.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="B1Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-10.7, 2.78, 10)
+billboard = 1
+text = "B1"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_B2" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_B2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, -1)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_B2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, 1.9)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_B2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, 4.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_B2" instance=ExtResource("1_shelf")]
+position = Vector3(-6.6, 0, 7.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="B2Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-6.6, 2.78, 10)
+billboard = 1
+text = "B2"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_B3" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_B3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, -1)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_B3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, 1.9)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_B3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, 4.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_B3" instance=ExtResource("1_shelf")]
+position = Vector3(-2.5, 0, 7.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="B3Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-2.5, 2.78, 10)
+billboard = 1
+text = "B3"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="Aisle_B4" type="Node3D" parent="Aisles"]
+
+
+[node name="Shelf_1" parent="Aisles/Aisle_B4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, -1)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_2" parent="Aisles/Aisle_B4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, 1.9)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_3" parent="Aisles/Aisle_B4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, 4.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Shelf_4" parent="Aisles/Aisle_B4" instance=ExtResource("1_shelf")]
+position = Vector3(1.6, 0, 7.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="B4Sign" type="Label3D" parent="Wayfinding"]
+position = Vector3(1.6, 2.78, 10)
+billboard = 1
+text = "B4"
+font_size = 72
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="CircularProduceDisplay" type="StaticBody3D" parent="Produce"]
+position = Vector3(-16, 0.42, 5.3)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Table" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(0, 0, 0)
+scale = Vector3(4.3, 0.84, 4.3)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_produce")
+
+[node name="Collision" type="CollisionShape3D" parent="Produce/CircularProduceDisplay"]
+shape = SubResource("ProduceBounds")
+
+[node name="Crate1" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(1.42, 0.49, 0)
+scale = Vector3(0.78, 0.14, 0.78)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="Crate2" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(0.71, 0.49, 1.229756)
+scale = Vector3(0.78, 0.14, 0.78)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="Crate3" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(-0.71, 0.49, 1.229756)
+scale = Vector3(0.78, 0.14, 0.78)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="Crate4" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(-1.42, 0.49, 0)
+scale = Vector3(0.78, 0.14, 0.78)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="Crate5" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(-0.71, 0.49, -1.229756)
+scale = Vector3(0.78, 0.14, 0.78)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="Crate6" type="MeshInstance3D" parent="Produce/CircularProduceDisplay"]
+position = Vector3(0.71, 0.49, -1.229756)
+scale = Vector3(0.78, 0.14, 0.78)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_bakery")
+
+[node name="DuckeesEntranceStatue" type="StaticBody3D" parent="Landmarks"]
+position = Vector3(13, 0, 8)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0, 1.425, 0)
+shape = SubResource("StatueBounds")
+
+[node name="Pedestal" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0, 0.29, 0)
+scale = Vector3(2.96, 0.58, 2.96)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_gold")
+
+[node name="Body" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0, 1.32, 0)
+scale = Vector3(1.28, 1.38, 1.04)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_duck")
+
+[node name="Head" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0, 2.19, 0.23)
+scale = Vector3(0.9, 0.88, 0.86)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_duck")
+
+[node name="Beak" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0, 2.08, 0.69)
+scale = Vector3(0.8, 0.24, 0.42)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_orange")
+
+[node name="WingL" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(-0.6, 1.37, 0.03)
+scale = Vector3(0.36, 0.6, 0.68)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_duck")
+
+[node name="WingR" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0.6, 1.37, 0.03)
+scale = Vector3(0.36, 0.6, 0.68)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_duck")
+
+[node name="FootL" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(-0.27, 0.69, 0.38)
+scale = Vector3(0.46, 0.24, 0.76)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_orange")
+
+[node name="FootR" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0.27, 0.69, 0.38)
+scale = Vector3(0.46, 0.24, 0.76)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_orange")
+
+[node name="EyeL" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(-0.19, 2.34, 0.6)
+scale = Vector3(0.11, 0.136, 0.11)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_dark")
+
+[node name="EyeR" type="MeshInstance3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0.19, 2.34, 0.6)
+scale = Vector3(0.11, 0.136, 0.11)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_dark")
+
+[node name="DuckeesSign" type="Label3D" parent="Landmarks/DuckeesEntranceStatue"]
+position = Vector3(0, 3.05, 0)
+billboard = 1
+text = "DUCKEES"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="EntranceSign" type="Label3D" parent="Wayfinding"]
+position = Vector3(6, 3.55, 13.1)
+billboard = 1
+text = "ENTRANCE"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="FridgeSign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-12.1, 3.03, -25)
+billboard = 1
+text = "FRIDGE / FREEZER"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="BakerySign" type="Label3D" parent="Wayfinding"]
+position = Vector3(7.1, 2.6, -25)
+billboard = 1
+text = "BAKERY"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="DeliSign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-16.8, 2.6, -9)
+billboard = 1
+text = "DELI"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="ProduceSign" type="Label3D" parent="Wayfinding"]
+position = Vector3(-16, 2, 5.3)
+billboard = 1
+text = "PRODUCE"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)
+
+[node name="CheckoutSign" type="Label3D" parent="Wayfinding"]
+position = Vector3(16, 3.05, -7.5)
+billboard = 1
+text = "CHECKOUT"
+font_size = 64
+pixel_size = 0.009
+outline_size = 8
+modulate = Color(0.98, 0.9, 0.62, 1)

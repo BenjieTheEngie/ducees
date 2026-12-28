@@ -1,0 +1,259 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="Box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereMesh" id="Sphere"]
+radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Cylinder"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Cup"]
+top_radius = 0.5
+bottom_radius = 0.36
+height = 1.0
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_cream"]
+albedo_color = Color(0.97, 0.94, 0.84, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_white"]
+albedo_color = Color(0.96, 0.96, 0.94, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.15, 0.17, 0.2, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_silver"]
+albedo_color = Color(0.72, 0.76, 0.78, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(0.99, 0.73, 0.23, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_brown"]
+albedo_color = Color(0.36, 0.19, 0.1, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_green"]
+albedo_color = Color(0.22, 0.48, 0.22, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_paper"]
+albedo_color = Color(0.68, 0.63, 0.5, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_red"]
+albedo_color = Color(0.81, 0.16, 0.19, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_orange"]
+albedo_color = Color(1, 0.57, 0.16, 1)
+roughness = 0.83
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.49, 0.62, 0.53, 1)
+roughness = 0.83
+
+[node name="Eggs" type="Node3D"]
+
+
+[node name="MoldedTray" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.028, 0)
+scale = Vector3(0.57, 0.056, 0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_body")
+
+[node name="Cup_0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2225, 0.055, -0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_0_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2225, 0.117, -0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1335, 0.055, -0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1335, 0.117, -0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0445, 0.055, -0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0445, 0.117, -0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_0_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.0445, 0.055, -0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_0_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.0445, 0.117, -0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_0_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.1335, 0.055, -0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_0_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.1335, 0.117, -0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_0_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.2225, 0.055, -0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_0_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.2225, 0.117, -0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2225, 0.055, 0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_1_0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2225, 0.117, 0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1335, 0.055, 0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_1_1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.1335, 0.117, 0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0445, 0.055, 0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_1_2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0445, 0.117, 0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_1_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.0445, 0.055, 0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_1_3" type="MeshInstance3D" parent="."]
+position = Vector3(0.0445, 0.117, 0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_1_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.1335, 0.055, 0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_1_4" type="MeshInstance3D" parent="."]
+position = Vector3(0.1335, 0.117, 0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Cup_1_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.2225, 0.055, 0.0525)
+scale = Vector3(0.087, 0.05, 0.087)
+mesh = SubResource("Cylinder")
+material_override = SubResource("Mat_body")
+
+[node name="Egg_1_5" type="MeshInstance3D" parent="."]
+position = Vector3(0.2225, 0.117, 0.0525)
+scale = Vector3(0.069, 0.124, 0.069)
+mesh = SubResource("Sphere")
+material_override = SubResource("Mat_cream")
+
+[node name="Rim_Front" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.065, -0.117)
+scale = Vector3(0.57, 0.055, 0.022)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_body")
+
+[node name="Rim_Back" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.065, 0.117)
+scale = Vector3(0.57, 0.055, 0.022)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_body")
+
+[node name="Rim_Left" type="MeshInstance3D" parent="."]
+position = Vector3(-0.276, 0.065, 0)
+scale = Vector3(0.022, 0.055, 0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_body")
+
+[node name="Rim_Right" type="MeshInstance3D" parent="."]
+position = Vector3(0.276, 0.065, 0)
+scale = Vector3(0.022, 0.055, 0.25)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_body")
+
+[node name="HingedLid" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, 0.182)
+scale = Vector3(0.57, 0.035, 0.19)
+rotation = Vector3(1.03, 0, 0)
+mesh = SubResource("Box")
+material_override = SubResource("Mat_body")
+
+[node name="ProductLabel" type="Label3D" parent="."]
+position = Vector3(0, 0.042, -0.132)
+rotation = Vector3(0, 3.141593, 0)
+text = "12 EGGS"
+font_size = 24
+pixel_size = 0.0018
+outline_size = 0
+modulate = Color(0.97, 0.94, 0.84, 1)
