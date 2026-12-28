@@ -95,7 +95,7 @@ jobs:
           cat "$host_log" "$client_log"
           test "$host_status" -eq 0
           test "$client_status" -eq 0
-          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:' "$host_log" "$client_log"; then
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:|above the MTU|Unable to send packet' "$host_log" "$client_log"; then
             exit 1
           fi
           grep -F 'Duckees network host:' "$host_log"
@@ -131,6 +131,16 @@ jobs:
           fi
           grep -F 'Duckees drive:' "$RUNNER_TEMP/duckees-drive.log"
 
+      - name: Validate bounded multiplayer snapshot format
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 60s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_snapshot_codec.gd 2>&1 | tee "$RUNNER_TEMP/duckees-wire.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|FAIL:' "$RUNNER_TEMP/duckees-wire.log"; then
+            exit 1
+          fi
+          grep -F 'Duckees wire:' "$RUNNER_TEMP/duckees-wire.log"
+
       - name: Exercise four real ENet peers and replay
         shell: bash
         run: |
@@ -148,7 +158,7 @@ jobs:
           for pid in "${pids[@]}"; do wait "$pid" || result=1; done
           cat "$RUNNER_TEMP"/duckees-four-*.log
           test "$result" -eq 0
-          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:' "$RUNNER_TEMP"/duckees-four-*.log; then
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:|above the MTU|Unable to send packet' "$RUNNER_TEMP"/duckees-four-*.log; then
             exit 1
           fi
           grep -F 'Duckees four-player host:' "$RUNNER_TEMP/duckees-four-host.log"

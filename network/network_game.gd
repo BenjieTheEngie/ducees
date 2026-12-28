@@ -10,6 +10,7 @@ const RacerScene = preload("res://network/Racer.tscn")
 const StoreVariation = preload("res://store/store_variation.gd")
 const Chaos = preload("res://game/chaos_rules.gd")
 const ChaosVisuals = preload("res://network/chaos_visuals.gd")
+const SnapshotCodec = preload("res://network/snapshot_codec.gd")
 const MatchRecords = preload("res://game/match_records.gd")
 const CART_SLOTS: int = 8
 const DEFAULT_PORT: int = 24567
@@ -63,11 +64,19 @@ var chaos = Chaos.new()
 var _chaos_visuals: Node3D
 var _pending_uses: Dictionary = {}
 var _match_id: String = ""
+var _snapshot_sequence: int = 0
+var _last_snapshot_sequence: int = -1
+var _npc_targets: Dictionary = {}
 var party_records_path: String = MatchRecords.PATH
 var last_party_record: Dictionary = {}
 
 
 func _ready() -> void:
+	# All traffic is host/client only; explicit roster RPCs replace ENet peer relay.
+	# Avoid relaying disconnect messages to peers that are themselves closing.
+	var scene_multiplayer := multiplayer as SceneMultiplayer
+	if scene_multiplayer != null:
+		scene_multiplayer.server_relay = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	lobby_camera.make_current()
 	_variation = StoreVariation.new()
@@ -166,7 +175,8 @@ func join_game(address: String, port: int) -> bool:
 
 func _connected_to_server() -> void:
 	_set_lobby_status("Connected. Waiting for the host to start.")
-	_request_roster.rpc_id(1)
+	if _can_send_to(1):
+		_request_roster.rpc_id(1)
 
 
 func _connection_failed() -> void:
@@ -176,6 +186,9 @@ func _connection_failed() -> void:
 
 func _server_disconnected() -> void:
 	if match_finished:
+		# Keep the earned result onscreen, but detach the dead connection.
+		if multiplayer.has_multiplayer_peer():
+			multiplayer.multiplayer_peer = null
 		connected = false
 		hosting = false
 		return
@@ -206,11 +219,12 @@ func _peer_disconnected(peer_id: int) -> void:
 		chaos.remove_player(peer_id)
 		_pending_uses.erase(peer_id)
 	if match_running:
-		roster.erase(peer_id)
+		# Keep original slot/name/spawn assignments until the next lobby.
 		# Snapshot also removes the departed racer on remaining clients.
-		_send_snapshot()
+		# Send on the next normal physics tick, after ENet removes the peer.
+		_snapshot_accum = 0.05
 	elif not match_finished:
-		_broadcast_roster()
+		_broadcast_roster.call_deferred()
 
 
 func _broadcast_roster() -> void:
@@ -218,9 +232,12 @@ func _broadcast_roster() -> void:
 		return
 	roster.assign([1])
 	for id in multiplayer.get_peers():
-		roster.append(id)
+		if _can_send_to(id):
+			roster.append(id)
 	roster.sort()
-	_receive_roster.rpc(roster)
+	for id in multiplayer.get_peers():
+		if _can_send_to(id):
+			_receive_roster.rpc_id(id, roster)
 	_set_lobby_status("Lobby: %d/4 players. Start when everyone is ready." % roster.size())
 
 
@@ -245,7 +262,9 @@ func start_match() -> void:
 		return
 	var match_id: String = Crypto.new().generate_random_bytes(16).hex_encode()
 	_begin_local_match(roster, _mode, authority.seed_value, match_id)
-	_receive_start.rpc(roster, _mode, authority.seed_value, match_id)
+	for id in multiplayer.get_peers():
+		if _can_send_to(id):
+			_receive_start.rpc_id(id, roster, _mode, authority.seed_value, match_id)
 	_send_snapshot()
 
 
@@ -272,6 +291,11 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 	_local_yaw = 0.0
 	_local_pitch = 0.0
 	_seq = 0
+	_send_accum = 0.0
+	_snapshot_accum = 0.0
+	_snapshot_sequence = 0
+	_last_snapshot_sequence = -1
+	_npc_targets.clear()
 	for i in range(roster.size()):
 		var id: int = roster[i]
 		var racer: CharacterBody3D = RacerScene.instantiate()
@@ -326,7 +350,9 @@ func _physics_process(delta: float) -> void:
 	elif _send_accum >= 0.05:
 		_send_accum = 0.0
 		_seq += 1
-		_submit_input.rpc_id(1, _seq, throttle, _local_yaw, _local_pitch)
+		if _can_send_to(1):
+			var driving: bool = racers.has(local_id) and bool(racers[local_id].get("driving_delivery"))
+			_submit_input.rpc_id(1, _match_id, _seq, throttle, _local_yaw, _local_pitch, driving)
 	if not hosting:
 		return
 	var now: int = Time.get_ticks_msec()
@@ -366,6 +392,7 @@ func _switch_host_vehicle(id: int, driving: bool) -> void:
 	racer.global_position = _delivery + Vector3(0, 0, 1.1) if driving else SPAWNS[clampi(roster.find(id), 0, SPAWNS.size() - 1)]
 	racer.rotation.y = yaw
 	racer.velocity = Vector3.ZERO
+	_inputs[id]["throttle"] = 0.0
 	_inputs[id]["yaw"] = yaw
 	_inputs[id]["pitch"] = 0.0
 	if id == 1:
@@ -394,24 +421,24 @@ func use_held_item() -> void:
 		return
 	if hosting:
 		_pending_uses[1] = true
-	else:
-		_request_use_item.rpc_id(1)
+	elif _can_send_to(1):
+		_request_use_item.rpc_id(1, _match_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_use_item() -> void:
-	if hosting and match_running:
+func _request_use_item(match_id: String) -> void:
+	if hosting and match_running and match_id == _match_id:
 		var id: int = multiplayer.get_remote_sender_id()
 		if racers.has(id) and id != 1:
 			_pending_uses[id] = true
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 0)
-func _submit_input(sequence: int, throttle: float, yaw: float, pitch: float) -> void:
-	if not hosting or not match_running:
+func _submit_input(match_id: String, sequence: int, throttle: float, yaw: float, pitch: float, driving: bool) -> void:
+	if not hosting or not match_running or match_id != _match_id:
 		return
 	var id: int = multiplayer.get_remote_sender_id()
-	if not _inputs.has(id) or id == 1:
+	if not _inputs.has(id) or not racers.has(id) or id == 1 or driving != bool(racers[id].get("driving_delivery")):
 		return
 	if not is_finite(throttle) or not is_finite(yaw) or not is_finite(pitch):
 		return
@@ -440,13 +467,36 @@ func _send_snapshot() -> void:
 		npc_poses[str(npc.name)] = {"position": npc.global_position, "yaw": npc.rotation.y}
 	state["npc_poses"] = npc_poses
 	_apply_snapshot(state)
-	_receive_snapshot.rpc(state)
+	var packet: PackedByteArray = SnapshotCodec.encode(state)
+	if packet.is_empty():
+		push_error("Could not encode party snapshot")
+		return
+	_snapshot_sequence += 1
+	for id in multiplayer.get_peers():
+		if _can_send_to(id):
+			_receive_snapshot.rpc_id(id, _match_id, _snapshot_sequence, packet)
+
+
+func _can_send_to(id: int) -> bool:
+	if _closing or not multiplayer.has_multiplayer_peer():
+		return false
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return false
+	var endpoint: ENetPacketPeer = peer.get_peer(id)
+	return endpoint != null and endpoint.get_state() == ENetPacketPeer.STATE_CONNECTED
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 0)
-func _receive_snapshot(state: Dictionary) -> void:
-	if match_running and not hosting and str(state.get("match_id", "")) == _match_id:
-		_apply_snapshot(state)
+func _receive_snapshot(match_id: String, sequence: int, packet: PackedByteArray) -> void:
+	if not match_running or hosting or match_id != _match_id or sequence <= _last_snapshot_sequence:
+		return
+	var state: Dictionary = SnapshotCodec.decode(packet)
+	if state.is_empty():
+		return
+	state["match_id"] = match_id
+	_last_snapshot_sequence = sequence
+	_apply_snapshot(state)
 
 
 func _apply_snapshot(state: Dictionary) -> void:
@@ -459,8 +509,11 @@ func _apply_snapshot(state: Dictionary) -> void:
 		for npc in $Shoppers.get_children():
 			if npc_poses.has(str(npc.name)):
 				var pose: Dictionary = npc_poses[str(npc.name)]
-				npc.global_position = pose["position"]
-				npc.rotation.y = float(pose["yaw"])
+				var target: Vector3 = pose["position"]
+				if not _npc_targets.has(str(npc.name)) or npc.global_position.distance_to(target) > 4.0:
+					npc.global_position = target
+					npc.rotation.y = float(pose["yaw"])
+				_npc_targets[str(npc.name)] = pose
 	var players: Dictionary = state.get("players", {})
 	var poses: Dictionary = state.get("poses", {})
 	var local_id: int = multiplayer.get_unique_id()
@@ -476,7 +529,7 @@ func _apply_snapshot(state: Dictionary) -> void:
 			if changed and id == local_id:
 				_local_yaw = float(poses[id]["yaw"])
 				_local_pitch = 0.0
-			racers[id].call("apply_pose", poses[id], id == local_id)
+			racers[id].call("apply_pose", poses[id], id == local_id, changed)
 		_sync_cart(int(id), players[id].get("collected", []))
 		racers[id].call("set_stunned", int(chaos_players.get(id, {}).get("stun_ms", 0)) > 0)
 	if not players.has(local_id):
@@ -513,6 +566,17 @@ func _apply_snapshot(state: Dictionary) -> void:
 	hud_label.text = "\n".join(lines)
 
 
+func _process(delta: float) -> void:
+	if hosting or not match_running:
+		return
+	var weight: float = 1.0 - exp(-22.0 * delta)
+	for npc in $Shoppers.get_children():
+		if _npc_targets.has(str(npc.name)):
+			var target: Dictionary = _npc_targets[str(npc.name)]
+			npc.global_position = npc.global_position.lerp(target["position"], weight)
+			npc.rotation.y = lerp_angle(npc.rotation.y, float(target["yaw"]), weight)
+
+
 func _sync_cart(id: int, collected: Array) -> void:
 	var models: Dictionary = _cart_models.get(id, {})
 	for item in models.keys():
@@ -547,7 +611,9 @@ func _finish_host_match() -> void:
 	var final_rows: Array[Dictionary] = authority.standings()
 	var final_state: Dictionary = authority.snapshot(Time.get_ticks_msec())
 	final_state["match_id"] = _match_id
-	_receive_finish.rpc(final_rows, final_state)
+	for id in multiplayer.get_peers():
+		if _can_send_to(id):
+			_receive_finish.rpc_id(id, final_rows, final_state)
 	_show_results(final_rows, final_state)
 
 
@@ -595,7 +661,9 @@ func _player_name(id: int) -> String:
 func _next_match() -> void:
 	if not hosting or not match_finished:
 		return
-	_receive_lobby_reset.rpc(_match_id)
+	for id in multiplayer.get_peers():
+		if _can_send_to(id):
+			_receive_lobby_reset.rpc_id(id, _match_id)
 	_reset_to_lobby()
 	_broadcast_roster()
 
@@ -605,7 +673,8 @@ func _receive_lobby_reset(match_id: String) -> void:
 	if not hosting and match_finished and match_id == _match_id:
 		_reset_to_lobby()
 		_set_lobby_status("Connected. Waiting for the next match.")
-		_request_roster.rpc_id(1)
+		if _can_send_to(1):
+			_request_roster.rpc_id(1)
 
 
 func _reset_to_lobby() -> void:
@@ -617,6 +686,7 @@ func _reset_to_lobby() -> void:
 	_inputs.clear()
 	_cart_models.clear()
 	latest_state.clear()
+	_npc_targets.clear()
 	standings.clear()
 	_variation.call("reset")
 	_scan_pickups()

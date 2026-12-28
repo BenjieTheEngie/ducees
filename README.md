@@ -33,8 +33,9 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 - Wandering shoppers, cartons, provisional energy drink/spill/quack power-ups.
 - Independent earnings, standings with shared ties, saved local wallet and replay.
 - Arcade cart momentum and delivery van steering.
+- Compact host-authoritative multiplayer snapshots, smoother remote shopper motion, and graceful mid-match departures.
 
-Current multiplayer is host-authoritative; the local solo cart uses independent cart physics while multiplayer carts are attached visuals. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, cosmetics, final art/music, additional maps and balance work are outstanding.
+Current multiplayer is host-authoritative; the local solo cart uses independent cart physics while multiplayer carts are attached visuals. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, local movement prediction, cosmetics, final art/music, additional maps and balance work are outstanding.
 
 ## Verification
 

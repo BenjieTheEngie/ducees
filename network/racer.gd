@@ -13,6 +13,9 @@ var driving_delivery: bool = false
 var _vehicle_mount: Node3D
 var _is_local: bool = false
 var _is_host: bool = false
+var _pose_target: Dictionary = {}
+const REMOTE_SMOOTHING: float = 22.0
+const SNAP_DISTANCE: float = 4.0
 
 @onready var camera_arm: Node3D = $CameraArm
 @onready var camera: Camera3D = $CameraArm/Camera
@@ -59,11 +62,24 @@ func pose() -> Dictionary:
 	return {"position": global_position, "yaw": rotation.y, "pitch": camera_arm.rotation.x}
 
 
-func apply_pose(value: Dictionary, is_local: bool) -> void:
-	global_position = value["position"]
-	rotation.y = float(value["yaw"])
+func apply_pose(value: Dictionary, is_local: bool, force_snap: bool = false) -> void:
+	var target: Vector3 = value["position"]
+	var snap: bool = is_local or force_snap or _pose_target.is_empty() or global_position.distance_to(target) > SNAP_DISTANCE
+	_pose_target = value
+	if snap:
+		global_position = target
+		rotation.y = float(value["yaw"])
 	if not is_local:
 		camera_arm.rotation.x = float(value["pitch"])
+
+
+func _process(delta: float) -> void:
+	# Remote visuals only: never smooth the host physics body or local camera.
+	if _is_host or _is_local or _pose_target.is_empty():
+		return
+	var weight: float = 1.0 - exp(-REMOTE_SMOOTHING * delta)
+	global_position = global_position.lerp(_pose_target["position"], weight)
+	rotation.y = lerp_angle(rotation.y, float(_pose_target["yaw"]), weight)
 
 
 func set_stunned(stunned: bool) -> void:
