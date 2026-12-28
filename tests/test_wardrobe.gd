@@ -21,6 +21,30 @@ func check(condition: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 
+func _check_previous_purchase() -> void:
+	# Build 18 stored ownership flags and the remaining wallet after paying
+	# $245 for Price Regent. Use the old fields without invoking today's shop.
+	var previous := ConfigFile.new()
+	previous.set_value("scores", "1", 390)
+	previous.set_value("profile", "matches", 1)
+	previous.set_value("profile", "wallet", 145)
+	previous.set_value("closet", "royal", true)
+	previous.set_value("closet", "duckees", true)
+	previous.set_value("wearing", "hat", "royal")
+	previous.set_value("wearing", "outfit", "duckees")
+	check(previous.save(path) == OK, "create pre-repricing save")
+	var loaded := Closet.profile(path)
+	check(loaded.wallet == 145 and loaded.goal.is_empty(), "previous balance with no goal")
+	check(loaded.look.hat == "royal" and Closet.price("royal", "duckees", loaded.owned) == 0, "old crown stays equipped and paid for")
+	check(Closet.pin("beacon", path), "old profile can set its first goal")
+	check(Records.record_match(1, 325, path).saved, "new earnings on old profile")
+	var state := Closet.profile(path)
+	var scores := Records.summary(1, path)
+	check(scores.matches == 2 and scores.best == 390, "previous personal best survives")
+	check(state.wallet == 470 and state.look.hat == "royal", "new credit preserves old purchase")
+	check(Closet.goal_status(state).contains("$8,530"), "previous cash and new earnings count towards goal")
+
+
 func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var starter := Closet.profile(path)
@@ -141,6 +165,7 @@ func _run() -> void:
 	cfg.set_value("profile", "wallet", -40)
 	cfg.save(path)
 	check(not Closet.apply("bill", "duckees", 0, path).ok, "invalid wallet protected")
+	_check_previous_purchase()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("Duckees locker: ", checks - failures, "/", checks, " passed. ", combinations, " combinations in both poses.")
 	quit(0 if failures == 0 else 1)

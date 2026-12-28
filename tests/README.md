@@ -26,3 +26,14 @@ Windows: use the Godot console executable, Python, and a new empty folder in you
 These tests are not a visual playtest. Confirm movement, cart steering, collision feel, marker visibility, audio levels and layout on your machine before release. The shopping smoke test above is single-player; the workflow also runs delivery, authority, layout, power-up, cart motion, snapshot codec, and two-/four-peer ENet tests.
 
 The codec test checks the largest supported snapshot (661 payload bytes), exact round-trip of game state, collected item ordering, and malformed-packet rejection. The four-peer test also covers a connected rematch, previous-match/duplicate/malformed snapshots, previous-match input, and a client leaving while the remaining party completes a match. The network CI steps fail on oversized-unreliable-packet and ENet send warnings as well as script/assertion failures. Run actual LAN tests to judge perceived latency and control responsiveness.
+
+## Desktop solo route
+
+Run these on the isolated project after import. Each run uses a fixed three-item order, the normal cart physics, live traffic and physical Shift + W events. The shopper passes a carton, checks out, sprints to the van and delivers one order. The test checks payment, respawn and camera restoration. The locker test in CI also loads a pre-repricing profile with an already purchased crown.
+
+```sh
+godot --path "$testdir" --fixed-fps 60 --disable-render-loop --script res://tests/test_solo_cart.gd
+godot --path "$testdir" --fixed-fps 60 --disable-render-loop --script res://tests/test_solo_cart.gd -- --chase
+```
+
+Use a desktop or virtual X display. Headless Godot cannot capture the mouse for the solo controller. Leave the test window focused and avoid moving the mouse until the process exits. The test suppresses rendering to run faster. A successful run prints 23/23 for each camera.
