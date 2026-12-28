@@ -82,6 +82,7 @@ func run_host() -> void:
 	var client_racer: CharacterBody3D = game.get("racers")[client_id]
 	var initial: Vector3 = client_racer.global_position
 	if not await wait_until(func(): return client_racer.global_position.distance_to(initial) > 0.65, 15000):
+		print("Host diagnostic: ", game.get("_inputs").get(client_id, {}), " initial ", initial, " current ", client_racer.global_position)
 		check(false, "remote movement input reaches host")
 		return
 	check(true, "remote movement input reaches host")
@@ -133,6 +134,7 @@ func run_client() -> void:
 	check(initial_state["players"].size() == 2 and initial_state["players"].has(id), "client receives both racers")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Input.action_press("move_forward")
+	print("Client input diagnostic: axis=", Input.get_axis("move_back", "move_forward"), " enabled=", game.get("_input_enabled"))
 	await create_timer(0.9).timeout
 	Input.action_release("move_forward")
 	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("earnings", 0)) == 45, 15000):

@@ -52,6 +52,7 @@ var _send_accum: float = 0.0
 var _snapshot_accum: float = 0.0
 var _mode: int = 1
 var _closing: bool = false
+var _input_enabled: bool = false
 
 
 func _ready() -> void:
@@ -230,6 +231,7 @@ func _begin_local_match(ids: Array, mode: int) -> void:
 	lobby.hide()
 	results.hide()
 	hud.show()
+	_input_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -237,9 +239,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not match_running:
 		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+		_input_enabled = not _input_enabled
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _input_enabled else Input.MOUSE_MODE_VISIBLE
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and _input_enabled:
 		_local_yaw = wrapf(_local_yaw - event.relative.x * 0.003, -PI, PI)
 		_local_pitch = clampf(_local_pitch - event.relative.y * 0.003, -1.35, 1.35)
 
@@ -248,7 +251,7 @@ func _physics_process(delta: float) -> void:
 	if not match_running:
 		return
 	var throttle: float = 0.0
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if _input_enabled:
 		throttle = Input.get_axis("move_back", "move_forward")
 		_local_yaw = wrapf(_local_yaw - Input.get_axis("steer_left", "steer_right") * 1.85 * delta, -PI, PI)
 	var local_id: int = multiplayer.get_unique_id()
@@ -400,6 +403,7 @@ func _show_results(rows: Array, final_state: Dictionary) -> void:
 	standings = rows
 	match_running = false
 	match_finished = true
+	_input_enabled = false
 	hud.hide()
 	results.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -436,6 +440,7 @@ func _close_connection() -> void:
 	hosting = false
 	match_running = false
 	match_finished = false
+	_input_enabled = false
 	lobby.show()
 	hud.hide()
 	results.hide()
