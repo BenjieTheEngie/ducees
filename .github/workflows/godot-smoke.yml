@@ -172,3 +172,75 @@ jobs:
           fi
           grep -F 'Duckees four-player host:' "$RUNNER_TEMP/duckees-four-host.log"
           for i in 1 2 3; do grep -F 'Duckees four-player client:' "$RUNNER_TEMP/duckees-four-client-$i.log"; done
+
+      - name: Drive a complete order with basket collision and reversing
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/duckees-physical.log"
+          timeout 60s "$GODOT_BIN" --headless --fixed-fps 60 --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_party_cart.gd 2>&1 | tee "$log"
+          if grep -E 'ERROR:|FAIL:' "$log"; then exit 1; fi
+          grep -F 'Duckees physical route:' "$log"
+
+      # Only download the large template archive when making a playtest.
+      - name: Package a private Windows x64 playtest
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/playtest_pack.sh
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz \
+            -o templates.tpz
+          echo "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  templates.tpz" | sha256sum -c -
+          unzip -p templates.tpz templates/windows_release_x86_64.exe > playtest/Duckees.exe
+          test -s playtest/Duckees.exe
+          cd playtest
+          sha256sum Duckees.exe Duckees.pck NOTICES.txt START-HERE.txt > SHA256SUMS.txt
+
+      - name: Save the playtest for repository members
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Duckees-Windows-x64-${{ github.run_number }}
+          path: ${{ runner.temp }}/playtest/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  windows-launch:
+    needs: static-and-smoke
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve the exact playtest archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Duckees-Windows-x64-${{ github.run_number }}
+          path: game
+      - name: Verify files and launch the Windows release in headless mode
+        shell: pwsh
+        working-directory: game
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($line in Get-Content SHA256SUMS.txt) {
+            $expected, $file = $line -split "  ", 2
+            if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash -ne $expected) {
+              throw "Checksum mismatch for $file"
+            }
+          }
+          $game = Start-Process -FilePath ".\Duckees.exe" -ArgumentList "--headless","--verbose","--log-file","startup.log","--quit-after","60" -PassThru
+          if (-not $game.WaitForExit(45000)) {
+            $game.Kill()
+            throw "Game did not exit after the startup check"
+          }
+          if ($game.ExitCode -ne 0) { throw "Windows startup exited with code $($game.ExitCode)" }
+          if (!(Test-Path startup.log)) { throw "Missing Windows startup log" }
+          $log = Get-Content startup.log -Raw
+          if (!$log -or $log -match "ERROR:|Parse Error|Failed to load") {
+            Write-Output $log
+            throw "Error while loading exported game on Windows"
+          }
+          Write-Output "Duckees Windows x64 launch passed"

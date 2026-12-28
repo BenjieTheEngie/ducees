@@ -1,0 +1,51 @@
+DUCKEES    /    Private Windows playtest
+
+Extract the entire ZIP. Keep Duckees.exe and Duckees.pck in the same
+folder and open Duckees.exe. Everyone should use the same build.
+This is an unsigned test build for Windows x64. No Godot install is needed.
+
+Try Practice first. Find the marked groceries and enter either checkout.
+In the five-minute game, also leave the store, enter the gold loading pad
+and drive to the house. A delivery pays $45, $65 or $95 for 3, 5 or 8 items.
+Finish the match to bank your cash. The locker uses your local profile.
+Practice is timed separately and pays no cash.
+
+For two to four people on one trusted home network
+
+1. Everyone opens Private party. Compare the build codes at the top.
+2. One person chooses Host game, then shares the LAN IP and port shown.
+   If several addresses appear, choose the Wi-Fi or Ethernet adapter on
+   the shared network. Windows ipconfig lists the IPv4 address for each.
+3. Guests replace 127.0.0.1 with the host's LAN IP. Use the same port
+   (default UDP 24567) and choose Join game. Wait for the roster.
+4. Host selects Quick shop and starts. After results, try Next match
+   and Standard shop. Changing outfits requires leaving the lobby.
+   A disconnected host ends the session. Each person uses their own PC.
+
+W/S or up/down    Drive and reverse
+A/D or arrows     Steer
+Mouse             Steer and look while shopping
+V                 Switch shopping camera
+M                 Toggle map
+F                 Use held power in a party
+Esc               Pause solo or release the mouse in a party
+Q/E or drag       Rotate your shopper in the locker
+
+The yellow ring highlights the nearest goal by straight-line distance.
+Allow room for the front of your cart. Back up before turning at a wall.
+The host runs the match clock even with the cursor released.
+
+If joining fails, verify the build, IP and port and that both PCs are on
+the same private LAN. Guest Wi-Fi may isolate devices. This version has
+no internet relay or public matchmaking.
+
+What to report after one match
+
+* Player count, host or guest, build code and chosen camera
+* First point where the next step was unclear
+* Any cart snag, rubber-banding or missed grocery, plus the aisle
+* Whether scores agreed and the next match started for everyone
+* Which moment made your group want another round
+
+Only share screenshots with personal and network information removed.
+Engine and bundled third-party notices are in NOTICES.txt.

@@ -52,6 +52,13 @@ func _run() -> void:
 	check(snap["players"][2]["collected"].is_empty(), "delivery resets only that racer")
 	var rows: Array[Dictionary] = host.standings()
 	check(rows[0]["peer_id"] == 2 and rows[0]["place"] == 1 and rows[1]["place"] == 2 and rows[3]["place"] == 2, "rank by earnings with shared ties")
+	var first: StringName = host.orders[4].required[0]
+	var pickup: Vector3 = pickups[first]
+	var approach: Vector3 = pickup + Vector3(0,0,1.8)
+	check(not host.evaluate_position(4,approach,pickups,checkouts,delivery,dropoff,2100), "out-of-range shopper cannot collect alone")
+	check(not host.evaluate_position(4,approach,pickups,checkouts,delivery,dropoff,2100,pickup), "unreachable basket cannot collect")
+	check(host.evaluate_position(4,approach,pickups,checkouts,delivery,dropoff,2100,approach + Vector3.FORWARD * 1.19), "nearby attached basket can collect")
+	check(host.orders[4].collected.has(first), "basket collects only the nearby grocery")
 	host.remove_player(4)
 	check(host.snapshot(2000)["players"].size() == 3, "disconnected racer removed")
 	check(host.tick(301000) and not host.active, "host deadline ends match")

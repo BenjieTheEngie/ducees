@@ -8,10 +8,14 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 2. Open the repository-root `project.godot` with Godot 4.7.2 (not the nested legacy prototype).
 3. Press F5 and choose a five-minute match, Practice, Private party, or Locker room.
 
+### Windows playtest
+
+The private validation workflow packages a Windows x64 ZIP when run manually or on a master commit containing `[playtest]`. Use the artifact from a successful run. The build code on each lobby should match. Extract the full archive and run Duckees.exe next to Duckees.pck. [START-HERE](docs/playtest.txt) covers controls and a two-to-four-PC playtest. The executable is unsigned. The build uses the official engine template and ships its notices.
+
 ### Private multiplayer
 
 - All players should run the same commit.
-- Host opens a party on the default UDP port **24567**; friends enter the host's LAN IP and the same port.
+- Host opens a party on the default UDP port **24567**. Friends enter the host's LAN IP from the lobby and the same port.
 - Once 2–4 players are connected, the host chooses order size and starts the match.
 - Complete the match to receive individual local wallet earnings. The host may select Next Match to keep the party connected.
 - For the first manual test use a trusted LAN. Direct IP is not automatic internet matchmaking; no relay or NAT traversal is implemented.
@@ -40,10 +44,10 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 - Arcade cart momentum and delivery van steering.
 - Compact host-authoritative multiplayer snapshots, smoother remote shopper motion, and graceful mid-match departures.
 
-Current multiplayer is host-authoritative; the local solo cart uses independent cart physics while multiplayer carts are attached visuals. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, local movement prediction, final art/music, additional maps and balance work are outstanding.
+Current multiplayer is host-authoritative; solo uses an independent rigid cart and parties use a combined shopper and basket collision body. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, local movement prediction, final art/music, additional maps and balance work are outstanding.
 
 ## Verification
 
-GitHub Actions runs Godot 4.7.2 headlessly on an isolated active-project copy. It tests practice, solo delivery, host authority, real ENet peers, seeded variation, power-ups, and movement. Visual quality, comfort and network latency still need manual testing.
+GitHub Actions runs Godot 4.7.2 headlessly on an isolated active-project copy. It tests practice, solo delivery, host authority, real ENet peers, seeded variation, power-ups, movement, and a scripted shopping-to-delivery drive. Playtest builds repeat the drive against the exported pack and check Windows startup headlessly. Visual quality, comfort and network latency still need manual testing.
 
 See [design reference](docs/milanote_design.md), [multiplayer](docs/multiplayer_design.md), and [cart motion](docs/cart_motion.md).

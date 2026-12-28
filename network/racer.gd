@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
-## Host-simulated arcade racer. Remote clients receive visual poses; the
-## independent cart rigid body from solo is intentionally not replicated yet.
+## One host-simulated shopper and basket with a shared rigid transform.
+## Clients reconstruct both from the same pose, without separate cart packets.
 const FORWARD_SPEED: float = 5.5
 const REVERSE_SPEED: float = 2.8
 const ACCELERATION: float = 11.0
@@ -17,7 +17,13 @@ var _is_local: bool = false
 var _is_host: bool = false
 var _pose_target: Dictionary = {}
 const REMOTE_SMOOTHING: float = 22.0
+const LOCAL_BLEND_SECONDS := 0.05
+var _local_time_left := 0.0
 const SNAP_DISTANCE: float = 4.0
+const MAX_ARC_STEP := 0.04
+var _turn_bias := 0.0
+var _sweep := PhysicsShapeQueryParameters3D.new()
+@onready var basket: CollisionShape3D = $BasketCollision
 
 @onready var camera_arm: Node3D = $CameraArm
 @onready var camera: Camera3D = $CameraArm/Camera
@@ -35,6 +41,12 @@ func configure(is_local: bool, is_host: bool, color: Color, look: Dictionary = {
 	_is_host = is_host
 	collision_layer = 2 if is_host else 0
 	collision_mask = 6 if is_host else 0
+	$Collision.disabled = not is_host
+	basket.disabled = not is_host
+	_sweep.shape = basket.shape
+	_sweep.exclude = [get_rid()]
+	_sweep.collision_mask = collision_mask
+	_sweep.collide_with_areas = false
 	var tag: Label3D = $CharacterVisual/NameTag
 	tag.visible = not is_local
 	tag.modulate = color.lightened(0.35)
@@ -46,10 +58,34 @@ func configure(is_local: bool, is_host: bool, color: Color, look: Dictionary = {
 	shopper_view.setup(look, $Cart, camera, is_local)
 
 
+func _steer(target_yaw: float, delta: float) -> void:
+	var error := angle_difference(rotation.y, target_yaw + _turn_bias)
+	var limit := TURN_LIMIT * delta * (0.47 if driving_delivery else 1.0)
+	var turn := clampf(error, -limit, limit)
+	if is_zero_approx(turn):
+		return
+	if driving_delivery:
+		rotation.y += turn
+		return
+	# move_and_slide sweeps straight motion. A pivot in place also swings
+	# the front of the basket through an arc. Check small rotations first.
+	var steps := maxi(1, ceili(absf(turn) / MAX_ARC_STEP))
+	var step := turn / steps
+	var space := get_world_3d().direct_space_state
+	for i in range(steps):
+		var proposed := global_transform.rotated_local(Vector3.UP, step)
+		_sweep.transform = proposed * basket.transform
+		if not space.intersect_shape(_sweep, 1).is_empty():
+			# Discard blocked input. The very next opposite input steers away.
+			_turn_bias = angle_difference(target_yaw, rotation.y)
+			break
+		rotation.y += step
+
+
 func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, speed_scale: float = 1.0) -> void:
-	var difference: float = angle_difference(rotation.y, target_yaw)
-	var turn_limit: float = TURN_LIMIT * (0.47 if driving_delivery else 1.0)
-	rotation.y += clampf(difference, -turn_limit * delta, turn_limit * delta)
+	if not _is_host:
+		return
+	_steer(target_yaw, delta)
 	camera_arm.rotation.x = 0.0 if driving_delivery else clampf(pitch, -1.35, 1.35)
 	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED) * speed_scale * (1.8 if driving_delivery else 1.0)
 	var forward: Vector3 = -global_transform.basis.z.normalized()
@@ -68,8 +104,9 @@ func pose() -> Dictionary:
 
 func apply_pose(value: Dictionary, is_local: bool, force_snap: bool = false) -> void:
 	var target: Vector3 = value["position"]
-	var snap: bool = is_local or force_snap or _pose_target.is_empty() or global_position.distance_to(target) > SNAP_DISTANCE
+	var snap: bool = force_snap or _pose_target.is_empty() or global_position.distance_to(target) > SNAP_DISTANCE
 	_pose_target = value
+	_local_time_left = LOCAL_BLEND_SECONDS if is_local and not snap else 0.0
 	if snap:
 		global_position = target
 		rotation.y = float(value["yaw"])
@@ -78,10 +115,16 @@ func apply_pose(value: Dictionary, is_local: bool, force_snap: bool = false) -> 
 
 
 func _process(delta: float) -> void:
-	# Remote visuals only: never smooth the host physics body or local camera.
-	if _is_host or _is_local or _pose_target.is_empty():
+	# Blend between host packets on the client only. Keep mouse pitch direct,
+	# stop exactly at the confirmed pose and never extrapolate past a wall.
+	if _is_host or _pose_target.is_empty():
 		return
 	var weight: float = 1.0 - exp(-REMOTE_SMOOTHING * delta)
+	if _is_local:
+		if _local_time_left <= 0.0:
+			return
+		weight = minf(1.0, delta / _local_time_left)
+		_local_time_left = maxf(0.0, _local_time_left - delta)
 	global_position = global_position.lerp(_pose_target["position"], weight)
 	rotation.y = lerp_angle(rotation.y, float(_pose_target["yaw"]), weight)
 
@@ -95,6 +138,8 @@ func set_delivery_driving(active: bool) -> bool:
 	if driving_delivery == active:
 		return false
 	driving_delivery = active
+	_turn_bias = 0.0
+	basket.set_deferred("disabled", active or not _is_host)
 	# Shared loading bay: avoid vehicle-vs-player hardlocks; environment still blocks.
 	collision_mask = (4 if active else 6) if _is_host else 0
 	velocity = Vector3.ZERO

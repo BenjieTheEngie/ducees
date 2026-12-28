@@ -51,7 +51,7 @@ func remove_player(peer_id: int) -> void:
 	orders.erase(peer_id)
 
 
-func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, checkouts: Array[Vector3], loading: Vector3, dropoff: Vector3, now: int) -> bool:
+func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, checkouts: Array[Vector3], loading: Vector3, dropoff: Vector3, now: int, basket: Vector3 = Vector3.INF) -> bool:
 	tick(now)
 	if not active or not orders.has(peer_id) or not position.is_finite():
 		return false
@@ -62,11 +62,14 @@ func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, che
 	if order.phase == Order.Phase.DRIVING:
 		return order.deliver() > 0 if _near(position, dropoff, DELIVERY_RADIUS) else false
 
+	# Only the host supplies this position, from the attached collision shape.
+	# Basket contact can collect groceries but never bypass a payment stage.
+	var basket_in_reach := basket.is_finite() and position.distance_squared_to(basket) <= 1.25 * 1.25
 	for item in order.required:
 		if order.collected.has(item) or not pickups.has(item):
 			continue
 		var target: Vector3 = pickups[item]
-		if _near(position, target, PICKUP_RADIUS):
+		if _near(position, target, PICKUP_RADIUS) or (basket_in_reach and _near(basket, target, PICKUP_RADIUS)):
 			changed = order.collect(item) or changed
 
 	for target in checkouts:

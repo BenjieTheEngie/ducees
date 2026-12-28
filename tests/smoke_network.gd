@@ -68,11 +68,15 @@ func run_host() -> void:
 		check(false, "host starts ENet server")
 		return
 	check(true, "host starts ENet server")
+	check(not game.address_input.visible, "host never advertises loopback in the join field")
+	check(game._private_addresses(PackedStringArray(["127.0.0.1","10.0.0.2","10.0.0.2","::1","172.15.0.9","172.31.0.2","172.32.0.9","192.168.0.7","169.254.0.2","192.0.2.8"])) == "10.0.0.2   /   172.31.0.2   /   192.168.0.7", "host hint filters private IPv4 candidates")
 	if not await wait_until(func(): return game.get("roster").size() == 2):
 		check(false, "second player joins")
 		return
 	check(true, "second player joins")
-	game.get_node("UI/Lobby/Center/Panel/Content/Mode").select(0)
+	game.mode_option.select(0)
+	game.mode_option.item_selected.emit(0)
+	await create_timer(0.3).timeout
 	game.call("start_match")
 	check(bool(game.get("match_running")), "host starts shared match")
 	var roster: Array = game.get("roster")
@@ -150,6 +154,7 @@ func run_client() -> void:
 		check(false, "client receives match start and snapshot")
 		return
 	check(true, "client receives match start and snapshot")
+	check(game.mode_option.selected == 0, "client follows order size selected by host")
 	check(game.call("layout_signature") == game.get("latest_state").get("layout_signature", {}), "client matches host seeded layout")
 	check(game.get("latest_state").get("npc_poses", {}).size() == 3, "client receives three shopper poses")
 	check(game.get("latest_state").get("chaos", {}).get("stations", []).size() == 6, "client receives six power-up stations")

@@ -17,7 +17,7 @@ const CART_SLOTS: int = 8
 const DEFAULT_PORT: int = 24567
 const MATCH_MS: int = 300000
 const COLORS: Array[Color] = [Color(0.20, 0.51, 0.79), Color(0.79, 0.25, 0.20), Color(0.24, 0.64, 0.38), Color(0.66, 0.33, 0.73)]
-const SPAWNS: Array[Vector3] = [Vector3(4.0, 1.0, 10.6), Vector3(6.0, 1.0, 10.6), Vector3(8.0, 1.0, 10.6), Vector3(6.0, 1.0, 8.5)]
+const SPAWNS: Array[Vector3] = [Vector3(3.9, 1.0, 11.2), Vector3(5.3, 1.0, 11.2), Vector3(6.7, 1.0, 11.2), Vector3(8.1, 1.0, 11.2)]
 
 @onready var racers_root: Node3D = $Racers
 @onready var lobby: Control = $UI/Lobby
@@ -73,6 +73,8 @@ var _npc_targets: Dictionary = {}
 var party_records_path: String = MatchRecords.PATH
 var last_party_record: Dictionary = {}
 var looks: Dictionary = {}
+var _host_addresses := ""
+var _build_id := str(ProjectSettings.get_setting("duckees/build_id", "dev"))
 
 
 func _ready() -> void:
@@ -104,6 +106,11 @@ func _ready() -> void:
 	for i in range(Rules.MODE_NAMES.size()):
 		mode_option.add_item("%s - %d items" % [Rules.mode_name(i), Rules.item_count(i)])
 	mode_option.select(Rules.DEFAULT_MODE)
+	mode_option.item_selected.connect(func(_value: int) -> void:
+		if hosting and not match_running:
+			_broadcast_roster()
+	)
+	$UI/Lobby/Center/Panel/Content/Title.text = "Private party    /    " + _build_id
 	host_button.pressed.connect(func(): host_game(int(port_input.value)))
 	join_button.pressed.connect(func(): join_game(address_input.text.strip_edges(), int(port_input.value)))
 	start_button.pressed.connect(start_match)
@@ -172,8 +179,24 @@ func layout_signature() -> Dictionary:
 	return _variation.call("signature")
 
 
+static func _private_addresses(addresses: PackedStringArray) -> String:
+	var usable := PackedStringArray()
+	for address in addresses:
+		if not address.is_valid_ip_address() or address.contains(":") or usable.has(address):
+			continue
+		var parts := address.split(".")
+		if parts.size() != 4:
+			continue
+		if parts[0] == "10" or (parts[0] == "192" and parts[1] == "168") or (parts[0] == "172" and int(parts[1]) in range(16, 32)):
+			usable.append(address)
+	return "   /   ".join(usable)
+
+
 func _set_lobby_status(message: String) -> void:
 	status.text = message
+	if hosting:
+		status.text += "\nLAN IP    " + _host_addresses if not _host_addresses.is_empty() else "\nShare your computer’s LAN IP with the other players."
+	address_input.visible = not hosting
 	host_button.visible = not connected and not hosting
 	join_button.visible = host_button.visible
 	host_button.disabled = connected or hosting
@@ -203,6 +226,8 @@ func host_game(port: int) -> bool:
 		return false
 	multiplayer.multiplayer_peer = peer
 	hosting = true
+	# Display on the host only. Do not send interface details to peers.
+	_host_addresses = _private_addresses(IP.get_local_addresses())
 	connected = true
 	roster.assign([1])
 	looks = {1: Closet.profile(party_records_path).look}
@@ -289,7 +314,7 @@ func _broadcast_roster() -> void:
 	roster.sort()
 	for id in multiplayer.get_peers():
 		if _can_send_to(id):
-			_receive_roster.rpc_id(id, roster, looks)
+			_receive_roster.rpc_id(id, roster, looks, mode_option.selected)
 	_set_lobby_status("Lobby: %d/4 players. Start when everyone is ready." % roster.size())
 
 
@@ -304,11 +329,12 @@ func _request_roster(look: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_roster(ids: Array, styles: Dictionary) -> void:
+func _receive_roster(ids: Array, styles: Dictionary, selected_mode: int) -> void:
 	if hosting or match_running or match_finished:
 		return
 	roster.assign(ids)
 	_read_party_looks(ids, styles)
+	mode_option.select(Rules.valid_mode(selected_mode))
 	_set_lobby_status("Lobby: %d/4 players. Waiting for host." % roster.size())
 
 
@@ -350,6 +376,7 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 	chaos.begin(roster)
 	_pending_uses.clear()
 	_mode = Rules.valid_mode(mode)
+	mode_option.select(_mode)
 	match_running = true
 	match_finished = false
 	standings.clear()
@@ -444,7 +471,7 @@ func _physics_process(delta: float) -> void:
 		var drive: float = float(command["throttle"]) if now - int(command["time"]) < 500 else 0.0
 		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now))
 		var prior_phase: int = int(authority.orders[id].phase)
-		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, _dropoff, now)
+		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, _dropoff, now, racer.get_node("BasketCollision").global_position)
 		var new_phase: int = int(authority.orders[id].phase)
 		if prior_phase != new_phase:
 			if new_phase == Order.Phase.DRIVING:
