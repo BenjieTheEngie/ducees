@@ -68,3 +68,16 @@ func _advance_waypoint() -> void:
 	_next_index = (_next_index + 1) % waypoints.size()
 	_wait_remaining = waypoint_wait
 	_stuck_time = 0.0
+
+
+func reset_route() -> void:
+	_next_index = 1
+	_wait_remaining = 0.0
+	_stuck_time = 0.0
+	_stride = 0.0
+	velocity = Vector3.ZERO
+	visual.position.y = 0.0
+	if waypoints.size() >= 2:
+		position = waypoints[0] + Vector3(0, 0.81, 0)
+		var offset: Vector3 = waypoints[1] - waypoints[0]
+		rotation.y = atan2(-offset.x, -offset.z)

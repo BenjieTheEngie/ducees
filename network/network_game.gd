@@ -7,6 +7,7 @@ const Order = preload("res://game/delivery_order.gd")
 const Catalog = preload("res://game/product_catalog.gd")
 const Rules = preload("res://game/round_rules.gd")
 const RacerScene = preload("res://network/Racer.tscn")
+const StoreVariation = preload("res://store/store_variation.gd")
 const CART_SLOTS: int = 8
 const DEFAULT_PORT: int = 24567
 const MATCH_MS: int = 300000
@@ -53,16 +54,18 @@ var _snapshot_accum: float = 0.0
 var _mode: int = 1
 var _closing: bool = false
 var _input_enabled: bool = false
+var _variation: Node3D
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	lobby_camera.make_current()
-	for node in get_tree().get_nodes_in_group("grocery_pickups"):
-		if node is Area3D:
-			var item: StringName = node.get("item_id")
-			_pickups[item] = node.global_position
-			_pickup_nodes[item] = node
+	_variation = StoreVariation.new()
+	_variation.name = "StoreVariation"
+	add_child(_variation)
+	_variation.call("configure", $Stock)
+	_scan_pickups()
+	_set_npcs_running(false)
 	_checkouts = [$CheckoutOne.global_position, $CheckoutTwo.global_position]
 	_delivery = $DeliveryBay/Delivery.global_position
 	for i in range(Rules.MODE_NAMES.size()):
@@ -80,6 +83,29 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(_connection_failed)
 	multiplayer.server_disconnected.connect(_server_disconnected)
 	_set_lobby_status("Host a private game or enter the host's IP address.")
+
+
+func _scan_pickups() -> void:
+	_pickups.clear()
+	_pickup_nodes.clear()
+	for node in get_tree().get_nodes_in_group("grocery_pickups"):
+		if node is Area3D:
+			var item: StringName = node.get("item_id")
+			_pickups[item] = node.global_position
+			_pickup_nodes[item] = node
+
+
+func _set_npcs_running(running: bool) -> void:
+	for npc in $Shoppers.get_children():
+		if running:
+			npc.call("reset_route")
+		npc.set_physics_process(running and hosting)
+		npc.collision_layer = 4 if running and hosting else 0
+		npc.collision_mask = 7 if running and hosting else 0
+
+
+func layout_signature() -> Dictionary:
+	return _variation.call("signature")
 
 
 func _set_lobby_status(message: String) -> void:
@@ -196,19 +222,22 @@ func start_match() -> void:
 	if not authority.begin(roster, Catalog.product_ids(), Rules.item_count(_mode), MATCH_MS, Time.get_ticks_usec(), Time.get_ticks_msec()):
 		_set_lobby_status("Unable to start match.")
 		return
-	_begin_local_match(roster, _mode)
-	_receive_start.rpc(roster, _mode)
+	_begin_local_match(roster, _mode, authority.seed_value)
+	_receive_start.rpc(roster, _mode, authority.seed_value)
 	_send_snapshot()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_start(ids: Array, mode: int) -> void:
+func _receive_start(ids: Array, mode: int, seed_value: int) -> void:
 	if connected and not hosting and not match_running and not match_finished:
-		_begin_local_match(ids, mode)
+		_begin_local_match(ids, mode, seed_value)
 
 
-func _begin_local_match(ids: Array, mode: int) -> void:
+func _begin_local_match(ids: Array, mode: int, seed_value: int) -> void:
 	roster.assign(ids)
+	_variation.call("apply", seed_value)
+	_scan_pickups()
+	_set_npcs_running(true)
 	_mode = Rules.valid_mode(mode)
 	match_running = true
 	match_finished = false
@@ -308,6 +337,11 @@ func _send_snapshot() -> void:
 		poses[id] = racers[id].call("pose")
 	var state: Dictionary = authority.snapshot(Time.get_ticks_msec())
 	state["poses"] = poses
+	state["layout_signature"] = layout_signature()
+	var npc_poses: Dictionary = {}
+	for npc in $Shoppers.get_children():
+		npc_poses[str(npc.name)] = {"position": npc.global_position, "yaw": npc.rotation.y}
+	state["npc_poses"] = npc_poses
 	_apply_snapshot(state)
 	_receive_snapshot.rpc(state)
 
@@ -320,6 +354,13 @@ func _receive_snapshot(state: Dictionary) -> void:
 
 func _apply_snapshot(state: Dictionary) -> void:
 	latest_state = state
+	if not hosting:
+		var npc_poses: Dictionary = state.get("npc_poses", {})
+		for npc in $Shoppers.get_children():
+			if npc_poses.has(str(npc.name)):
+				var pose: Dictionary = npc_poses[str(npc.name)]
+				npc.global_position = pose["position"]
+				npc.rotation.y = float(pose["yaw"])
 	var players: Dictionary = state.get("players", {})
 	var poses: Dictionary = state.get("poses", {})
 	var local_id: int = multiplayer.get_unique_id()
@@ -347,7 +388,7 @@ func _apply_snapshot(state: Dictionary) -> void:
 	lines.append("MATCH  %s | $%d" % [Rules.format_time(int(state.get("remaining_ms", 0))), int(local.get("earnings", 0))])
 	lines.append("DELIVER OUTSIDE" if delivering else "SHOPPING LIST")
 	for item in required:
-		lines.append("%s %s (%s)" % ["[X]" if collected.has(item) else "[ ]", str(item), Catalog.location_hint(StringName(item))])
+		lines.append("%s %s (%s)" % ["[X]" if collected.has(item) else "[ ]", str(item), str(_pickup_nodes[item].get("location_hint")) if _pickup_nodes.has(item) else Catalog.location_hint(StringName(item))])
 	lines.append("")
 	for id in players:
 		lines.append("%s: $%d" % [_player_name(int(id)), int(players[id]["earnings"])])
@@ -403,6 +444,7 @@ func _show_results(rows: Array, final_state: Dictionary) -> void:
 	standings = rows
 	match_running = false
 	match_finished = true
+	_set_npcs_running(false)
 	_input_enabled = false
 	hud.hide()
 	results.show()
@@ -435,6 +477,9 @@ func _close_connection() -> void:
 	_cart_models.clear()
 	roster.clear()
 	latest_state.clear()
+	_variation.call("reset")
+	_scan_pickups()
+	_set_npcs_running(false)
 	authority = Authority.new()
 	connected = false
 	hosting = false

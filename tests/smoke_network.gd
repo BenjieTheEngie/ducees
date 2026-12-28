@@ -86,6 +86,7 @@ func run_host() -> void:
 		check(false, "remote movement input reaches host")
 		return
 	check(true, "remote movement input reaches host")
+	check(game.call("layout_signature").get("cartons", []).size() == 4, "host creates four seeded obstacles")
 	check(client_racer.velocity.length() < 8.0, "host bounds remote movement")
 	# Wait until client stops its test input before placing at triggers.
 	await create_timer(1.5).timeout
@@ -129,6 +130,8 @@ func run_client() -> void:
 		check(false, "client receives match start and snapshot")
 		return
 	check(true, "client receives match start and snapshot")
+	check(game.call("layout_signature") == game.get("latest_state").get("layout_signature", {}), "client matches host seeded layout")
+	check(game.get("latest_state").get("npc_poses", {}).size() == 3, "client receives three shopper poses")
 	var id: int = game.get_multiplayer().get_unique_id()
 	var initial_state: Dictionary = game.get("latest_state")
 	check(initial_state["players"].size() == 2 and initial_state["players"].has(id), "client receives both racers")

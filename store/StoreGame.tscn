@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://prototype/checkout_zone.gd" id="5_checkout"]
 [ext_resource type="Script" path="res://store/store_game.gd" id="6_game"]
 [ext_resource type="PackedScene" path="res://ui/PauseMenu.tscn" id="7_pause"]
-[ext_resource type="PackedScene" path="res://store/props/DuckShopper.tscn" id="8_shopper"]
+[ext_resource type="PackedScene" path="res://store/props/HumanShopper.tscn" id="8_shopper"]
 [ext_resource type="PackedScene" path="res://store/DeliveryBay.tscn" id="9_bay"]
 
 [sub_resource type="BoxShape3D" id="CheckoutBounds"]

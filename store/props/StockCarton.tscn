@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="Bounds"]
+size = Vector3(1.0, 0.76, 0.86)
+
+[sub_resource type="BoxMesh" id="Cube"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Cardboard"]
+albedo_color = Color(0.59, 0.39, 0.21, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Tape"]
+albedo_color = Color(0.91, 0.69, 0.38, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.96, 0.93, 0.81, 1)
+
+[node name="StockCarton" type="StaticBody3D" groups=["variant_obstacles"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.38, 0)
+shape = SubResource("Bounds")
+
+[node name="Box" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.38, 0)
+scale = Vector3(1, 0.76, 0.86)
+mesh = SubResource("Cube")
+material_override = SubResource("Cardboard")
+
+[node name="Tape" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.764, 0)
+scale = Vector3(0.15, 0.012, 0.86)
+mesh = SubResource("Cube")
+material_override = SubResource("Tape")
+
+[node name="LabelPaper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.44, -0.432)
+scale = Vector3(0.43, 0.27, 0.009)
+mesh = SubResource("Cube")
+material_override = SubResource("Paper")
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 0.44, -0.439)
+rotation = Vector3(0, 3.141593, 0)
+text = "STOCK\nME LATER"
+pixel_size = 0.0028
+font_size = 28
+outline_size = 0
+modulate = Color(0.18, 0.16, 0.12, 1)

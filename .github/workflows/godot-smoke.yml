@@ -100,3 +100,13 @@ jobs:
           fi
           grep -F 'Duckees network host:' "$host_log"
           grep -F 'Duckees network client:' "$client_log"
+
+      - name: Validate seeded aisle layouts and carton clearances
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 60s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_store_variation.gd 2>&1 | tee "$RUNNER_TEMP/duckees-variants.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|FAIL:' "$RUNNER_TEMP/duckees-variants.log"; then
+            exit 1
+          fi
+          grep -F 'Duckees variants:' "$RUNNER_TEMP/duckees-variants.log"
