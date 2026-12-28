@@ -1,0 +1,43 @@
+# Duckees
+
+A work-in-progress 3D arcade supermarket party game inspired by the team's Milanote design notes. Race through a five-minute match, fill randomized grocery orders, check out, drive a delivery van to the marked drop-off, and earn more than the other shoppers.
+
+## Play
+
+1. Pull the latest `master` branch from GitHub.
+2. Open the repository-root `project.godot` with Godot 4.7.2 (not the nested legacy prototype).
+3. Press F5 and choose solo, timed practice, or Multiplayer - Private Party.
+
+### Private multiplayer
+
+- All players should run the same commit.
+- Host opens a party on the default UDP port **24567**; friends enter the host's LAN IP and the same port.
+- Once 2–4 players are connected, the host chooses order size and starts the match.
+- Complete the match to receive individual local wallet earnings. The host may select Next Match to keep the party connected.
+- For the first manual test use a trusted LAN. Direct IP is not automatic internet matchmaking; no relay or NAT traversal is implemented.
+
+### Controls
+
+| Input | Action |
+| --- | --- |
+| W / S | Forward / reverse |
+| A / D | Steer |
+| Mouse | Look and steer while shopping |
+| F | Use held multiplayer power-up |
+| Esc | Pause solo / release mouse in a party (clock continues) |
+
+## Prototype scope
+
+- Five-minute repeatable shopping, checkout, load van, drive and drop-off cycle.
+- 24 grocery types, original low-poly product models, stocked shelves and seeded aisle changes.
+- Wandering shoppers, cartons, provisional energy drink/spill/quack power-ups.
+- Independent earnings, standings with shared ties, saved local wallet and replay.
+- Arcade cart momentum and delivery van steering.
+
+Current multiplayer is host-authoritative; the local solo cart uses independent cart physics while multiplayer carts are attached visuals. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, cosmetics, final art/music, additional maps and balance work are outstanding.
+
+## Verification
+
+GitHub Actions runs Godot 4.7.2 headlessly on an isolated active-project copy. It tests practice, solo delivery, host authority, real ENet peers, seeded variation, power-ups, and movement. Visual quality, comfort and network latency still need manual testing.
+
+See [design reference](docs/milanote_design.md), [multiplayer](docs/multiplayer_design.md), and [cart motion](docs/cart_motion.md).

@@ -130,3 +130,26 @@ jobs:
             exit 1
           fi
           grep -F 'Duckees drive:' "$RUNNER_TEMP/duckees-drive.log"
+
+      - name: Exercise four real ENet peers and replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          pids=()
+          trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done' EXIT
+          timeout 65s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/smoke_four_players.gd -- --host >"$RUNNER_TEMP/duckees-four-host.log" 2>&1 &
+          pids+=("$!")
+          sleep 2
+          for i in 1 2 3; do
+            timeout 65s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/smoke_four_players.gd -- --client >"$RUNNER_TEMP/duckees-four-client-$i.log" 2>&1 &
+            pids+=("$!")
+          done
+          result=0
+          for pid in "${pids[@]}"; do wait "$pid" || result=1; done
+          cat "$RUNNER_TEMP"/duckees-four-*.log
+          test "$result" -eq 0
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:' "$RUNNER_TEMP"/duckees-four-*.log; then
+            exit 1
+          fi
+          grep -F 'Duckees four-player host:' "$RUNNER_TEMP/duckees-four-host.log"
+          for i in 1 2 3; do grep -F 'Duckees four-player client:' "$RUNNER_TEMP/duckees-four-client-$i.log"; done
