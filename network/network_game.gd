@@ -46,6 +46,7 @@ var _pickups: Dictionary = {}
 var _pickup_nodes: Dictionary = {}
 var _checkouts: Array[Vector3] = []
 var _delivery: Vector3
+var _dropoff: Vector3
 var _inputs: Dictionary = {}
 var _cart_models: Dictionary = {}
 var _local_yaw: float = 0.0
@@ -76,6 +77,7 @@ func _ready() -> void:
 	_set_npcs_running(false)
 	_checkouts = [$CheckoutOne.global_position, $CheckoutTwo.global_position]
 	_delivery = $DeliveryBay/Delivery.global_position
+	_dropoff = $DeliveryBay/Dropoff.global_position
 	for i in range(Rules.MODE_NAMES.size()):
 		mode_option.add_item("%s - %d items" % [Rules.mode_name(i), Rules.item_count(i)])
 	mode_option.select(Rules.DEFAULT_MODE)
@@ -287,6 +289,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_held_item()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _input_enabled:
+		var local_racer: Node = racers.get(multiplayer.get_unique_id())
+		if local_racer != null and bool(local_racer.get("driving_delivery")):
+			return
 		_local_yaw = wrapf(_local_yaw - event.relative.x * 0.003, -PI, PI)
 		_local_pitch = clampf(_local_pitch - event.relative.y * 0.003, -1.35, 1.35)
 
@@ -297,7 +302,9 @@ func _physics_process(delta: float) -> void:
 	var throttle: float = 0.0
 	if _input_enabled:
 		throttle = Input.get_axis("move_back", "move_forward")
-		_local_yaw = wrapf(_local_yaw - Input.get_axis("steer_left", "steer_right") * 1.85 * delta, -PI, PI)
+		var steering_racer: Node = racers.get(multiplayer.get_unique_id())
+		var steering_scale: float = 0.67 if steering_racer != null and bool(steering_racer.get("driving_delivery")) else 1.0
+		_local_yaw = wrapf(_local_yaw - Input.get_axis("steer_left", "steer_right") * 1.85 * delta * steering_scale, -PI, PI)
 	var local_id: int = multiplayer.get_unique_id()
 	if racers.has(local_id):
 		racers[local_id].get_node("CameraArm").rotation.x = _local_pitch
@@ -326,11 +333,32 @@ func _physics_process(delta: float) -> void:
 		var command: Dictionary = _inputs[id]
 		var drive: float = float(command["throttle"]) if now - int(command["time"]) < 500 else 0.0
 		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now))
-		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, now)
+		var prior_phase: int = int(authority.orders[id].phase)
+		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, _dropoff, now)
+		var new_phase: int = int(authority.orders[id].phase)
+		if prior_phase != new_phase:
+			if new_phase == Order.Phase.DRIVING:
+				_switch_host_vehicle(int(id), true)
+			elif prior_phase == Order.Phase.DRIVING and new_phase == Order.Phase.SHOPPING:
+				_switch_host_vehicle(int(id), false)
 	_snapshot_accum += delta
 	if _snapshot_accum >= 0.05:
 		_snapshot_accum = 0.0
 		_send_snapshot()
+
+
+func _switch_host_vehicle(id: int, driving: bool) -> void:
+	var racer: CharacterBody3D = racers[id]
+	var yaw: float = PI if driving else 0.0
+	racer.call("set_delivery_driving", driving)
+	racer.global_position = _delivery + Vector3(0, 0, 1.1) if driving else SPAWNS[clampi(roster.find(id), 0, SPAWNS.size() - 1)]
+	racer.rotation.y = yaw
+	racer.velocity = Vector3.ZERO
+	_inputs[id]["yaw"] = yaw
+	_inputs[id]["pitch"] = 0.0
+	if id == 1:
+		_local_yaw = yaw
+		_local_pitch = 0.0
 
 
 func _racer_positions() -> Dictionary:
@@ -429,7 +457,12 @@ func _apply_snapshot(state: Dictionary) -> void:
 			racers.erase(id)
 			_cart_models.erase(id)
 			continue
+		var in_vehicle: bool = int(players[id].get("phase", 0)) == Order.Phase.DRIVING
+		var changed: bool = bool(racers[id].call("set_delivery_driving", in_vehicle))
 		if not hosting and poses.has(id):
+			if changed and id == local_id:
+				_local_yaw = float(poses[id]["yaw"])
+				_local_pitch = 0.0
 			racers[id].call("apply_pose", poses[id], id == local_id)
 		_sync_cart(int(id), players[id].get("collected", []))
 		racers[id].call("set_stunned", int(chaos_players.get(id, {}).get("stun_ms", 0)) > 0)
@@ -439,14 +472,16 @@ func _apply_snapshot(state: Dictionary) -> void:
 	var required: Array = local.get("required", [])
 	var collected: Array = local.get("collected", [])
 	var delivering: bool = int(local.get("phase", 0)) == Order.Phase.DELIVERY
+	var driving: bool = int(local.get("phase", 0)) == Order.Phase.DRIVING
 	for item in _pickup_nodes:
 		var marker: Label3D = _pickup_nodes[item].get_node("Marker")
 		marker.text = String(item).to_upper()
-		marker.visible = not delivering and required.has(item) and not collected.has(item)
+		marker.visible = not delivering and not driving and required.has(item) and not collected.has(item)
 	$DeliveryBay/Delivery.call("set_active", delivering)
+	$DeliveryBay/Dropoff.call("set_active", driving)
 	var lines: PackedStringArray = PackedStringArray()
 	lines.append("MATCH  %s | $%d" % [Rules.format_time(int(state.get("remaining_ms", 0))), int(local.get("earnings", 0))])
-	lines.append("DELIVER OUTSIDE" if delivering else "SHOPPING LIST")
+	lines.append("DRIVE TO DROP-OFF" if driving else ("LOAD VAN OUTSIDE" if delivering else "SHOPPING LIST"))
 	for item in required:
 		lines.append("%s %s (%s)" % ["[X]" if collected.has(item) else "[ ]", str(item), str(_pickup_nodes[item].get("location_hint")) if _pickup_nodes.has(item) else Catalog.location_hint(StringName(item))])
 	lines.append("")

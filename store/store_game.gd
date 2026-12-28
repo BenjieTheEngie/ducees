@@ -8,6 +8,7 @@ const StoreVariation = preload("res://store/store_variation.gd")
 @onready var player: CharacterBody3D = $Level/tmpPlayer
 @onready var spawn_point: Marker3D = $PlayerSpawn
 @onready var round_manager: Node = $RoundManager
+var _vehicle_active: bool = false
 
 
 func _ready() -> void:
@@ -23,6 +24,7 @@ func _ready() -> void:
 		add_child(variation)
 		variation.call("configure", $StoreStock)
 		variation.call("apply", Time.get_ticks_usec())
+	round_manager.connect("shopping_list_changed", _queue_vehicle_sync)
 	player.global_transform = spawn_point.global_transform
 	player.velocity = Vector3.ZERO
 	var cart: Node = player.get_node_or_null("CarriageArm/CarriageBody")
@@ -32,3 +34,21 @@ func _ready() -> void:
 		display.name = "InventoryDisplay"
 		cart.add_child(display)
 		display.call("bind_round", round_manager)
+
+
+func _queue_vehicle_sync() -> void:
+	call_deferred("_sync_vehicle")
+
+
+func _sync_vehicle() -> void:
+	var active: bool = bool(round_manager.get("driving_delivery"))
+	if active == _vehicle_active:
+		return
+	_vehicle_active = active
+	if active:
+		player.global_position = $DeliveryBay/Delivery.global_position + Vector3(0, 0, 1.1)
+		player.rotation.y = PI
+	else:
+		# Return travel is compressed for this five-minute prototype.
+		player.global_transform = spawn_point.global_transform
+	player.call("set_delivery_driving", active)

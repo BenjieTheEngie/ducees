@@ -24,6 +24,7 @@ var match_order = Order.new()
 var match_earnings: int = 0
 var completed_orders: int = 0
 var delivery_pending: bool = false
+var driving_delivery: bool = false
 
 var required_items: Array[StringName] = []
 var collected_items: Dictionary = {}
@@ -69,6 +70,7 @@ func _start_round() -> void:
 	match_earnings = 0
 	completed_orders = 0
 	delivery_pending = false
+	driving_delivery = false
 	if timed_match:
 		match_order.begin(available_items, number_of_items, Time.get_ticks_usec())
 		_sync_match_order()
@@ -103,7 +105,7 @@ func _refresh_pickups() -> void:
 	# Legacy pickups remain compatible with the original prototype.
 	for pickup in pickups:
 		var item_id: StringName = StringName(str(pickup.get("item_id")))
-		var requested: bool = not finished and not delivery_pending and required_items.has(item_id) and not collected_items.has(item_id)
+		var requested: bool = not finished and not delivery_pending and not driving_delivery and required_items.has(item_id) and not collected_items.has(item_id)
 		if pickup.has_method("set_requested"):
 			pickup.set_requested(requested)
 		elif not requested:
@@ -113,7 +115,8 @@ func _refresh_pickups() -> void:
 
 	for zone in get_tree().get_nodes_in_group("delivery_zones"):
 		if zone.has_method("set_active"):
-			zone.set_active(timed_match and delivery_pending and not finished)
+			var active_phase: bool = driving_delivery if bool(zone.get("dropoff")) else delivery_pending
+			zone.set_active(timed_match and active_phase and not finished)
 
 
 func _sync_match_order() -> void:
@@ -122,6 +125,7 @@ func _sync_match_order() -> void:
 	match_earnings = match_order.earnings
 	completed_orders = match_order.completed_orders
 	delivery_pending = match_order.phase == Order.Phase.DELIVERY
+	driving_delivery = match_order.phase == Order.Phase.DRIVING
 
 
 func _process(_delta: float) -> void:
@@ -180,7 +184,7 @@ func _play_cue(cue: AudioStreamWAV) -> void:
 
 
 func try_collect(item_id: StringName) -> bool:
-	if not _action_allowed() or delivery_pending or not required_items.has(item_id) or collected_items.has(item_id):
+	if not _action_allowed() or delivery_pending or driving_delivery or not required_items.has(item_id) or collected_items.has(item_id):
 		return false
 
 	if timed_match:
@@ -200,7 +204,7 @@ func try_collect(item_id: StringName) -> bool:
 
 
 func try_checkout() -> bool:
-	if not _action_allowed() or delivery_pending:
+	if not _action_allowed() or delivery_pending or driving_delivery:
 		return false
 
 	if required_items.is_empty() or collected_items.size() < required_items.size():
@@ -214,7 +218,7 @@ func try_checkout() -> bool:
 		_sync_match_order()
 		_refresh_pickups()
 		_play_cue(_pickup_cue)
-		_update_hud("Checkout complete! Take your order to DELIVERY outside.")
+		_update_hud("Checkout complete! Load your van outside.")
 		shopping_list_changed.emit()
 		return true
 
@@ -249,8 +253,18 @@ func try_checkout() -> bool:
 
 
 
+func try_load_vehicle() -> bool:
+	if not timed_match or not _action_allowed() or not delivery_pending or not match_order.load_vehicle():
+		return false
+	_sync_match_order()
+	_refresh_pickups()
+	_update_hud("Van loaded! Drive along the road to the drop-off.")
+	shopping_list_changed.emit()
+	return true
+
+
 func try_delivery() -> bool:
-	if not timed_match or not _action_allowed() or not delivery_pending:
+	if not timed_match or not _action_allowed() or not driving_delivery:
 		return false
 	var pay: int = match_order.deliver()
 	if pay <= 0:
@@ -299,7 +313,7 @@ func _update_hud(message: String) -> void:
 	if timed_match:
 		lines.append("MATCH  %s  |  $%d" % [_format_elapsed(remaining_ms()), match_earnings])
 		lines.append("Delivered: %d orders" % completed_orders)
-		lines.append("DELIVER OUTSIDE" if delivery_pending else "SHOPPING LIST")
+		lines.append("DRIVE TO DROP-OFF" if driving_delivery else ("LOAD VAN OUTSIDE" if delivery_pending else "SHOPPING LIST"))
 	else:
 		lines.append("SHOPPING LIST")
 	for item_id in required_items:

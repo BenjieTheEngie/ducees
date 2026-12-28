@@ -2,7 +2,7 @@ extends RefCounted
 
 ## Rules for one racer's repeatable order. No scene references, clock or UI:
 ## the match controller (and eventually the multiplayer host) owns time.
-enum Phase { SHOPPING, DELIVERY, FINISHED }
+enum Phase { SHOPPING, DELIVERY, FINISHED, DRIVING }
 const BASE_PAY: int = 15
 const ITEM_PAY: int = 10
 
@@ -70,8 +70,15 @@ func checkout() -> bool:
 	return true
 
 
-func deliver() -> int:
+func load_vehicle() -> bool:
 	if phase != Phase.DELIVERY:
+		return false
+	phase = Phase.DRIVING
+	return true
+
+
+func deliver() -> int:
+	if phase != Phase.DRIVING:
 		return 0
 	var pay: int = BASE_PAY + ITEM_PAY * required.size()
 	earnings += pay

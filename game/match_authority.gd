@@ -51,16 +51,16 @@ func remove_player(peer_id: int) -> void:
 	orders.erase(peer_id)
 
 
-func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, checkouts: Array[Vector3], delivery: Vector3, now: int) -> bool:
+func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, checkouts: Array[Vector3], loading: Vector3, dropoff: Vector3, now: int) -> bool:
 	tick(now)
 	if not active or not orders.has(peer_id) or not position.is_finite():
 		return false
 	var order = orders[peer_id]
 	var changed: bool = false
 	if order.phase == Order.Phase.DELIVERY:
-		if _near(position, delivery, DELIVERY_RADIUS):
-			return order.deliver() > 0
-		return false
+		return order.load_vehicle() if _near(position, loading, DELIVERY_RADIUS) else false
+	if order.phase == Order.Phase.DRIVING:
+		return order.deliver() > 0 if _near(position, dropoff, DELIVERY_RADIUS) else false
 
 	for item in order.required:
 		if order.collected.has(item) or not pickups.has(item):

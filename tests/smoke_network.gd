@@ -108,6 +108,15 @@ func run_host() -> void:
 	client_racer.velocity = Vector3.ZERO
 	await wait_physics(10)
 	state = authority.snapshot(Time.get_ticks_msec())
+	check(int(state["players"][client_id]["phase"]) == 3 and bool(client_racer.get("driving_delivery")), "host switches client to delivery van")
+	check(int(state["players"][client_id]["earnings"]) == 0, "loading does not pay")
+	var van_start: Vector3 = client_racer.global_position
+	check(await wait_until(func(): return client_racer.global_position.distance_to(van_start) > 0.65, 8000), "remote van movement reaches host")
+	await create_timer(1.1).timeout
+	client_racer.global_position = game.get_node("DeliveryBay/Dropoff").global_position
+	client_racer.velocity = Vector3.ZERO
+	await wait_physics(10)
+	state = authority.snapshot(Time.get_ticks_msec())
 	check(int(state["players"][client_id]["earnings"]) == 45 and int(state["players"][1]["earnings"]) == 0, "only delivering racer earns money")
 	# The client receives a score update, then a reliable final result.
 	await create_timer(0.7).timeout
@@ -139,6 +148,13 @@ func run_client() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Input.action_press("move_forward")
 	print("Client input diagnostic: axis=", Input.get_axis("move_back", "move_forward"), " enabled=", game.get("_input_enabled"))
+	await create_timer(0.9).timeout
+	Input.action_release("move_forward")
+	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("phase", -1)) == 3, 15000):
+		check(false, "client receives van mode")
+		return
+	check(true, "client receives van mode")
+	Input.action_press("move_forward")
 	await create_timer(0.9).timeout
 	Input.action_release("move_forward")
 	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("earnings", 0)) == 45, 15000):

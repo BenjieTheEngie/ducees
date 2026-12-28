@@ -8,13 +8,23 @@ extends CharacterBody3D
 @export var steering_degrees_per_second: float = 105.0
 @export var MOUSE_SENSITIVITY: float = 0.003
 
+const VehicleMount = preload("res://store/vehicle_mount.gd")
 var _drive_speed: float = 0.0
+var driving_delivery: bool = false
+var _vehicle_mount: Node3D
+var _camera_position: Vector3
+var _camera_rotation: Vector3
 @onready var camera_arm: Node3D = $CameraArm
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	add_to_group("local_shopper")
+	_camera_position = $CameraArm/Camera.position
+	_camera_rotation = $CameraArm/Camera.rotation
+	_vehicle_mount = VehicleMount.new()
+	_vehicle_mount.name = "VehicleMount"
+	add_child(_vehicle_mount)
 
 
 func _physics_process(delta: float) -> void:
@@ -25,9 +35,9 @@ func _physics_process(delta: float) -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		throttle = Input.get_axis("move_back", "move_forward")
 		var steering: float = Input.get_axis("steer_left", "steer_right")
-		rotate_y(-steering * deg_to_rad(steering_degrees_per_second) * delta)
+		rotate_y(-steering * deg_to_rad(steering_degrees_per_second) * delta * (0.67 if driving_delivery else 1.0))
 
-	var target_speed: float = throttle * (SPEED if throttle >= 0.0 else reverse_speed)
+	var target_speed: float = throttle * (SPEED if throttle >= 0.0 else reverse_speed) * (1.8 if driving_delivery else 1.0)
 	var rate: float = acceleration
 	if is_zero_approx(throttle) or (_drive_speed * target_speed < 0.0):
 		rate = braking
@@ -47,6 +57,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if driving_delivery:
+			return
 		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 		camera_arm.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
 		camera_arm.rotation.x = clampf(camera_arm.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
+
+
+func set_delivery_driving(active: bool) -> void:
+	if driving_delivery == active:
+		return
+	driving_delivery = active
+	_drive_speed = 0.0
+	velocity = Vector3.ZERO
+	_vehicle_mount.call("set_vehicle_active", active, true)
+	$PlayerHitbox.set_deferred("disabled", active)
+	camera_arm.rotation = Vector3.ZERO
+	var camera: Camera3D = $CameraArm/Camera
+	camera.position = Vector3(0, 2.65, 5.8) if active else _camera_position
+	camera.rotation = Vector3(-0.22, 0, 0) if active else _camera_rotation
+	var cart: RigidBody3D = $CarriageArm/CarriageBody
+	cart.freeze = active
+	cart.visible = not active
+	cart.set_deferred("collision_layer", 0 if active else 8)
+	cart.set_deferred("collision_mask", 0 if active else 6)
+	if not active:
+		cart.call("reset_to_player")

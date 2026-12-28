@@ -7,14 +7,27 @@ const REVERSE_SPEED: float = 2.8
 const ACCELERATION: float = 11.0
 const BRAKING: float = 17.0
 const TURN_LIMIT: float = 9.0
+const VehicleMount = preload("res://store/vehicle_mount.gd")
 var _drive_speed: float = 0.0
+var driving_delivery: bool = false
+var _vehicle_mount: Node3D
+var _is_local: bool = false
+var _is_host: bool = false
 
 @onready var camera_arm: Node3D = $CameraArm
 @onready var camera: Camera3D = $CameraArm/Camera
 @onready var character_visual: Node3D = $CharacterVisual
 
 
+func _ready() -> void:
+	_vehicle_mount = VehicleMount.new()
+	_vehicle_mount.name = "VehicleMount"
+	add_child(_vehicle_mount)
+
+
 func configure(is_local: bool, is_host: bool, color: Color) -> void:
+	_is_local = is_local
+	_is_host = is_host
 	collision_layer = 2 if is_host else 0
 	collision_mask = 6 if is_host else 0
 	character_visual.visible = not is_local
@@ -28,9 +41,10 @@ func configure(is_local: bool, is_host: bool, color: Color) -> void:
 
 func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, speed_scale: float = 1.0) -> void:
 	var difference: float = angle_difference(rotation.y, target_yaw)
-	rotation.y += clampf(difference, -TURN_LIMIT * delta, TURN_LIMIT * delta)
-	camera_arm.rotation.x = clampf(pitch, -1.35, 1.35)
-	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED) * speed_scale
+	var turn_limit: float = TURN_LIMIT * (0.47 if driving_delivery else 1.0)
+	rotation.y += clampf(difference, -turn_limit * delta, turn_limit * delta)
+	camera_arm.rotation.x = 0.0 if driving_delivery else clampf(pitch, -1.35, 1.35)
+	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED) * speed_scale * (1.8 if driving_delivery else 1.0)
 	var rate: float = ACCELERATION
 	if is_zero_approx(throttle) or requested * _drive_speed < 0.0:
 		rate = BRAKING
@@ -57,3 +71,19 @@ func apply_pose(value: Dictionary, is_local: bool) -> void:
 func set_stunned(stunned: bool) -> void:
 	character_visual.rotation.z = 0.48 if stunned else 0.0
 	$Cart.rotation.z = -0.16 if stunned else 0.0
+
+
+func set_delivery_driving(active: bool) -> bool:
+	if driving_delivery == active:
+		return false
+	driving_delivery = active
+	_drive_speed = 0.0
+	velocity = Vector3.ZERO
+	_vehicle_mount.call("set_vehicle_active", active, _is_host)
+	$Collision.set_deferred("disabled", active or not _is_host)
+	$Cart.visible = not active
+	character_visual.visible = not _is_local and not active
+	camera_arm.rotation = Vector3.ZERO
+	camera.position = Vector3(0, 2.3, 5.8) if active else Vector3.ZERO
+	camera.rotation = Vector3(-0.22, 0, 0) if active else Vector3.ZERO
+	return true

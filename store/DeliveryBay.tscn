@@ -33,7 +33,7 @@ size = Vector3(2.1, 2.3, 4.7)
 size = Vector3(3.6, 2.4, 3.0)
 
 [sub_resource type="BoxShape3D" id="CurbShape"]
-size = Vector3(18, 0.35, 0.35)
+size = Vector3(5.5, 0.35, 0.35)
 
 [node name="DeliveryBay" type="Node3D"]
 
@@ -44,7 +44,7 @@ mesh = SubResource("Box")
 material_override = SubResource("Asphalt")
 
 [node name="OuterCurb" type="StaticBody3D" parent="."]
-position = Vector3(6, 0.175, 26.5)
+position = Vector3(-0.25, 0.175, 26.5)
 collision_layer = 4
 collision_mask = 0
 
@@ -52,7 +52,50 @@ collision_mask = 0
 shape = SubResource("CurbShape")
 
 [node name="Visual" type="MeshInstance3D" parent="OuterCurb"]
-scale = Vector3(18, 0.35, 0.35)
+scale = Vector3(5.5, 0.35, 0.35)
+mesh = SubResource("Box")
+material_override = SubResource("Paint")
+
+[node name="RightCurb" type="StaticBody3D" parent="."]
+position = Vector3(12.25, 0.175, 26.5)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="RightCurb"]
+shape = SubResource("CurbShape")
+
+[node name="Visual" type="MeshInstance3D" parent="RightCurb"]
+scale = Vector3(5.5, 0.35, 0.35)
+mesh = SubResource("Box")
+material_override = SubResource("Paint")
+
+[node name="DeliveryRoad" type="MeshInstance3D" parent="."]
+position = Vector3(6.8, 0.018, 33.55)
+scale = Vector3(7, 0.026, 14.2)
+mesh = SubResource("Box")
+material_override = SubResource("Asphalt")
+
+[node name="RoadDash0" type="MeshInstance3D" parent="."]
+position = Vector3(6.8, 0.038, 28.5)
+scale = Vector3(0.12, 0.015, 1.2)
+mesh = SubResource("Box")
+material_override = SubResource("Paint")
+
+[node name="RoadDash1" type="MeshInstance3D" parent="."]
+position = Vector3(6.8, 0.038, 31.5)
+scale = Vector3(0.12, 0.015, 1.2)
+mesh = SubResource("Box")
+material_override = SubResource("Paint")
+
+[node name="RoadDash2" type="MeshInstance3D" parent="."]
+position = Vector3(6.8, 0.038, 34.5)
+scale = Vector3(0.12, 0.015, 1.2)
+mesh = SubResource("Box")
+material_override = SubResource("Paint")
+
+[node name="RoadDash3" type="MeshInstance3D" parent="."]
+position = Vector3(6.8, 0.038, 37.5)
+scale = Vector3(0.12, 0.015, 1.2)
 mesh = SubResource("Box")
 material_override = SubResource("Paint")
 
@@ -143,3 +186,28 @@ font_size = 72
 pixel_size = 0.008
 outline_size = 9
 text = "LOADING BAY"
+
+[node name="Dropoff" type="Area3D" parent="."]
+position = Vector3(6.8, 1.1, 35.5)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_delivery")
+dropoff = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Dropoff"]
+shape = SubResource("DeliveryShape")
+
+[node name="FloorMarker" type="MeshInstance3D" parent="Dropoff"]
+position = Vector3(0, -1.05, 0)
+scale = Vector3(3.6, 0.025, 3)
+mesh = SubResource("Box")
+material_override = SubResource("Paint")
+
+[node name="Marker" type="Label3D" parent="Dropoff"]
+position = Vector3(0, 2.0, 0)
+billboard = 1
+font_size = 72
+pixel_size = 0.009
+outline_size = 9
+text = "DELIVERY ADDRESS"
