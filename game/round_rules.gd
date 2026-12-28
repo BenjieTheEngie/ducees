@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Shared local race configuration. Multiplayer will use a separate authority.
 const MODE_META: StringName = &"duckees_mode_index"
+const PRACTICE_META: StringName = &"duckees_practice"
 const DEFAULT_MODE: int = 1
 const MODE_NAMES: Array[String] = ["Quick shop", "Standard shop", "Marathon shop"]
 const ITEM_COUNTS: Array[int] = [3, 5, 8]

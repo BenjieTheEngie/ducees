@@ -2,12 +2,14 @@ extends Control
 
 const Rules = preload("res://game/round_rules.gd")
 const Records = preload("res://game/round_records.gd")
+const MatchRecords = preload("res://game/match_records.gd")
 
 @export_file("*.tscn") var game_scene_path: String = "res://store/StoreGame.tscn"
 
 @onready var mode_option: OptionButton = $CenterContainer/MenuContent/ModeOption
 @onready var best_label: Label = $CenterContainer/MenuContent/BestTime
 @onready var play_button: Button = $CenterContainer/MenuContent/PlayButton
+@onready var practice_button: Button = $CenterContainer/MenuContent/PracticeButton
 @onready var quit_button: Button = $CenterContainer/MenuContent/QuitButton
 
 
@@ -22,20 +24,33 @@ func _ready() -> void:
 	mode_option.item_selected.connect(_update_best)
 	_update_best(selected)
 	play_button.pressed.connect(_on_play_pressed)
+	practice_button.pressed.connect(_on_practice_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	play_button.grab_focus()
 
 
 func _update_best(index: int) -> void:
 	var best: int = Records.best_time(index)
-	best_label.text = "PERSONAL BEST: " + (Rules.format_time(best) if best > 0 else "No completed run")
+	var stats: Dictionary = MatchRecords.summary(index)
+	best_label.text = "MATCH BEST: $%d   |   WALLET: $%d\nPractice best: %s" % [
+		int(stats.get("best", 0)), int(stats.get("wallet", 0)), Rules.format_time(best) if best > 0 else "--:--.-"
+	]
 
 
 func _on_play_pressed() -> void:
+	_start_game(false)
+
+
+func _on_practice_pressed() -> void:
+	_start_game(true)
+
+
+func _start_game(practice: bool) -> void:
 	if not ResourceLoader.exists(game_scene_path):
 		push_error("Cannot find shopping scene: " + game_scene_path)
 		return
 	get_tree().set_meta(Rules.MODE_META, Rules.valid_mode(mode_option.selected))
+	get_tree().set_meta(Rules.PRACTICE_META, practice)
 	var error: Error = get_tree().change_scene_to_file(game_scene_path)
 	if error != OK:
 		push_error("Failed to load shopping scene: %s (error %d)" % [game_scene_path, error])

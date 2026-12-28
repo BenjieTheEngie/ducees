@@ -57,3 +57,13 @@ jobs:
             exit 1
           fi
           grep -F 'Duckees smoke:' "$RUNNER_TEMP/duckees-smoke.log"
+
+      - name: Exercise timed delivery matches and take-home earnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 120s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/smoke_match.gd 2>&1 | tee "$RUNNER_TEMP/duckees-match.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:' "$RUNNER_TEMP/duckees-match.log"; then
+            exit 1
+          fi
+          grep -F 'Duckees delivery smoke:' "$RUNNER_TEMP/duckees-match.log"

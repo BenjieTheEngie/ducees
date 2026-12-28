@@ -14,6 +14,7 @@ func _ready() -> void:
 	var mode: int = Rules.valid_mode(int(get_tree().get_meta(Rules.MODE_META, Rules.DEFAULT_MODE)))
 	round_manager.set("number_of_items", Rules.item_count(mode))
 	round_manager.set("record_mode", mode)
+	round_manager.set("timed_match", not bool(get_tree().get_meta(Rules.PRACTICE_META, false)))
 	player.global_transform = spawn_point.global_transform
 	player.velocity = Vector3.ZERO
 	var cart: Node = player.get_node_or_null("CarriageArm/CarriageBody")

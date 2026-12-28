@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://store/store_game.gd" id="6_game"]
 [ext_resource type="PackedScene" path="res://ui/PauseMenu.tscn" id="7_pause"]
 [ext_resource type="PackedScene" path="res://store/props/DuckShopper.tscn" id="8_shopper"]
+[ext_resource type="PackedScene" path="res://store/DeliveryBay.tscn" id="9_bay"]
 
 [sub_resource type="BoxShape3D" id="CheckoutBounds"]
 size = Vector3(2.2, 2.2, 1.8)
@@ -139,3 +140,5 @@ waypoints = PackedVector3Array(5.3, 0, 1.2, 9, 0, 1.2, 9, 0, 6.8, 5.3, 0, 6.8)
 walking_speed = 1.15
 vest_color = Color(0.36, 0.61, 0.28, 1)
 waypoint_wait = 0.65
+
+[node name="DeliveryBay" parent="." instance=ExtResource("9_bay")]

@@ -1,0 +1,145 @@
+extends SceneTree
+
+const Rules = preload("res://game/round_rules.gd")
+const Order = preload("res://game/delivery_order.gd")
+const Records = preload("res://game/match_records.gd")
+const STORE: String = "res://store/StoreGame.tscn"
+const MENU: String = "res://ui/main_menu.tscn"
+const END: String = "res://ui/end_screen.tscn"
+var failures: int = 0
+var checks: int = 0
+var records_path: String = "user://duckees_match_smoke_" + str(Time.get_ticks_usec()) + ".cfg"
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if condition:
+		print("PASS: ", message)
+	else:
+		failures += 1
+		push_error("FAIL: " + message)
+
+
+func wait_scene(path: String) -> bool:
+	for i in range(240):
+		await process_frame
+		if current_scene != null and current_scene.scene_file_path == path:
+			return true
+	return false
+
+
+func wait_physics(frames: int) -> void:
+	for i in range(frames):
+		await physics_frame
+
+
+func move_test_player(player: CharacterBody3D, position: Vector3) -> void:
+	player.global_position = position
+	player.velocity = Vector3.ZERO
+	player.get_node("CarriageArm/CarriageBody").call("reset_to_player")
+
+
+func find_pickup(item: StringName) -> Area3D:
+	for node in get_nodes_in_group("grocery_pickups"):
+		if node is Area3D and node.get("item_id") == item:
+			return node as Area3D
+	return null
+
+
+func finish() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(records_path))
+	print("Duckees delivery smoke: ", checks - failures, "/", checks, " passed")
+	quit(0 if failures == 0 else 1)
+
+
+func _run() -> void:
+	var catalog: Array[StringName] = [&"Milk", &"Eggs", &"Bread", &"Bananas"]
+	var order = Order.new()
+	order.begin(catalog, 3, 123)
+	var first: Array[StringName] = order.required.duplicate()
+	check(order.deliver() == 0 and not order.checkout(), "cannot skip collection")
+	for item in first:
+		check(order.collect(item), "rules accept requested item")
+		check(not order.collect(item), "rules reject duplicate")
+	check(order.checkout() and order.earnings == 0, "checkout alone pays nothing")
+	check(order.deliver() == 45 and order.completed_orders == 1, "delivery pays per order")
+	check(order.collected.is_empty() and order.required.size() == 3, "next order resets cart")
+	var same: bool = true
+	for item in order.required:
+		if not first.has(item):
+			same = false
+	check(not same, "new list differs when possible")
+	order.finish()
+	check(not order.collect(order.required[0]) and order.deliver() == 0, "finished order rejects actions")
+
+	if change_scene_to_file(MENU) != OK or not await wait_scene(MENU):
+		check(false, "menu loads")
+		finish()
+		return
+	current_scene.get_node("CenterContainer/MenuContent/ModeOption").select(0)
+	current_scene.call("_on_play_pressed")
+	if not await wait_scene(STORE):
+		check(false, "main match loads")
+		finish()
+		return
+	await wait_physics(8)
+	var manager: Node = current_scene.get_node("RoundManager")
+	manager.set("match_records_path", records_path)
+	check(bool(manager.get("timed_match")), "main mode is timed")
+	check(int(manager.call("remaining_ms")) > 290000, "five minute countdown starts")
+	var player: CharacterBody3D = current_scene.get_node("Level/tmpPlayer")
+	var display: Node = player.get_node("CarriageArm/CarriageBody/InventoryDisplay")
+	var bay: Area3D = current_scene.get_node("DeliveryBay/Delivery")
+	move_test_player(player, bay.global_position)
+	await wait_physics(10)
+	check(int(manager.get("match_earnings")) == 0, "delivery before checkout does not pay")
+	for cycle in range(2):
+		var items: Array = manager.get("required_items").duplicate()
+		for item in items:
+			var pickup: Area3D = find_pickup(StringName(item))
+			if pickup == null:
+				check(false, "requested product exists")
+				continue
+			move_test_player(player, pickup.global_position)
+			await wait_physics(12)
+			check(manager.get("collected_items").has(item), "physical pickup: " + str(item))
+		var checkout: Area3D = current_scene.get_node("CheckoutOne")
+		move_test_player(player, checkout.global_position)
+		await wait_physics(12)
+		check(current_scene.scene_file_path == STORE and bool(manager.get("delivery_pending")), "checkout advances to delivery")
+		check(int(manager.get("match_earnings")) == cycle * 45, "no money until delivery")
+		move_test_player(player, bay.global_position)
+		await wait_physics(12)
+		check(int(manager.get("match_earnings")) == (cycle + 1) * 45, "physical delivery awards cash")
+		check(int(manager.get("completed_orders")) == cycle + 1, "delivery increments orders")
+		check(not bool(manager.get("delivery_pending")), "new order starts without scene reset")
+		check(manager.get("collected_items").is_empty() and int(display.call("displayed_count")) == 0, "delivery clears cart")
+		check(not bool(manager.call("try_delivery")), "cannot repeat payout")
+
+	# Expire with a checked-out but undelivered order: no extra money.
+	for item in manager.get("required_items").duplicate():
+		manager.call("try_collect", item)
+	check(bool(manager.call("try_checkout")), "third order checked out")
+	manager.set("match_duration_seconds", 0.0)
+	if not await wait_scene(END):
+		check(false, "countdown expires to results")
+		finish()
+		return
+	var subtitle: Label = current_scene.get_node("CenterContainer/EndContent/Subtitle")
+	check(subtitle.text.contains("$90") and subtitle.text.contains("Orders delivered: 2"), "results show delivered earnings only")
+	var stats: Dictionary = Records.summary(0, records_path)
+	check(int(stats.get("wallet", 0)) == 90 and int(stats.get("best", 0)) == 90, "take-home money persisted once")
+	check(int(stats.get("matches", 0)) == 1, "one completed match saved")
+	current_scene.call("_on_replay_pressed")
+	if not await wait_scene(STORE):
+		check(false, "match replay opens store")
+		finish()
+		return
+	await wait_physics(8)
+	manager = current_scene.get_node("RoundManager")
+	check(bool(manager.get("timed_match")) and int(manager.get("match_earnings")) == 0, "match replay resets score")
+	finish()

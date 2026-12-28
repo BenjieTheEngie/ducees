@@ -80,9 +80,9 @@ func _run() -> void:
 	var menu: Node = current_scene
 	var selector: OptionButton = menu.get_node("CenterContainer/MenuContent/ModeOption")
 	selector.select(0)
-	menu.call("_on_play_pressed")
+	menu.call("_on_practice_pressed")
 	if not await _wait_scene(STORE):
-		_check(false, "Start Shopping loads store")
+		_check(false, "Practice loads store")
 		_finish()
 		return
 	_check(true, "Start Shopping loads store")
@@ -177,7 +177,7 @@ func _run() -> void:
 		var mode_menu: Node = current_scene
 		var option: OptionButton = mode_menu.get_node("CenterContainer/MenuContent/ModeOption")
 		option.select(mode)
-		mode_menu.call("_on_play_pressed")
+		mode_menu.call("_on_practice_pressed")
 		if not await _wait_scene(STORE):
 			_check(false, "mode loads: " + Rules.mode_name(mode))
 			break
