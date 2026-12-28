@@ -10,7 +10,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
-game_scene_path = "uid://l2llowo20bqw"
+game_scene_path = "res://store/StoreGame.tscn"
 
 [node name="Background" type="ColorRect" parent="." unique_id=840622489]
 layout_mode = 1
@@ -39,7 +39,7 @@ theme_override_constants/separation = 22
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.775, 0.278, 1)
 theme_override_font_sizes/font_size = 52
-text = "SUPER MARKET DASH"
+text = "DUCKEES"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="CenterContainer/MenuContent" unique_id=146354381]

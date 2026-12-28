@@ -1,8 +1,7 @@
 extends Control
 
-## The game scene in the current Quackers branch is in the project root.
-## If you placed it in prototype/, change this path in the Inspector.
-@export_file("*.tscn") var game_scene_path: String = "res://shopping_prototype.tscn"
+## The original shopping prototype remains available for regression tests.
+@export_file("*.tscn") var game_scene_path: String = "res://store/StoreGame.tscn"
 
 @onready var play_button: Button = $CenterContainer/MenuContent/PlayButton
 @onready var quit_button: Button = $CenterContainer/MenuContent/QuitButton
@@ -20,7 +19,9 @@ func _on_play_pressed() -> void:
 	if not ResourceLoader.exists(game_scene_path):
 		push_error("Cannot find shopping scene: " + game_scene_path)
 		return
-	get_tree().change_scene_to_file(game_scene_path)
+	var error: Error = get_tree().change_scene_to_file(game_scene_path)
+	if error != OK:
+		push_error("Failed to load shopping scene: %s (error %d)" % [game_scene_path, error])
 
 
 func _on_quit_pressed() -> void:

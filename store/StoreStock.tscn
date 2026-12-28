@@ -1,0 +1,1442 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://store/StockPickup.tscn" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://assets/products/cereal.tscn" id="p_cereal"]
+[ext_resource type="PackedScene" path="res://assets/products/oats.tscn" id="p_oats"]
+[ext_resource type="PackedScene" path="res://assets/products/pasta.tscn" id="p_pasta"]
+[ext_resource type="PackedScene" path="res://assets/products/rice.tscn" id="p_rice"]
+[ext_resource type="PackedScene" path="res://assets/products/soup.tscn" id="p_soup"]
+[ext_resource type="PackedScene" path="res://assets/products/beans.tscn" id="p_beans"]
+[ext_resource type="PackedScene" path="res://assets/products/soda.tscn" id="p_soda"]
+[ext_resource type="PackedScene" path="res://assets/products/juice.tscn" id="p_juice"]
+[ext_resource type="PackedScene" path="res://assets/products/cookies.tscn" id="p_cookies"]
+[ext_resource type="PackedScene" path="res://assets/products/crackers.tscn" id="p_crackers"]
+[ext_resource type="PackedScene" path="res://assets/products/chips.tscn" id="p_chips"]
+[ext_resource type="PackedScene" path="res://assets/products/popcorn.tscn" id="p_popcorn"]
+[ext_resource type="PackedScene" path="res://assets/products/flour.tscn" id="p_flour"]
+[ext_resource type="PackedScene" path="res://assets/products/sugar.tscn" id="p_sugar"]
+[ext_resource type="PackedScene" path="res://assets/products/coffee.tscn" id="p_coffee"]
+[ext_resource type="PackedScene" path="res://assets/products/tea.tscn" id="p_tea"]
+[ext_resource type="PackedScene" path="res://assets/products/milk.tscn" id="p_milk"]
+[ext_resource type="PackedScene" path="res://assets/products/eggs.tscn" id="p_eggs"]
+[ext_resource type="PackedScene" path="res://assets/products/butter.tscn" id="p_butter"]
+[ext_resource type="PackedScene" path="res://assets/products/yogurt.tscn" id="p_yogurt"]
+[ext_resource type="PackedScene" path="res://assets/products/bread.tscn" id="p_bread"]
+[ext_resource type="PackedScene" path="res://assets/products/apples.tscn" id="p_apples"]
+[ext_resource type="PackedScene" path="res://assets/products/bananas.tscn" id="p_bananas"]
+[ext_resource type="PackedScene" path="res://assets/products/cheese.tscn" id="p_cheese"]
+
+[node name="StoreStock" type="Node3D"]
+
+[node name="Shelves" type="Node3D" parent="."]
+
+
+[node name="Departments" type="Node3D" parent="."]
+
+
+[node name="Pickups" type="Node3D" parent="."]
+
+
+[node name="Aisle_A1" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_A1"]
+position = Vector3(-10.7, 0, -20.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A1/Shelf_1" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_A1"]
+position = Vector3(-10.7, 0, -17.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A1/Shelf_2" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_cereal" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-11.82, 1, -17.7)
+item_id = &"Cereal"
+location_hint = "A1"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_A1"]
+position = Vector3(-10.7, 0, -14.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A1/Shelf_3" instance=ExtResource("p_cereal")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_A1"]
+position = Vector3(-10.7, 0, -11.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A1/Shelf_4" instance=ExtResource("p_oats")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_5" type="Node3D" parent="Shelves/Aisle_A1"]
+position = Vector3(-10.7, 0, -8.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A1/Shelf_5" instance=ExtResource("p_oats")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_oats" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-11.82, 1, -8.7)
+item_id = &"Oats"
+location_hint = "A1"
+
+[node name="Aisle_A2" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_A2"]
+position = Vector3(-6.6, 0, -20.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A2/Shelf_1" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_A2"]
+position = Vector3(-6.6, 0, -17.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A2/Shelf_2" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_pasta" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-5.48, 1, -17.7)
+item_id = &"Pasta"
+location_hint = "A2"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_A2"]
+position = Vector3(-6.6, 0, -14.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A2/Shelf_3" instance=ExtResource("p_pasta")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_A2"]
+position = Vector3(-6.6, 0, -11.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A2/Shelf_4" instance=ExtResource("p_rice")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_5" type="Node3D" parent="Shelves/Aisle_A2"]
+position = Vector3(-6.6, 0, -8.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A2/Shelf_5" instance=ExtResource("p_rice")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_rice" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-5.48, 1, -8.7)
+item_id = &"Rice"
+location_hint = "A2"
+
+[node name="Aisle_A3" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_A3"]
+position = Vector3(-2.5, 0, -20.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A3/Shelf_1" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_A3"]
+position = Vector3(-2.5, 0, -17.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A3/Shelf_2" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_soup" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-3.62, 1, -17.7)
+item_id = &"Soup"
+location_hint = "A3"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_A3"]
+position = Vector3(-2.5, 0, -14.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A3/Shelf_3" instance=ExtResource("p_soup")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_A3"]
+position = Vector3(-2.5, 0, -11.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A3/Shelf_4" instance=ExtResource("p_beans")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_5" type="Node3D" parent="Shelves/Aisle_A3"]
+position = Vector3(-2.5, 0, -8.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A3/Shelf_5" instance=ExtResource("p_beans")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_beans" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-3.62, 1, -8.7)
+item_id = &"Beans"
+location_hint = "A3"
+
+[node name="Aisle_A4" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_A4"]
+position = Vector3(1.6, 0, -20.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A4/Shelf_1" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_A4"]
+position = Vector3(1.6, 0, -17.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A4/Shelf_2" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_soda" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(2.72, 1, -17.7)
+item_id = &"Soda"
+location_hint = "A4"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_A4"]
+position = Vector3(1.6, 0, -14.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A4/Shelf_3" instance=ExtResource("p_soda")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_A4"]
+position = Vector3(1.6, 0, -11.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A4/Shelf_4" instance=ExtResource("p_juice")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_5" type="Node3D" parent="Shelves/Aisle_A4"]
+position = Vector3(1.6, 0, -8.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_A4/Shelf_5" instance=ExtResource("p_juice")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_juice" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(2.72, 1, -8.7)
+item_id = &"Juice"
+location_hint = "A4"
+
+[node name="Aisle_B1" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_B1"]
+position = Vector3(-10.7, 0, -1)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B1/Shelf_1" instance=ExtResource("p_cookies")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_B1"]
+position = Vector3(-10.7, 0, 1.9)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B1/Shelf_2" instance=ExtResource("p_cookies")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_cookies" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-11.82, 1, 1.9)
+item_id = &"Cookies"
+location_hint = "B1"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_B1"]
+position = Vector3(-10.7, 0, 4.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B1/Shelf_3" instance=ExtResource("p_crackers")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_B1"]
+position = Vector3(-10.7, 0, 7.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B1/Shelf_4" instance=ExtResource("p_crackers")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_crackers" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-11.82, 1, 7.7)
+item_id = &"Crackers"
+location_hint = "B1"
+
+[node name="Aisle_B2" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_B2"]
+position = Vector3(-6.6, 0, -1)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B2/Shelf_1" instance=ExtResource("p_chips")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_B2"]
+position = Vector3(-6.6, 0, 1.9)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B2/Shelf_2" instance=ExtResource("p_chips")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_chips" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-5.48, 1, 1.9)
+item_id = &"Chips"
+location_hint = "B2"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_B2"]
+position = Vector3(-6.6, 0, 4.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B2/Shelf_3" instance=ExtResource("p_popcorn")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_B2"]
+position = Vector3(-6.6, 0, 7.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B2/Shelf_4" instance=ExtResource("p_popcorn")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_popcorn" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-5.48, 1, 7.7)
+item_id = &"Popcorn"
+location_hint = "B2"
+
+[node name="Aisle_B3" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_B3"]
+position = Vector3(-2.5, 0, -1)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B3/Shelf_1" instance=ExtResource("p_flour")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_B3"]
+position = Vector3(-2.5, 0, 1.9)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B3/Shelf_2" instance=ExtResource("p_flour")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_flour" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-3.62, 1, 1.9)
+item_id = &"Flour"
+location_hint = "B3"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_B3"]
+position = Vector3(-2.5, 0, 4.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B3/Shelf_3" instance=ExtResource("p_sugar")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_B3"]
+position = Vector3(-2.5, 0, 7.7)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B3/Shelf_4" instance=ExtResource("p_sugar")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_sugar" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-3.62, 1, 7.7)
+item_id = &"Sugar"
+location_hint = "B3"
+
+[node name="Aisle_B4" type="Node3D" parent="Shelves"]
+
+
+[node name="Shelf_1" type="Node3D" parent="Shelves/Aisle_B4"]
+position = Vector3(1.6, 0, -1)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B4/Shelf_1" instance=ExtResource("p_coffee")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_2" type="Node3D" parent="Shelves/Aisle_B4"]
+position = Vector3(1.6, 0, 1.9)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B4/Shelf_2" instance=ExtResource("p_coffee")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_coffee" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(2.72, 1, 1.9)
+item_id = &"Coffee"
+location_hint = "B4"
+
+[node name="Shelf_3" type="Node3D" parent="Shelves/Aisle_B4"]
+position = Vector3(1.6, 0, 4.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B4/Shelf_3" instance=ExtResource("p_tea")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Shelf_4" type="Node3D" parent="Shelves/Aisle_B4"]
+position = Vector3(1.6, 0, 7.7)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Product_1_1" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(-0.79, 0.3375, -0.08)
+
+[node name="Product_1_2" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(0, 0.3375, -0.08)
+
+[node name="Product_1_3" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(0.79, 0.3375, -0.08)
+
+[node name="Product_2_1" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(-0.79, 0.8275, -0.08)
+
+[node name="Product_2_2" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(0, 0.8275, -0.08)
+
+[node name="Product_2_3" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(0.79, 0.8275, -0.08)
+
+[node name="Product_3_1" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(-0.79, 1.3175, -0.08)
+
+[node name="Product_3_2" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(0, 1.3175, -0.08)
+
+[node name="Product_3_3" parent="Shelves/Aisle_B4/Shelf_4" instance=ExtResource("p_tea")]
+position = Vector3(0.79, 1.3175, -0.08)
+
+[node name="Pickup_tea" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(2.72, 1, 7.7)
+item_id = &"Tea"
+location_hint = "B4"
+
+[node name="Display_milk" type="Node3D" parent="Departments"]
+
+
+[node name="Product_1" parent="Departments/Display_milk" instance=ExtResource("p_milk")]
+position = Vector3(-17.32, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_2" parent="Departments/Display_milk" instance=ExtResource("p_milk")]
+position = Vector3(-16.6, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_3" parent="Departments/Display_milk" instance=ExtResource("p_milk")]
+position = Vector3(-15.88, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Pickup_milk" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-16.6, 1, -23.08)
+item_id = &"Milk"
+location_hint = "Fridge / freezer"
+
+[node name="Display_eggs" type="Node3D" parent="Departments"]
+
+
+[node name="Product_1" parent="Departments/Display_eggs" instance=ExtResource("p_eggs")]
+position = Vector3(-14.32, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_2" parent="Departments/Display_eggs" instance=ExtResource("p_eggs")]
+position = Vector3(-13.6, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_3" parent="Departments/Display_eggs" instance=ExtResource("p_eggs")]
+position = Vector3(-12.88, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Pickup_eggs" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-13.6, 1, -23.08)
+item_id = &"Eggs"
+location_hint = "Fridge / freezer"
+
+[node name="Display_butter" type="Node3D" parent="Departments"]
+
+
+[node name="Product_1" parent="Departments/Display_butter" instance=ExtResource("p_butter")]
+position = Vector3(-11.32, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_2" parent="Departments/Display_butter" instance=ExtResource("p_butter")]
+position = Vector3(-10.6, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_3" parent="Departments/Display_butter" instance=ExtResource("p_butter")]
+position = Vector3(-9.88, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Pickup_butter" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-10.6, 1, -23.08)
+item_id = &"Butter"
+location_hint = "Fridge / freezer"
+
+[node name="Display_yogurt" type="Node3D" parent="Departments"]
+
+
+[node name="Product_1" parent="Departments/Display_yogurt" instance=ExtResource("p_yogurt")]
+position = Vector3(-8.32, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_2" parent="Departments/Display_yogurt" instance=ExtResource("p_yogurt")]
+position = Vector3(-7.6, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Product_3" parent="Departments/Display_yogurt" instance=ExtResource("p_yogurt")]
+position = Vector3(-6.88, 0.97, -24)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Pickup_yogurt" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-7.6, 1, -23.08)
+item_id = &"Yogurt"
+location_hint = "Fridge / freezer"
+
+[node name="Bakery" type="Node3D" parent="Departments"]
+
+
+[node name="Loaf_1" parent="Departments/Bakery" instance=ExtResource("p_bread")]
+position = Vector3(5.65, 1.35, -24.53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Loaf_2" parent="Departments/Bakery" instance=ExtResource("p_bread")]
+position = Vector3(6.23, 1.35, -24.53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Loaf_3" parent="Departments/Bakery" instance=ExtResource("p_bread")]
+position = Vector3(6.81, 1.35, -24.53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Loaf_4" parent="Departments/Bakery" instance=ExtResource("p_bread")]
+position = Vector3(7.39, 1.35, -24.53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Loaf_5" parent="Departments/Bakery" instance=ExtResource("p_bread")]
+position = Vector3(7.97, 1.35, -24.53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Loaf_6" parent="Departments/Bakery" instance=ExtResource("p_bread")]
+position = Vector3(8.55, 1.35, -24.53)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Pickup_bread" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(7.1, 1, -23.03)
+item_id = &"Bread"
+location_hint = "Bakery"
+
+[node name="Deli" type="Node3D" parent="Departments"]
+
+
+[node name="Cheese_1" parent="Departments/Deli" instance=ExtResource("p_cheese")]
+position = Vector3(-15.95, 1.27, -10.6)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Cheese_2" parent="Departments/Deli" instance=ExtResource("p_cheese")]
+position = Vector3(-15.95, 1.27, -10.2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Cheese_3" parent="Departments/Deli" instance=ExtResource("p_cheese")]
+position = Vector3(-15.95, 1.27, -9.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Cheese_4" parent="Departments/Deli" instance=ExtResource("p_cheese")]
+position = Vector3(-15.95, 1.27, -9.4)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Pickup_cheese" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-14.55, 1, -10)
+item_id = &"Cheese"
+location_hint = "Deli"
+
+[node name="Produce" type="Node3D" parent="Departments"]
+
+
+[node name="Apple_1" parent="Departments/Produce" instance=ExtResource("p_apples")]
+position = Vector3(-16.6, 0.98, 6.52)
+
+[node name="Bunch_1" parent="Departments/Produce" instance=ExtResource("p_bananas")]
+position = Vector3(-14.73, 0.98, 4.6)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Apple_2" parent="Departments/Produce" instance=ExtResource("p_apples")]
+position = Vector3(-16.31, 0.98, 6.52)
+
+[node name="Bunch_2" parent="Departments/Produce" instance=ExtResource("p_bananas")]
+position = Vector3(-14.5, 0.98, 4.6)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Apple_3" parent="Departments/Produce" instance=ExtResource("p_apples")]
+position = Vector3(-16.02, 0.98, 6.52)
+
+[node name="Bunch_3" parent="Departments/Produce" instance=ExtResource("p_bananas")]
+position = Vector3(-14.73, 0.98, 5.05)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Apple_4" parent="Departments/Produce" instance=ExtResource("p_apples")]
+position = Vector3(-16.6, 0.98, 6.81)
+
+[node name="Bunch_4" parent="Departments/Produce" instance=ExtResource("p_bananas")]
+position = Vector3(-14.5, 0.98, 5.05)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Apple_5" parent="Departments/Produce" instance=ExtResource("p_apples")]
+position = Vector3(-16.31, 0.98, 6.81)
+
+[node name="Bunch_5" parent="Departments/Produce" instance=ExtResource("p_bananas")]
+position = Vector3(-14.73, 0.98, 5.5)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Pickup_apples" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-16.6, 1, 8.05)
+item_id = &"Apples"
+location_hint = "Produce"
+
+[node name="Pickup_bananas" parent="Pickups" instance=ExtResource("1_pickup")]
+position = Vector3(-13.02, 1, 5.25)
+item_id = &"Bananas"
+location_hint = "Produce"

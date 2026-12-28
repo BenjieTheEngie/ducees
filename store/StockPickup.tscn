@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://store/stock_pickup.gd" id="1_script"]
+
+[sub_resource type="BoxShape3D" id="PickupBounds"]
+size = Vector3(1.1, 1.8, 1.15)
+
+[node name="StockPickup" type="Area3D"]
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("PickupBounds")
+
+[node name="Marker" type="Label3D" parent="."]
+position = Vector3(0, 0.87, 0)
+visible = false
+billboard = 1
+font_size = 64
+pixel_size = 0.006
+outline_size = 10
+modulate = Color(1, 0.9, 0.36, 1)
+text = "GROCERY"

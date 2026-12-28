@@ -8,10 +8,13 @@ signal round_completed
 
 @export_range(1, 10, 1) var number_of_items: int = 3
 @export var status_label: Label
+@export var show_unrequested_products: bool = false
+@export var show_location_hints: bool = true
 
 var required_items: Array[StringName] = []
 var collected_items: Dictionary = {}
 var finished: bool = false
+var item_locations: Dictionary = {}
 
 # Monotonic clock; the timer measures real elapsed time for this local round.
 const RESULT_META: StringName = &"duckees_round_result"
@@ -28,12 +31,15 @@ func _ready() -> void:
 
 func _start_round() -> void:
 	var available_items: Array[StringName] = []
+	item_locations.clear()
 	var pickups: Array[Node] = get_tree().get_nodes_in_group("grocery_pickups")
 
 	for pickup in pickups:
 		var item_id: StringName = StringName(str(pickup.get("item_id")))
 		if item_id != &"" and not available_items.has(item_id):
 			available_items.append(item_id)
+			if pickup.has_method("get_location_hint"):
+				item_locations[item_id] = str(pickup.get_location_hint())
 
 	available_items.shuffle()
 	required_items.clear()
@@ -44,11 +50,16 @@ func _start_round() -> void:
 	for i in range(count):
 		required_items.append(available_items[i])
 
-	# For this test, only requested products stay visible / collectible.
+	# The stocked store keeps all product visuals; only requested markers are active.
+	# Legacy pickups remain compatible with the original prototype.
 	for pickup in pickups:
 		var item_id: StringName = StringName(str(pickup.get("item_id")))
-		if not required_items.has(item_id):
-			pickup.hide()
+		var requested: bool = required_items.has(item_id)
+		if pickup.has_method("set_requested"):
+			pickup.set_requested(requested)
+		elif not requested:
+			if not show_unrequested_products:
+				pickup.hide()
 			pickup.set_deferred("monitoring", false)
 
 	# Reset any result from an earlier run before starting a fresh clock.
@@ -56,7 +67,11 @@ func _start_round() -> void:
 		get_tree().remove_meta(RESULT_META)
 	_round_started_ms = Time.get_ticks_msec()
 	_last_display_tenth = -1
-	_update_hud("Find the groceries, then reach checkout!")
+	if required_items.is_empty():
+		_update_hud("No grocery pickups are configured in this level.")
+	else:
+		_update_hud("Find the groceries, then reach checkout!")
+	shopping_list_changed.emit()
 
 
 func _process(_delta: float) -> void:
@@ -80,7 +95,7 @@ func _format_elapsed(ms: int) -> String:
 
 
 func try_collect(item_id: StringName) -> bool:
-	if finished or not required_items.has(item_id) or collected_items.has(item_id):
+	if _round_started_ms < 0 or finished or not required_items.has(item_id) or collected_items.has(item_id):
 		return false
 
 	collected_items[item_id] = true
@@ -94,7 +109,7 @@ func try_collect(item_id: StringName) -> bool:
 
 
 func try_checkout() -> bool:
-	if finished:
+	if _round_started_ms < 0 or finished:
 		return false
 
 	if required_items.is_empty() or collected_items.size() < required_items.size():
@@ -132,7 +147,12 @@ func _update_hud(message: String) -> void:
 	var lines: PackedStringArray = PackedStringArray(["SHOPPING LIST"])
 	for item_id in required_items:
 		var mark: String = "[X]" if collected_items.has(item_id) else "[ ]"
-		lines.append("%s %s" % [mark, String(item_id)])
+		var location: String = str(item_locations.get(item_id, ""))
+		if show_location_hints and not location.is_empty():
+			lines.append("%s %s  (%s)" % [mark, String(item_id), location])
+		else:
+			lines.append("%s %s" % [mark, String(item_id)])
+	lines.append("Collected: %d/%d" % [collected_items.size(), required_items.size()])
 
 	lines.append("")
 	if _round_started_ms >= 0:
