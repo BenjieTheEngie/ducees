@@ -128,7 +128,7 @@ func run_client() -> void:
 		check(false, "client receives match start and snapshot")
 		return
 	check(true, "client receives match start and snapshot")
-	var id: int = multiplayer.get_unique_id()
+	var id: int = game.get_multiplayer().get_unique_id()
 	var initial_state: Dictionary = game.get("latest_state")
 	check(initial_state["players"].size() == 2 and initial_state["players"].has(id), "client receives both racers")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
