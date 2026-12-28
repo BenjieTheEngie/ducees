@@ -67,3 +67,13 @@ jobs:
             exit 1
           fi
           grep -F 'Duckees delivery smoke:' "$RUNNER_TEMP/duckees-match.log"
+
+      - name: Check multiplayer authority rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 60s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_match_authority.gd 2>&1 | tee "$RUNNER_TEMP/duckees-authority.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|FAIL:' "$RUNNER_TEMP/duckees-authority.log"; then
+            exit 1
+          fi
+          grep -F 'Duckees authority:' "$RUNNER_TEMP/duckees-authority.log"
