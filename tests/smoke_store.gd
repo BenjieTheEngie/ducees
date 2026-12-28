@@ -96,6 +96,15 @@ func _run() -> void:
 	var player: CharacterBody3D = current_scene.get_node("Level/tmpPlayer")
 	_check(items.size() == 3, "Quick shop chooses three items")
 	_check(get_nodes_in_group("grocery_pickups").size() == 24, "24 interactable product types")
+	var display: Node = player.get_node("CarriageArm/CarriageBody/InventoryDisplay")
+	_check(int(display.call("displayed_count")) == 0, "cart starts empty")
+	var shoppers: Array[Node] = get_nodes_in_group("npc_shoppers")
+	_check(shoppers.size() == 3, "three walking shoppers")
+	if not shoppers.is_empty():
+		var first_shopper: Node3D = shoppers[0] as Node3D
+		var before: Vector3 = first_shopper.global_position
+		await _wait_physics_frames(15)
+		_check(first_shopper.global_position.distance_to(before) > 0.01, "shopper follows route")
 	_check(player.global_position.distance_to(Vector3(6, 1.011, 10)) < 0.8, "entrance spawn")
 	var unique: Dictionary = {}
 	for item in items:
@@ -123,6 +132,7 @@ func _run() -> void:
 		await _wait_physics_frames(12)
 		var collected: Dictionary = manager.get("collected_items")
 		_check(collected.has(item), "collision collects: " + str(item))
+		_check(int(display.call("displayed_count")) == collected.size(), "cart displays collected items")
 		_check(not bool(manager.call("try_collect", item)), "duplicate rejected: " + str(item))
 
 	var all_collected: Dictionary = manager.get("collected_items")
@@ -152,6 +162,8 @@ func _run() -> void:
 		_finish()
 		return
 	_check(manager.get("required_items").size() == 3 and manager.get("collected_items").is_empty(), "replay preserves mode and resets progress")
+	var fresh_display: Node = current_scene.get_node("Level/tmpPlayer/CarriageArm/CarriageBody/InventoryDisplay")
+	_check(int(fresh_display.call("displayed_count")) == 0, "replay clears cart contents")
 	_check(int(manager.call("_elapsed_ms")) < 2000, "replay resets clock")
 	current_scene.get_node("PauseMenu").call("_main_menu")
 	if not await _wait_scene(MENU):

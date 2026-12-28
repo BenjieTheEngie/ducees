@@ -1,0 +1,70 @@
+extends CharacterBody3D
+
+## Predictable local walking obstacle. Waypoints stay in open corridors;
+## this is deliberately not full navigation AI or multiplayer replication.
+@export var waypoints: PackedVector3Array
+@export_range(0.5, 3.0, 0.1) var walking_speed: float = 1.35
+@export var vest_color: Color = Color(0.2, 0.52, 0.75, 1)
+@export_range(0.0, 3.0, 0.1) var waypoint_wait: float = 0.35
+
+@onready var visual: Node3D = $Visual
+@onready var vest: MeshInstance3D = $Visual/Vest
+var _next_index: int = 1
+var _wait_remaining: float = 0.0
+var _stuck_time: float = 0.0
+var _stride: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group("npc_shoppers")
+	var mat: StandardMaterial3D = vest.material_override.duplicate() as StandardMaterial3D
+	mat.albedo_color = vest_color
+	vest.material_override = mat
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+	if waypoints.size() >= 2:
+		if _wait_remaining > 0.0:
+			_wait_remaining = maxf(0.0, _wait_remaining - delta)
+		else:
+			var parent_3d: Node3D = get_parent() as Node3D
+			var target: Vector3 = parent_3d.to_global(waypoints[_next_index])
+			var offset: Vector3 = target - global_position
+			offset.y = 0.0
+			if offset.length() < 0.20:
+				_advance_waypoint()
+			else:
+				var direction: Vector3 = offset.normalized()
+				velocity.x = direction.x * walking_speed
+				velocity.z = direction.z * walking_speed
+				var yaw: float = atan2(-direction.x, -direction.z)
+				rotation.y = lerp_angle(rotation.y, yaw, minf(1.0, delta * 7.0))
+
+	var previous: Vector3 = global_position
+	var moving: bool = Vector2(velocity.x, velocity.z).length_squared() > 0.01
+	move_and_slide()
+	var displacement: Vector3 = global_position - previous
+	displacement.y = 0.0
+	if moving:
+		if displacement.length() < delta * 0.1:
+			_stuck_time += delta
+			# Turn back or move to the next open corridor waypoint if blocked.
+			if _stuck_time >= 2.0:
+				_advance_waypoint()
+		else:
+			_stuck_time = 0.0
+			_stride += delta * 9.0
+			visual.position.y = sin(_stride) * 0.026
+	else:
+		visual.position.y = move_toward(visual.position.y, 0.0, delta * 0.2)
+
+
+func _advance_waypoint() -> void:
+	_next_index = (_next_index + 1) % waypoints.size()
+	_wait_remaining = waypoint_wait
+	_stuck_time = 0.0

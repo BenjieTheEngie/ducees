@@ -1,6 +1,7 @@
 extends Node3D
 
 const Rules = preload("res://game/round_rules.gd")
+const InventoryVisual = preload("res://store/cart_inventory_visual.gd")
 
 ## Reuse the existing level/player without changing the legacy prototype's spawn.
 @onready var player: CharacterBody3D = $Level/tmpPlayer
@@ -18,3 +19,7 @@ func _ready() -> void:
 	var cart: Node = player.get_node_or_null("CarriageArm/CarriageBody")
 	if cart != null and cart.has_method("reset_to_player"):
 		cart.reset_to_player()
+		var display: Node3D = InventoryVisual.new()
+		display.name = "InventoryDisplay"
+		cart.add_child(display)
+		display.call("bind_round", round_manager)

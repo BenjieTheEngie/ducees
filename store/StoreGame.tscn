@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://prototype/checkout_zone.gd" id="5_checkout"]
 [ext_resource type="Script" path="res://store/store_game.gd" id="6_game"]
 [ext_resource type="PackedScene" path="res://ui/PauseMenu.tscn" id="7_pause"]
+[ext_resource type="PackedScene" path="res://store/props/DuckShopper.tscn" id="8_shopper"]
 
 [sub_resource type="BoxShape3D" id="CheckoutBounds"]
 size = Vector3(2.2, 2.2, 1.8)
@@ -115,3 +116,26 @@ pixel_size = 0.008
 outline_size = 8
 
 [node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+
+[node name="Shoppers" type="Node3D" parent="."]
+
+[node name="CrossAisleShopper" parent="Shoppers" instance=ExtResource("8_shopper")]
+position = Vector3(-12, 0.81, -5.2)
+waypoints = PackedVector3Array(-12, 0, -5.2, 5.8, 0, -5.2, 5.8, 0, -4.6, -12, 0, -4.6)
+walking_speed = 1.35
+vest_color = Color(0.23, 0.52, 0.72, 1)
+waypoint_wait = 0.45
+
+[node name="BakeryShopper" parent="Shoppers" instance=ExtResource("8_shopper")]
+position = Vector3(5.4, 0.81, -19.6)
+waypoints = PackedVector3Array(5.4, 0, -19.6, 9.4, 0, -19.6, 9.4, 0, -11.2, 5.4, 0, -11.2)
+walking_speed = 1.55
+vest_color = Color(0.71, 0.22, 0.24, 1)
+waypoint_wait = 0.3
+
+[node name="EntranceShopper" parent="Shoppers" instance=ExtResource("8_shopper")]
+position = Vector3(5.3, 0.81, 1.2)
+waypoints = PackedVector3Array(5.3, 0, 1.2, 9, 0, 1.2, 9, 0, 6.8, 5.3, 0, 6.8)
+walking_speed = 1.15
+vest_color = Color(0.36, 0.61, 0.28, 1)
+waypoint_wait = 0.65
