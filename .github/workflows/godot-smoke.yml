@@ -141,6 +141,15 @@ jobs:
           fi
           grep -F 'Duckees wire:' "$RUNNER_TEMP/duckees-wire.log"
 
+      - name: Check all wardrobe combinations, transactions and cameras
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/duckees-wardrobe.log"
+          timeout 60s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_wardrobe.gd 2>&1 | tee "$log"
+          if grep -E 'ERROR:|Parse Error|FAIL:' "$log"; then exit 1; fi
+          grep -F 'Duckees locker:' "$log"
+
       - name: Exercise four real ENet peers and replay
         shell: bash
         run: |

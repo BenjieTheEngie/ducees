@@ -1,5 +1,9 @@
 extends Control
 
+const Closet = preload("res://game/wardrobe.gd")
+const Stage = preload("res://ui/turntable.gd")
+const S = preload("res://ui/shop_style.gd")
+const Backdrop = preload("res://ui/stage_backdrop.gd")
 const Rules = preload("res://game/round_rules.gd")
 const Records = preload("res://game/round_records.gd")
 const MatchRecords = preload("res://game/match_records.gd")
@@ -23,6 +27,7 @@ func _ready() -> void:
 	var selected: int = Rules.valid_mode(int(get_tree().get_meta(Rules.MODE_META, Rules.DEFAULT_MODE)))
 	mode_option.select(selected)
 	mode_option.item_selected.connect(_update_best)
+	_design()
 	_update_best(selected)
 	play_button.pressed.connect(_on_play_pressed)
 	practice_button.pressed.connect(_on_practice_pressed)
@@ -34,9 +39,64 @@ func _ready() -> void:
 func _update_best(index: int) -> void:
 	var best: int = Records.best_time(index)
 	var stats: Dictionary = MatchRecords.summary(index)
-	best_label.text = "WALLET: $%d\nSolo best: $%d   |   Party best: $%d\nPractice best: %s" % [
-		int(stats.get("wallet", 0)), int(stats.get("best", 0)), int(stats.get("party_best", 0)), Rules.format_time(best) if best > 0 else "--:--.-"
+	best_label.text = "Solo best   $%d      Party best   $%d      Practice   %s" % [
+		int(stats.best), int(stats.party_best), Rules.format_time(best) if best > 0 else "--:--.-"
 	]
+
+
+func _resize() -> void:
+	var factor := minf(size.x / 1152.0, size.y / 648.0)
+	$CenterContainer.scale = Vector2.ONE * factor
+	$CenterContainer.position = (size - Vector2(1152, 648) * factor) * 0.5
+
+
+func _design() -> void:
+	var ui := $CenterContainer/MenuContent
+	resized.connect(_resize)
+	_resize()
+	var profile := Closet.profile()
+	var look: Dictionary = profile.look
+	var bg := Backdrop.new()
+	ui.add_child(bg)
+	S.rect(bg, 612, 32, 506, 583)
+	var stage := Stage.new()
+	ui.add_child(stage)
+	S.rect(stage, 620, 31, 490, 563)
+	stage.present(look)
+	S.label(ui, "%s   /   %s" % [Closet.HATS[look.hat][0], Closet.OUTFITS[look.outfit][0]], Rect2(620, 563, 490, 37), 18, S.PAPER, HORIZONTAL_ALIGNMENT_CENTER)
+	var word := S.label(ui, "DUCKEES", Rect2(61, 38, 530, 109), 98, S.INK)
+	word.add_theme_font_override("font", S.font(900, true))
+	word.add_theme_color_override("font_shadow_color", S.GOLD)
+	word.add_theme_constant_override("shadow_offset_x", 1)
+	word.add_theme_constant_override("shadow_offset_y", 5)
+	for i in range(3):
+		S.panel(ui, Rect2(69 + i * 161, 157, 156, 9), [S.RED, S.GOLD, S.SEA][i], 5)
+	S.label(ui, "Fill the cart. Beat the clock. Get paid.", Rect2(68, 176, 495, 36), 23, S.SEA)
+	S.label(ui, "Order size", Rect2(68, 236, 136, 48), 19)
+	S.paint(mode_option, S.PAPER, S.INK, 18, 2, S.LINE, 1)
+	mode_option.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	S.rect(mode_option, 198, 236, 350, 48)
+	S.paint(play_button, S.GOLD, S.INK, 26, 5)
+	S.rect(play_button, 68, 301, 480, 66)
+	S.paint(practice_button, S.SEA, S.PAPER, 21)
+	S.rect(practice_button, 68, 384, 226, 53)
+	S.paint(multiplayer_button, S.SEA, S.PAPER, 21)
+	S.rect(multiplayer_button, 307, 384, 241, 53)
+	var locker := S.button(ui, "Locker room       •       $%d" % profile.wallet, Rect2(68, 453, 480, 54), _locker, S.INK, S.PAPER, 21)
+	locker.name = "LockerButton"
+	S.rect(best_label, 69, 520, 481, 38)
+	best_label.add_theme_font_override("font", S.font(700))
+	best_label.add_theme_font_size_override("font_size", 16)
+	best_label.add_theme_color_override("font_color", S.FOG)
+	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	S.paint(quit_button, S.PAPER, S.INK, 16, 1, S.LINE, 1)
+	S.rect(quit_button, 68, 570, 77, 38)
+	S.label(ui, "W / S drive     A / D steer     V camera     Esc pause", Rect2(159, 566, 410, 46), 15, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 600)
+
+
+func _locker() -> void:
+	get_tree().set_meta(Rules.MODE_META, Rules.valid_mode(mode_option.selected))
+	get_tree().change_scene_to_file("res://ui/wardrobe.tscn")
 
 
 func _on_play_pressed() -> void:

@@ -11,6 +11,7 @@ const StoreVariation = preload("res://store/store_variation.gd")
 const Chaos = preload("res://game/chaos_rules.gd")
 const ChaosVisuals = preload("res://network/chaos_visuals.gd")
 const SnapshotCodec = preload("res://network/snapshot_codec.gd")
+const Closet = preload("res://game/wardrobe.gd")
 const MatchRecords = preload("res://game/match_records.gd")
 const CART_SLOTS: int = 8
 const DEFAULT_PORT: int = 24567
@@ -69,6 +70,7 @@ var _last_snapshot_sequence: int = -1
 var _npc_targets: Dictionary = {}
 var party_records_path: String = MatchRecords.PATH
 var last_party_record: Dictionary = {}
+var looks: Dictionary = {}
 
 
 func _ready() -> void:
@@ -140,7 +142,15 @@ func _set_lobby_status(message: String) -> void:
 	port_input.editable = not connected and not hosting
 	mode_option.disabled = connected and not hosting
 	start_button.visible = hosting
-	start_button.disabled = not hosting or roster.size() < 2 or match_running
+	start_button.disabled = not hosting or roster.size() < 2 or match_running or roster.size() != multiplayer.get_peers().size() + 1
+	var guest_list := PackedStringArray()
+	for id in roster:
+		if looks.has(id):
+			var look: Dictionary = looks[id]
+			guest_list.append("%s    •    %s  /  %s" % [_player_name(id), Closet.HATS[look.hat][0], Closet.OUTFITS[look.outfit][0]])
+	var members: Label = $UI/Lobby/Center/Panel/Content/Looks
+	members.text = "\n".join(guest_list)
+	members.visible = not guest_list.is_empty()
 
 
 func host_game(port: int) -> bool:
@@ -155,6 +165,7 @@ func host_game(port: int) -> bool:
 	hosting = true
 	connected = true
 	roster.assign([1])
+	looks = {1: Closet.profile(party_records_path).look}
 	_set_lobby_status("Hosting on UDP %d. Waiting for friends (1/4)." % port)
 	return true
 
@@ -176,7 +187,7 @@ func join_game(address: String, port: int) -> bool:
 func _connected_to_server() -> void:
 	_set_lobby_status("Connected. Waiting for the host to start.")
 	if _can_send_to(1):
-		_request_roster.rpc_id(1)
+		_request_roster.rpc_id(1, Closet.profile(party_records_path).look)
 
 
 func _connection_failed() -> void:
@@ -209,6 +220,7 @@ func _peer_connected(peer_id: int) -> void:
 func _peer_disconnected(peer_id: int) -> void:
 	if _closing or not hosting:
 		return
+	looks.erase(peer_id)
 	if racers.has(peer_id):
 		var racer: Node = racers[peer_id]
 		racer.queue_free()
@@ -232,29 +244,42 @@ func _broadcast_roster() -> void:
 		return
 	roster.assign([1])
 	for id in multiplayer.get_peers():
-		if _can_send_to(id):
+		if _can_send_to(id) and looks.has(id):
 			roster.append(id)
 	roster.sort()
 	for id in multiplayer.get_peers():
 		if _can_send_to(id):
-			_receive_roster.rpc_id(id, roster)
+			_receive_roster.rpc_id(id, roster, looks)
 	_set_lobby_status("Lobby: %d/4 players. Start when everyone is ready." % roster.size())
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_roster() -> void:
+func _request_roster(look: Dictionary) -> void:
 	if hosting and not match_running and not match_finished:
+		var id := multiplayer.get_remote_sender_id()
+		if id == 1 or not multiplayer.get_peers().has(id):
+			return
+		looks[id] = Closet.safe_look(look)
 		_broadcast_roster()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_roster(ids: Array) -> void:
+func _receive_roster(ids: Array, styles: Dictionary) -> void:
+	if hosting or match_running or match_finished:
+		return
 	roster.assign(ids)
+	_read_party_looks(ids, styles)
 	_set_lobby_status("Lobby: %d/4 players. Waiting for host." % roster.size())
 
 
+func _read_party_looks(ids: Array, styles: Dictionary) -> void:
+	looks.clear()
+	for id in ids:
+		looks[id] = Closet.safe_look(styles.get(id))
+
+
 func start_match() -> void:
-	if not hosting or match_running or match_finished or roster.size() < 2:
+	if not hosting or match_running or match_finished or roster.size() < 2 or roster.size() != multiplayer.get_peers().size() + 1:
 		return
 	_mode = Rules.valid_mode(mode_option.selected)
 	if not authority.begin(roster, Catalog.product_ids(), Rules.item_count(_mode), MATCH_MS, Time.get_ticks_usec(), Time.get_ticks_msec()):
@@ -264,13 +289,14 @@ func start_match() -> void:
 	_begin_local_match(roster, _mode, authority.seed_value, match_id)
 	for id in multiplayer.get_peers():
 		if _can_send_to(id):
-			_receive_start.rpc_id(id, roster, _mode, authority.seed_value, match_id)
+			_receive_start.rpc_id(id, roster, _mode, authority.seed_value, match_id, looks)
 	_send_snapshot()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_start(ids: Array, mode: int, seed_value: int, match_id: String) -> void:
+func _receive_start(ids: Array, mode: int, seed_value: int, match_id: String, styles: Dictionary) -> void:
 	if connected and not hosting and not match_running and not match_finished and MatchRecords.valid_match_id(match_id):
+		_read_party_looks(ids, styles)
 		_begin_local_match(ids, mode, seed_value, match_id)
 
 
@@ -302,7 +328,7 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 		racer.name = "Player_%d" % id
 		racers_root.add_child(racer)
 		racer.global_position = SPAWNS[i]
-		racer.call("configure", id == multiplayer.get_unique_id(), hosting, COLORS[i])
+		racer.call("configure", id == multiplayer.get_unique_id(), hosting, COLORS[i], looks.get(id, {}))
 		racer.get_node("CharacterVisual/NameTag").text = _player_name(id)
 		racers[id] = racer
 		_cart_models[id] = {}
@@ -320,6 +346,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		_input_enabled = not _input_enabled
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _input_enabled else Input.MOUSE_MODE_VISIBLE
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V and _input_enabled:
+		var racer: Node = racers.get(multiplayer.get_unique_id())
+		if racer != null:
+			racer.get("shopper_view").toggle_view()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("use_item") and not event.is_echo() and _input_enabled:
 		use_held_item()
@@ -674,7 +705,7 @@ func _receive_lobby_reset(match_id: String) -> void:
 		_reset_to_lobby()
 		_set_lobby_status("Connected. Waiting for the next match.")
 		if _can_send_to(1):
-			_request_roster.rpc_id(1)
+			_request_roster.rpc_id(1, Closet.profile(party_records_path).look)
 
 
 func _reset_to_lobby() -> void:
@@ -718,6 +749,7 @@ func _close_connection() -> void:
 		multiplayer.multiplayer_peer = null
 	_reset_to_lobby()
 	roster.clear()
+	looks.clear()
 	connected = false
 	hosting = false
 	_closing = false

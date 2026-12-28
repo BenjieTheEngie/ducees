@@ -6,6 +6,7 @@ extends SceneTree
 const GAME: String = "res://network/NetworkGame.tscn"
 const PORT: int = 24680
 const Records = preload("res://game/match_records.gd")
+const Closet = preload("res://game/wardrobe.gd")
 const Codec = preload("res://network/snapshot_codec.gd")
 var records_path := "user://duckees_four_" + str(OS.get_process_id()) + ".cfg"
 var failures: int = 0
@@ -56,11 +57,26 @@ func _run() -> void:
 		return
 	game = current_scene
 	game.set("party_records_path", records_path)
+	# Spend the entire fixture balance, preserving zero as the initial wallet.
+	var hat := "beacon" if host_role else "western"
+	var outfit := "harbor" if host_role else "spur"
+	var cost := Closet.price(hat, outfit, Closet.profile(records_path).owned)
+	Records.record_match(0, cost, records_path)
+	check(Closet.apply(hat, outfit, cost, records_path).ok, "local wardrobe fixture saved")
 	if host_role:
 		await run_host()
 	else:
 		await run_client()
 	finish()
+
+
+func check_looks() -> void:
+	var styles: Dictionary = game.get("looks")
+	var racers: Dictionary = game.get("racers")
+	for id in racers:
+		var expected := {"hat":"beacon", "outfit":"harbor"} if id == 1 else {"hat":"western", "outfit":"spur"}
+		check(styles.get(id) == expected, "shared appearance IDs for " + str(id))
+		check(racers[id].shopper_view.actor.look == expected, "racer wears synchronized pieces " + str(id))
 
 
 func run_host() -> void:
@@ -75,6 +91,7 @@ func run_host() -> void:
 	game.get_node("UI/Lobby/Center/Panel/Content/Mode").select(0)
 	game.call("start_match")
 	check(bool(game.get("match_running")) and game.get("racers").size() == 4, "four racers spawned")
+	check_looks()
 	var roster: Array = game.get("roster").duplicate()
 	var authority = game.get("authority")
 	var winner: int = int(roster[1])
@@ -116,6 +133,7 @@ func run_host() -> void:
 	await create_timer(0.6).timeout
 	game.call("start_match")
 	check(bool(game.get("match_running")) and game.get("racers").size() == 4, "second four-player match starts")
+	check_looks()
 	await create_timer(0.6).timeout
 	var survivor: int = int(roster[2])
 	var original_name: String = game.call("_player_name", survivor)
@@ -145,6 +163,7 @@ func run_client() -> void:
 	check(true, "client receives full four-player snapshot")
 	var id: int = game.get_multiplayer().get_unique_id()
 	var first_match_id: String = game.get("_match_id")
+	check_looks()
 	var roster: Array = game.get("roster").duplicate()
 	check(roster.size() == 4 and roster.has(id), "client has shared roster")
 	check(game.get("racers").size() == 4, "client renders all four racers")
@@ -163,6 +182,7 @@ func run_client() -> void:
 		check(false, "client receives replay without reconnecting")
 		return
 	check(true, "client receives replay without reconnecting")
+	check_looks()
 	var new_match_id: String = game.get("_match_id")
 	var sequence: int = game.get("_last_snapshot_sequence")
 	var packet: PackedByteArray = Codec.encode(game.get("latest_state"))

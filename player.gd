@@ -8,6 +8,9 @@ extends CharacterBody3D
 @export var steering_degrees_per_second: float = 105.0
 @export var MOUSE_SENSITIVITY: float = 0.003
 
+const Closet = preload("res://game/wardrobe.gd")
+const ShopperView = preload("res://store/shopper_view.gd")
+var shopper_view: ShopperView
 const VehicleMount = preload("res://store/vehicle_mount.gd")
 const DriveMotion = preload("res://game/drive_motion.gd")
 var driving_delivery: bool = false
@@ -25,6 +28,11 @@ func _ready() -> void:
 	_vehicle_mount = VehicleMount.new()
 	_vehicle_mount.name = "VehicleMount"
 	add_child(_vehicle_mount)
+	shopper_view = ShopperView.new()
+	shopper_view.name = "ShopperView"
+	add_child(shopper_view)
+	shopper_view.position.y = -0.09
+	shopper_view.setup(Closet.profile().look, $CarriageArm/CarriageBody/CartVisual, $CameraArm/Camera, true)
 
 
 func _physics_process(delta: float) -> void:
@@ -47,6 +55,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		shopper_view.toggle_view()
+		get_viewport().set_input_as_handled()
+		return
 	# The store handles Escape with its pause menu. Preserve the legacy scene's
 	# mouse release behavior when it is played on its own.
 	if event.is_action_pressed("ui_cancel") and not get_tree().has_group("pause_controller"):
@@ -66,6 +78,7 @@ func set_delivery_driving(active: bool) -> void:
 	if driving_delivery == active:
 		return
 	driving_delivery = active
+	shopper_view.set_delivery(active)
 	velocity = Vector3.ZERO
 	_vehicle_mount.call("set_vehicle_active", active, true)
 	$PlayerHitbox.set_deferred("disabled", active)

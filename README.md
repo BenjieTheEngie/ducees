@@ -6,7 +6,7 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 
 1. Pull the latest `master` branch from GitHub.
 2. Open the repository-root `project.godot` with Godot 4.7.2 (not the nested legacy prototype).
-3. Press F5 and choose solo, timed practice, or Multiplayer - Private Party.
+3. Press F5 and choose a five-minute match, Practice, Private party, or Locker room.
 
 ### Private multiplayer
 
@@ -24,6 +24,8 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 | A / D | Steer |
 | Mouse | Look and steer while shopping |
 | F | Use held multiplayer power-up |
+| V | Toggle first-person and trailing camera while shopping |
+| Q / E or drag | Rotate your shopper in the locker |
 | Esc | Pause solo / release mouse in a party (clock continues) |
 
 ## Prototype scope
@@ -32,10 +34,11 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 - 24 grocery types, original low-poly product models, stocked shelves and seeded aisle changes.
 - Wandering shoppers, cartons, provisional energy drink/spill/quack power-ups.
 - Independent earnings, standings with shared ties, saved local wallet and replay.
+- [Locker room](docs/locker.md) with 15 original hats, a bare-head option, eight store uniforms, earned-cash purchases, 3D preview and visible party outfits.
 - Arcade cart momentum and delivery van steering.
 - Compact host-authoritative multiplayer snapshots, smoother remote shopper motion, and graceful mid-match departures.
 
-Current multiplayer is host-authoritative; the local solo cart uses independent cart physics while multiplayer carts are attached visuals. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, local movement prediction, cosmetics, final art/music, additional maps and balance work are outstanding.
+Current multiplayer is host-authoritative; the local solo cart uses independent cart physics while multiplayer carts are attached visuals. There is no trusted online economy, public matchmaking, persistent server or Steam integration. Manual LAN playtesting, local movement prediction, final art/music, additional maps and balance work are outstanding.
 
 ## Verification
 
