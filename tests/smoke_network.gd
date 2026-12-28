@@ -132,6 +132,7 @@ func run_client() -> void:
 	check(true, "client receives match start and snapshot")
 	check(game.call("layout_signature") == game.get("latest_state").get("layout_signature", {}), "client matches host seeded layout")
 	check(game.get("latest_state").get("npc_poses", {}).size() == 3, "client receives three shopper poses")
+	check(game.get("latest_state").get("chaos", {}).get("stations", []).size() == 6, "client receives six power-up stations")
 	var id: int = game.get_multiplayer().get_unique_id()
 	var initial_state: Dictionary = game.get("latest_state")
 	check(initial_state["players"].size() == 2 and initial_state["players"].has(id), "client receives both racers")

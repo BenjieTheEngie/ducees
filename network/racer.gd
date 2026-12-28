@@ -26,15 +26,15 @@ func configure(is_local: bool, is_host: bool, color: Color) -> void:
 		camera.make_current()
 
 
-func simulate(throttle: float, target_yaw: float, pitch: float, delta: float) -> void:
+func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, speed_scale: float = 1.0) -> void:
 	var difference: float = angle_difference(rotation.y, target_yaw)
 	rotation.y += clampf(difference, -TURN_LIMIT * delta, TURN_LIMIT * delta)
 	camera_arm.rotation.x = clampf(pitch, -1.35, 1.35)
-	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED)
+	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED) * speed_scale
 	var rate: float = ACCELERATION
 	if is_zero_approx(throttle) or requested * _drive_speed < 0.0:
 		rate = BRAKING
-	_drive_speed = move_toward(_drive_speed, requested, rate * delta)
+	_drive_speed = 0.0 if speed_scale <= 0.0 else move_toward(_drive_speed, requested, rate * delta)
 	var forward: Vector3 = -global_transform.basis.z.normalized()
 	velocity.x = forward.x * _drive_speed
 	velocity.z = forward.z * _drive_speed
@@ -52,3 +52,8 @@ func apply_pose(value: Dictionary, is_local: bool) -> void:
 	rotation.y = float(value["yaw"])
 	if not is_local:
 		camera_arm.rotation.x = float(value["pitch"])
+
+
+func set_stunned(stunned: bool) -> void:
+	character_visual.rotation.z = 0.48 if stunned else 0.0
+	$Cart.rotation.z = -0.16 if stunned else 0.0

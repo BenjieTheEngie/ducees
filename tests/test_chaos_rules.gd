@@ -1,0 +1,67 @@
+extends SceneTree
+
+const Chaos = preload("res://game/chaos_rules.gd")
+var failures: int = 0
+var checks: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + message)
+
+
+func _run() -> void:
+	var rules = Chaos.new()
+	var ids: Array[int] = [1, 2]
+	rules.begin(ids)
+	var positions: Dictionary = {1: Vector3(4, 1, -4.7), 2: Vector3(7, 1, -4.7)}
+	var now: int = 1000
+	var clear_path := func(_a: int, _b: int): return true
+	var blocked_path := func(_a: int, _b: int): return false
+	rules.tick(now, positions)
+	check(rules.players[1]["held"] == Chaos.ENERGY, "energy pickup requires proximity")
+	check(rules.players[2]["held"] == &"", "distant player cannot collect")
+	check(rules.try_use(1, now, positions, Vector3.FORWARD, clear_path), "energy consumed")
+	check(is_equal_approx(rules.motion_scale(1, now), 1.45), "temporary boost applied")
+	check(not rules.try_use(1, now, positions, Vector3.FORWARD, clear_path), "cannot reuse item")
+	check(is_equal_approx(rules.motion_scale(1, now + 4600), 1.0), "boost expires")
+	positions[1] = Vector3(8, 1, -8)
+	now += 5000
+	rules.tick(now, positions)
+	check(rules.players[1]["held"] == Chaos.SPILL, "collect spill kit")
+	check(rules.try_use(1, now, positions, Vector3.FORWARD, clear_path), "deploy spill")
+	check(rules.spills.size() == 1, "one temporary obstacle")
+	positions[2] = positions[1]
+	rules.tick(now + 1, positions)
+	check(is_equal_approx(rules.motion_scale(2, now + 1), 0.4), "rival slips")
+	check(is_equal_approx(rules.motion_scale(1, now + 1), 1.0), "owner unaffected")
+	rules.tick(now + 1800, positions)
+	check(is_equal_approx(rules.motion_scale(2, now + 1800), 1.0), "same spill cannot stun-lock")
+	rules.tick(now + Chaos.SPILL_LIFETIME_MS, positions)
+	check(rules.spills.is_empty(), "obstacle expires")
+	now += Chaos.SPILL_LIFETIME_MS + 100
+	positions[1] = Vector3(-13, 1, -4.2)
+	positions[2] = Vector3(-13, 1, -7.2)
+	# The owner might have automatically collected a replenished spill while waiting.
+	rules.players[1]["held"] = &""
+	rules.tick(now, positions)
+	check(rules.players[1]["held"] == Chaos.QUACK, "collect cartoon blaster")
+	check(rules.try_use(1, now, positions, Vector3.FORWARD, blocked_path), "blocked attempt consumes charge")
+	check(is_equal_approx(rules.motion_scale(2, now), 1.0), "cannot quack through fixtures")
+	now += Chaos.RESPAWN_MS + 100
+	rules.tick(now, positions)
+	check(rules.players[1]["held"] == Chaos.QUACK, "station replenishes")
+	check(rules.try_use(1, now, positions, Vector3.FORWARD, clear_path), "clear arcade shot")
+	check(is_zero_approx(rules.motion_scale(2, now)), "temporary knockdown")
+	check(is_equal_approx(rules.motion_scale(2, now + 1300), 1.0), "knockdown expires")
+	check(not rules.try_use(999, now, positions, Vector3.FORWARD, clear_path), "unknown player rejected")
+	rules.remove_player(2)
+	check(not rules.snapshot(now)["players"].has(2), "disconnect removes powers")
+	print("Duckees chaos: ", checks - failures, "/", checks, " passed")
+	quit(0 if failures == 0 else 1)

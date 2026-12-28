@@ -110,3 +110,13 @@ jobs:
             exit 1
           fi
           grep -F 'Duckees variants:' "$RUNNER_TEMP/duckees-variants.log"
+
+      - name: Validate provisional competitive power-up rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 60s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_chaos_rules.gd 2>&1 | tee "$RUNNER_TEMP/duckees-chaos.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|FAIL:' "$RUNNER_TEMP/duckees-chaos.log"; then
+            exit 1
+          fi
+          grep -F 'Duckees chaos:' "$RUNNER_TEMP/duckees-chaos.log"

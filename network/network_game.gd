@@ -8,6 +8,8 @@ const Catalog = preload("res://game/product_catalog.gd")
 const Rules = preload("res://game/round_rules.gd")
 const RacerScene = preload("res://network/Racer.tscn")
 const StoreVariation = preload("res://store/store_variation.gd")
+const Chaos = preload("res://game/chaos_rules.gd")
+const ChaosVisuals = preload("res://network/chaos_visuals.gd")
 const CART_SLOTS: int = 8
 const DEFAULT_PORT: int = 24567
 const MATCH_MS: int = 300000
@@ -55,6 +57,9 @@ var _mode: int = 1
 var _closing: bool = false
 var _input_enabled: bool = false
 var _variation: Node3D
+var chaos = Chaos.new()
+var _chaos_visuals: Node3D
+var _pending_uses: Dictionary = {}
 
 
 func _ready() -> void:
@@ -64,6 +69,9 @@ func _ready() -> void:
 	_variation.name = "StoreVariation"
 	add_child(_variation)
 	_variation.call("configure", $Stock)
+	_chaos_visuals = ChaosVisuals.new()
+	_chaos_visuals.name = "ChaosVisuals"
+	add_child(_chaos_visuals)
 	_scan_pickups()
 	_set_npcs_running(false)
 	_checkouts = [$CheckoutOne.global_position, $CheckoutTwo.global_position]
@@ -184,6 +192,8 @@ func _peer_disconnected(peer_id: int) -> void:
 		_inputs.erase(peer_id)
 		_cart_models.erase(peer_id)
 		authority.remove_player(peer_id)
+		chaos.remove_player(peer_id)
+		_pending_uses.erase(peer_id)
 	if match_running:
 		roster.erase(peer_id)
 		# Snapshot also removes the departed racer on remaining clients.
@@ -238,6 +248,8 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int) -> void:
 	_variation.call("apply", seed_value)
 	_scan_pickups()
 	_set_npcs_running(true)
+	chaos.begin(roster)
+	_pending_uses.clear()
 	_mode = Rules.valid_mode(mode)
 	match_running = true
 	match_finished = false
@@ -271,6 +283,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_input_enabled = not _input_enabled
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _input_enabled else Input.MOUSE_MODE_VISIBLE
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("use_item") and not event.is_echo() and _input_enabled:
+		use_held_item()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and _input_enabled:
 		_local_yaw = wrapf(_local_yaw - event.relative.x * 0.003, -PI, PI)
 		_local_pitch = clampf(_local_pitch - event.relative.y * 0.003, -1.35, 1.35)
@@ -299,16 +314,56 @@ func _physics_process(delta: float) -> void:
 	if authority.tick(now):
 		_finish_host_match()
 		return
+	var positions: Dictionary = _racer_positions()
+	chaos.tick(now, positions)
+	for id in _pending_uses.keys():
+		if racers.has(id):
+			var direction: Vector3 = -racers[id].global_transform.basis.z
+			chaos.try_use(int(id), now, positions, direction, _can_see_racer)
+	_pending_uses.clear()
 	for id in racers:
 		var racer: CharacterBody3D = racers[id]
 		var command: Dictionary = _inputs[id]
 		var drive: float = float(command["throttle"]) if now - int(command["time"]) < 500 else 0.0
-		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta)
+		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now))
 		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, now)
 	_snapshot_accum += delta
 	if _snapshot_accum >= 0.05:
 		_snapshot_accum = 0.0
 		_send_snapshot()
+
+
+func _racer_positions() -> Dictionary:
+	var positions: Dictionary = {}
+	for id in racers:
+		positions[id] = racers[id].global_position
+	return positions
+
+
+func _can_see_racer(from_id: int, to_id: int) -> bool:
+	if not racers.has(from_id) or not racers.has(to_id):
+		return false
+	var from: Vector3 = racers[from_id].global_position + Vector3(0, 0.35, 0)
+	var to: Vector3 = racers[to_id].global_position + Vector3(0, 0.35, 0)
+	var query := PhysicsRayQueryParameters3D.create(from, to, 4)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func use_held_item() -> void:
+	if not match_running:
+		return
+	if hosting:
+		_pending_uses[1] = true
+	else:
+		_request_use_item.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_use_item() -> void:
+	if hosting and match_running:
+		var id: int = multiplayer.get_remote_sender_id()
+		if racers.has(id) and id != 1:
+			_pending_uses[id] = true
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 0)
@@ -338,6 +393,7 @@ func _send_snapshot() -> void:
 	var state: Dictionary = authority.snapshot(Time.get_ticks_msec())
 	state["poses"] = poses
 	state["layout_signature"] = layout_signature()
+	state["chaos"] = chaos.snapshot(Time.get_ticks_msec())
 	var npc_poses: Dictionary = {}
 	for npc in $Shoppers.get_children():
 		npc_poses[str(npc.name)] = {"position": npc.global_position, "yaw": npc.rotation.y}
@@ -354,6 +410,9 @@ func _receive_snapshot(state: Dictionary) -> void:
 
 func _apply_snapshot(state: Dictionary) -> void:
 	latest_state = state
+	var chaos_state: Dictionary = state.get("chaos", {})
+	_chaos_visuals.call("sync", chaos_state)
+	var chaos_players: Dictionary = chaos_state.get("players", {})
 	if not hosting:
 		var npc_poses: Dictionary = state.get("npc_poses", {})
 		for npc in $Shoppers.get_children():
@@ -373,6 +432,7 @@ func _apply_snapshot(state: Dictionary) -> void:
 		if not hosting and poses.has(id):
 			racers[id].call("apply_pose", poses[id], id == local_id)
 		_sync_cart(int(id), players[id].get("collected", []))
+		racers[id].call("set_stunned", int(chaos_players.get(id, {}).get("stun_ms", 0)) > 0)
 	if not players.has(local_id):
 		return
 	var local: Dictionary = players[local_id]
@@ -392,6 +452,15 @@ func _apply_snapshot(state: Dictionary) -> void:
 	lines.append("")
 	for id in players:
 		lines.append("%s: $%d" % [_player_name(int(id)), int(players[id]["earnings"])])
+	var effects: Dictionary = chaos_players.get(local_id, {})
+	var held: String = str(effects.get("held", ""))
+	lines.append("F - " + (held if not held.is_empty() else "Find a power-up"))
+	if int(effects.get("stun_ms", 0)) > 0:
+		lines.append("QUACKED! Temporarily stunned.")
+	elif int(effects.get("slow_ms", 0)) > 0:
+		lines.append("SLIPPED! Slow movement.")
+	elif int(effects.get("boost_ms", 0)) > 0:
+		lines.append("ENERGY BOOST!")
 	lines.append("Esc releases mouse; match clock keeps running.")
 	hud_label.text = "\n".join(lines)
 
@@ -480,6 +549,9 @@ func _close_connection() -> void:
 	_variation.call("reset")
 	_scan_pickups()
 	_set_npcs_running(false)
+	_chaos_visuals.call("clear")
+	chaos = Chaos.new()
+	_pending_uses.clear()
 	authority = Authority.new()
 	connected = false
 	hosting = false
