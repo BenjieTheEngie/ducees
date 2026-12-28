@@ -1,0 +1,59 @@
+name: Duckees validation
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Validate project references and layout
+        run: python3 tools/validate_project.py
+
+      - name: Install official Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip \
+            -o godot.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip" | sha256sum -c -
+          unzip -q godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          ./Godot_v4.7.2-stable_linux.x86_64 --version
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Prepare isolated original-asset project
+        run: python3 tools/prepare_smoke_project.py "$RUNNER_TEMP/duckees-smoke"
+
+      - name: Import and validate Godot scripts and scenes
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --import 2>&1 | tee "$RUNNER_TEMP/duckees-import.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource' "$RUNNER_TEMP/duckees-import.log"; then
+            exit 1
+          fi
+
+      - name: Exercise shopping, checkout, replay and modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 120s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/smoke_store.gd 2>&1 | tee "$RUNNER_TEMP/duckees-smoke.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:' "$RUNNER_TEMP/duckees-smoke.log"; then
+            exit 1
+          fi
+          grep -F 'Duckees smoke:' "$RUNNER_TEMP/duckees-smoke.log"

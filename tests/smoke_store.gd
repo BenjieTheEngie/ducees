@@ -47,10 +47,10 @@ func _wait_physics_frames(count: int) -> void:
 		await physics_frame
 
 
-func _find_pickup(item: StringName) -> Node3D:
+func _find_pickup(item: StringName) -> Area3D:
 	for node in get_nodes_in_group("grocery_pickups"):
-		if node is Node3D and node.get("item_id") == item:
-			return node as Node3D
+		if node is Area3D and node.get("item_id") == item:
+			return node as Area3D
 	return null
 
 
@@ -114,7 +114,7 @@ func _run() -> void:
 
 	# Exercise the actual Area3D body_entered path for every requested product.
 	for item in items:
-		var pickup: Node3D = _find_pickup(StringName(item))
+		var pickup: Area3D = _find_pickup(StringName(item))
 		if pickup == null:
 			_check(false, "pickup exists: " + str(item))
 			continue
