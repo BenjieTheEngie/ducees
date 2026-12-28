@@ -10,6 +10,7 @@ const RacerScene = preload("res://network/Racer.tscn")
 const StoreVariation = preload("res://store/store_variation.gd")
 const Chaos = preload("res://game/chaos_rules.gd")
 const ChaosVisuals = preload("res://network/chaos_visuals.gd")
+const MatchRecords = preload("res://game/match_records.gd")
 const CART_SLOTS: int = 8
 const DEFAULT_PORT: int = 24567
 const MATCH_MS: int = 300000
@@ -61,6 +62,9 @@ var _variation: Node3D
 var chaos = Chaos.new()
 var _chaos_visuals: Node3D
 var _pending_uses: Dictionary = {}
+var _match_id: String = ""
+var party_records_path: String = MatchRecords.PATH
+var last_party_record: Dictionary = {}
 
 
 func _ready() -> void:
@@ -87,6 +91,7 @@ func _ready() -> void:
 	$UI/Lobby/Center/Panel/Content/Back.pressed.connect(_return_to_menu)
 	leave_button.pressed.connect(_return_to_menu)
 	$UI/Results/Center/Panel/Content/Menu.pressed.connect(_return_to_menu)
+	$UI/Results/Center/Panel/Content/NextMatch.pressed.connect(_next_match)
 	multiplayer.peer_connected.connect(_peer_connected)
 	multiplayer.peer_disconnected.connect(_peer_disconnected)
 	multiplayer.connected_to_server.connect(_connected_to_server)
@@ -170,6 +175,10 @@ func _connection_failed() -> void:
 
 
 func _server_disconnected() -> void:
+	if match_finished:
+		connected = false
+		hosting = false
+		return
 	_close_connection()
 	_set_lobby_status("Host disconnected. Match ended without a result.")
 
@@ -200,7 +209,7 @@ func _peer_disconnected(peer_id: int) -> void:
 		roster.erase(peer_id)
 		# Snapshot also removes the departed racer on remaining clients.
 		_send_snapshot()
-	else:
+	elif not match_finished:
 		_broadcast_roster()
 
 
@@ -234,18 +243,21 @@ func start_match() -> void:
 	if not authority.begin(roster, Catalog.product_ids(), Rules.item_count(_mode), MATCH_MS, Time.get_ticks_usec(), Time.get_ticks_msec()):
 		_set_lobby_status("Unable to start match.")
 		return
-	_begin_local_match(roster, _mode, authority.seed_value)
-	_receive_start.rpc(roster, _mode, authority.seed_value)
+	var match_id: String = Crypto.new().generate_random_bytes(16).hex_encode()
+	_begin_local_match(roster, _mode, authority.seed_value, match_id)
+	_receive_start.rpc(roster, _mode, authority.seed_value, match_id)
 	_send_snapshot()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_start(ids: Array, mode: int, seed_value: int) -> void:
-	if connected and not hosting and not match_running and not match_finished:
-		_begin_local_match(ids, mode, seed_value)
+func _receive_start(ids: Array, mode: int, seed_value: int, match_id: String) -> void:
+	if connected and not hosting and not match_running and not match_finished and MatchRecords.valid_match_id(match_id):
+		_begin_local_match(ids, mode, seed_value, match_id)
 
 
-func _begin_local_match(ids: Array, mode: int, seed_value: int) -> void:
+func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String) -> void:
+	_match_id = match_id
+	last_party_record.clear()
 	roster.assign(ids)
 	_variation.call("apply", seed_value)
 	_scan_pickups()
@@ -419,6 +431,7 @@ func _send_snapshot() -> void:
 	for id in racers:
 		poses[id] = racers[id].call("pose")
 	var state: Dictionary = authority.snapshot(Time.get_ticks_msec())
+	state["match_id"] = _match_id
 	state["poses"] = poses
 	state["layout_signature"] = layout_signature()
 	state["chaos"] = chaos.snapshot(Time.get_ticks_msec())
@@ -432,7 +445,7 @@ func _send_snapshot() -> void:
 
 @rpc("authority", "call_remote", "unreliable_ordered", 0)
 func _receive_snapshot(state: Dictionary) -> void:
-	if match_running and not hosting:
+	if match_running and not hosting and str(state.get("match_id", "")) == _match_id:
 		_apply_snapshot(state)
 
 
@@ -533,17 +546,20 @@ func _sync_cart(id: int, collected: Array) -> void:
 func _finish_host_match() -> void:
 	var final_rows: Array[Dictionary] = authority.standings()
 	var final_state: Dictionary = authority.snapshot(Time.get_ticks_msec())
+	final_state["match_id"] = _match_id
 	_receive_finish.rpc(final_rows, final_state)
 	_show_results(final_rows, final_state)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _receive_finish(rows: Array, final_state: Dictionary) -> void:
-	if match_running and not hosting:
+	if match_running and not hosting and str(final_state.get("match_id", "")) == _match_id:
 		_show_results(rows, final_state)
 
 
 func _show_results(rows: Array, final_state: Dictionary) -> void:
+	if match_finished or str(final_state.get("match_id", "")) != _match_id:
+		return
 	latest_state = final_state
 	standings = rows
 	match_running = false
@@ -557,7 +573,15 @@ func _show_results(rows: Array, final_state: Dictionary) -> void:
 	for row in rows:
 		lines.append("#%d  %s   $%d   (%d deliveries)" % [int(row["place"]), _player_name(int(row["peer_id"])), int(row["earnings"]), int(row["orders"])])
 	lines.append("")
-	lines.append("Prototype standings. Online earnings are not saved yet.")
+	var local_id: int = multiplayer.get_unique_id()
+	var player_results: Dictionary = final_state.get("players", {})
+	if player_results.has(local_id):
+		last_party_record = MatchRecords.record_party_match(_mode, int(player_results[local_id].get("earnings", 0)), _match_id, party_records_path)
+		if bool(last_party_record.get("saved", false)):
+			lines.append("TAKE-HOME MONEY ADDED | WALLET $%d" % int(last_party_record.get("wallet", 0)))
+		else:
+			lines.append("Local earnings could not be saved.")
+	$UI/Results/Center/Panel/Content/NextMatch.visible = hosting
 	results_label.text = "\n".join(lines)
 
 
@@ -568,28 +592,45 @@ func _player_name(id: int) -> String:
 	return "Shopper %d" % (index + 1) if index >= 0 else "Shopper"
 
 
-func _close_connection() -> void:
-	_closing = true
-	if multiplayer.has_multiplayer_peer():
-		multiplayer.multiplayer_peer.close()
-		multiplayer.multiplayer_peer = null
+func _next_match() -> void:
+	if not hosting or not match_finished:
+		return
+	_receive_lobby_reset.rpc(_match_id)
+	_reset_to_lobby()
+	_broadcast_roster()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_lobby_reset(match_id: String) -> void:
+	if not hosting and match_finished and match_id == _match_id:
+		_reset_to_lobby()
+		_set_lobby_status("Connected. Waiting for the next match.")
+		_request_roster.rpc_id(1)
+
+
+func _reset_to_lobby() -> void:
 	for racer in racers.values():
 		if is_instance_valid(racer):
+			racers_root.remove_child(racer)
 			racer.queue_free()
 	racers.clear()
 	_inputs.clear()
 	_cart_models.clear()
-	roster.clear()
 	latest_state.clear()
+	standings.clear()
 	_variation.call("reset")
 	_scan_pickups()
+	for item in _pickup_nodes:
+		_pickup_nodes[item].get_node("Marker").hide()
+	$DeliveryBay/Delivery.call("set_active", false)
+	$DeliveryBay/Dropoff.call("set_active", false)
 	_set_npcs_running(false)
 	_chaos_visuals.call("clear")
 	chaos = Chaos.new()
 	_pending_uses.clear()
 	authority = Authority.new()
-	connected = false
-	hosting = false
+	_match_id = ""
+	last_party_record.clear()
 	match_running = false
 	match_finished = false
 	_input_enabled = false
@@ -598,6 +639,17 @@ func _close_connection() -> void:
 	results.hide()
 	lobby_camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _close_connection() -> void:
+	_closing = true
+	if multiplayer.has_multiplayer_peer():
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
+	_reset_to_lobby()
+	roster.clear()
+	connected = false
+	hosting = false
 	_closing = false
 
 

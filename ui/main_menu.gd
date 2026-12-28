@@ -34,8 +34,8 @@ func _ready() -> void:
 func _update_best(index: int) -> void:
 	var best: int = Records.best_time(index)
 	var stats: Dictionary = MatchRecords.summary(index)
-	best_label.text = "MATCH BEST: $%d   |   WALLET: $%d\nPractice best: %s" % [
-		int(stats.get("best", 0)), int(stats.get("wallet", 0)), Rules.format_time(best) if best > 0 else "--:--.-"
+	best_label.text = "WALLET: $%d\nSolo best: $%d   |   Party best: $%d\nPractice best: %s" % [
+		int(stats.get("wallet", 0)), int(stats.get("best", 0)), int(stats.get("party_best", 0)), Rules.format_time(best) if best > 0 else "--:--.-"
 	]
 
 

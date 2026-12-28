@@ -5,6 +5,8 @@ extends SceneTree
 ## existing world triggers to exercise authoritative collection and scoring.
 const GAME: String = "res://network/NetworkGame.tscn"
 const PORT: int = 24679
+const Records = preload("res://game/match_records.gd")
+var records_path: String = "user://duckees_party_smoke_" + str(Time.get_ticks_usec()) + ".cfg"
 var failures: int = 0
 var checks: int = 0
 var game: Node
@@ -40,6 +42,7 @@ func wait_physics(count: int) -> void:
 
 func finish() -> void:
 	Input.action_release("move_forward")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(records_path))
 	print("Duckees network ", "host" if host_role else "client", ": ", checks - failures, "/", checks, " passed")
 	quit(0 if failures == 0 else 1)
 
@@ -51,6 +54,7 @@ func _run() -> void:
 		finish()
 		return
 	game = current_scene
+	game.set("party_records_path", records_path)
 	check(true, "party scene loads")
 	if host_role:
 		await run_host()
@@ -127,7 +131,14 @@ func run_host() -> void:
 	check(true, "host finishes shared match")
 	var rows: Array = game.get("standings")
 	check(rows.size() == 2 and int(rows[0]["peer_id"]) == client_id and int(rows[0]["earnings"]) == 45, "host ranks by money")
-	await create_timer(2.0).timeout
+	check(int(Records.summary(0, records_path).get("party_matches", 0)) == 1, "host saves completed party once")
+	await create_timer(0.8).timeout
+	game.call("_next_match")
+	check(await wait_until(func(): return not bool(game.get("match_finished")) and game.get("roster").size() == 2), "host returns to connected lobby")
+	await create_timer(0.5).timeout
+	game.call("start_match")
+	check(bool(game.get("match_running")), "host starts another match without reconnecting")
+	await create_timer(1.5).timeout
 
 
 func run_client() -> void:
@@ -166,3 +177,10 @@ func run_client() -> void:
 		return
 	var rows: Array = game.get("standings")
 	check(rows.size() == 2 and int(rows[0]["peer_id"]) == id and int(rows[0]["earnings"]) == 45, "client sees own win")
+	var stats: Dictionary = Records.summary(0, records_path)
+	check(int(stats.get("wallet", 0)) == 45 and int(stats.get("party_best", 0)) == 45, "client receives take-home money")
+	var duplicate: Dictionary = Records.record_party_match(0, 45, str(game.get("_match_id")), records_path)
+	check(bool(duplicate.get("duplicate", false)) and int(duplicate.get("wallet", 0)) == 45, "duplicate party result cannot pay twice")
+	check(await wait_until(func(): return bool(game.get("match_running")) and not bool(game.get("match_finished")), 10000), "client joins replay without reconnecting")
+	if bool(game.get("match_running")):
+		check(await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("earnings", -1)) == 0), "next match starts with fresh score")
