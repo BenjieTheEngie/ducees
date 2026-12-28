@@ -1,73 +1,52 @@
 extends CharacterBody3D
 
-
+## Arcade first-person cart pushing: forward/reverse acceleration and A/D steering.
 @export var SPEED: float = 5.0
-@export var JUMP_VELOCITY: float = 4.5
+@export var reverse_speed: float = 2.6
+@export var acceleration: float = 12.0
+@export var braking: float = 19.0
+@export var steering_degrees_per_second: float = 105.0
 @export var MOUSE_SENSITIVITY: float = 0.003
 
-var mouse_delta_x: float
+var _drive_speed: float = 0.0
+@onready var camera_arm: Node3D = $CameraArm
+
 
 func _ready() -> void:
-	# lock cursor to invisible and centered
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	add_to_group("local_shopper")
 
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# No jumping
-	#if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		#velocity.y = JUMP_VELOCITY
+	var throttle: float = 0.0
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		throttle = Input.get_axis("move_back", "move_forward")
+		var steering: float = Input.get_axis("steer_left", "steer_right")
+		rotate_y(-steering * deg_to_rad(steering_degrees_per_second) * delta)
 
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-	# TODO tweak movement logic - no strafing, slower backpedaling
-	# Tweak friction and stopping power, use A-D to steer and maybe the mouse too
-	# Should aiming the gun be independent of steering? Disconnect the mouse from steering the
-	# cart while gun is equipped?
-	var input_dir := Input.get_vector("ui_left", "ui_right", "move_forward", "move_back")
-	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	if direction:
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
-	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
-		velocity.z = move_toward(velocity.z, 0, SPEED)
-		
-	#if mouse_delta_x != 0.0:
-		## Calculate torque along the local Y axis (Yaw)
-		## A negative multiplier is typically used so moving mouse right turns right
-		#var torque_vector = global_transform.basis.y * (-mouse_delta_x * MOUSE_SENSITIVITY)
-#
-		## Apply the torque force
-		#$CarriageArm/CarriageBody.apply_torque(torque_vector)
-		#
-		## Immediately clear the delta so it doesn't keep accelerating 
-		## when the mouse is stationary
-		#mouse_delta_x = 0.0
-
+	var target_speed: float = throttle * (SPEED if throttle >= 0.0 else reverse_speed)
+	var rate: float = acceleration
+	if is_zero_approx(throttle) or (_drive_speed * target_speed < 0.0):
+		rate = braking
+	_drive_speed = move_toward(_drive_speed, target_speed, rate * delta)
+	var forward: Vector3 = -global_transform.basis.z.normalized()
+	velocity.x = forward.x * _drive_speed
+	velocity.z = forward.z * _drive_speed
 	move_and_slide()
-	
 
-func _input(event: InputEvent) -> void:
-	# toggle mouse release
-	if event.is_action_pressed("ui_cancel"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	
-	
-	# handle mouse movement while captured
+
+func _unhandled_input(event: InputEvent) -> void:
+	# The store handles Escape with its pause menu. Preserve the legacy scene's
+	# mouse release behavior when it is played on its own.
+	if event.is_action_pressed("ui_cancel") and not get_tree().has_group("pause_controller"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+		return
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		# capture mouse delta to apply torque to carriage
-		mouse_delta_x = event.relative.x
-		
-		# rotate body around yaw
 		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
-		
-		# rotate CameraArm around pitch
-		$CameraArm.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
-		$CameraArm.rotation.x = clamp($CameraArm.rotation.x, deg_to_rad(-85), deg_to_rad(85)) # clamp pitch to prevent flipping
+		camera_arm.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
+		camera_arm.rotation.x = clampf(camera_arm.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))

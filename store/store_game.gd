@@ -8,3 +8,6 @@ extends Node3D
 func _ready() -> void:
 	player.global_transform = spawn_point.global_transform
 	player.velocity = Vector3.ZERO
+	var cart: Node = player.get_node_or_null("CarriageArm/CarriageBody")
+	if cart != null and cart.has_method("reset_to_player"):
+		cart.reset_to_player()

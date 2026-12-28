@@ -16,9 +16,11 @@ var collected_items: Dictionary = {}
 var finished: bool = false
 var item_locations: Dictionary = {}
 
-# Monotonic clock; the timer measures real elapsed time for this local round.
+# Monotonic clock; excludes time spent in the pause menu.
 const RESULT_META: StringName = &"duckees_round_result"
 var _round_started_ms: int = -1
+var _paused_at_ms: int = -1
+var _paused_total_ms: int = 0
 var _last_display_tenth: int = -1
 var _hud_message: String = ""
 
@@ -66,6 +68,8 @@ func _start_round() -> void:
 	if get_tree().has_meta(RESULT_META):
 		get_tree().remove_meta(RESULT_META)
 	_round_started_ms = Time.get_ticks_msec()
+	_paused_at_ms = -1
+	_paused_total_ms = 0
 	_last_display_tenth = -1
 	if required_items.is_empty():
 		_update_hud("No grocery pickups are configured in this level.")
@@ -83,8 +87,22 @@ func _process(_delta: float) -> void:
 		_update_hud(_hud_message)
 
 
+func set_round_paused(paused: bool) -> void:
+	if finished or _round_started_ms < 0:
+		return
+	var now: int = Time.get_ticks_msec()
+	if paused and _paused_at_ms < 0:
+		_paused_at_ms = now
+	elif not paused and _paused_at_ms >= 0:
+		_paused_total_ms += now - _paused_at_ms
+		_paused_at_ms = -1
+
+
 func _elapsed_ms() -> int:
-	return maxi(0, Time.get_ticks_msec() - _round_started_ms)
+	if _round_started_ms < 0:
+		return 0
+	var end_ms: int = _paused_at_ms if _paused_at_ms >= 0 else Time.get_ticks_msec()
+	return maxi(0, end_ms - _round_started_ms - _paused_total_ms)
 
 
 func _format_elapsed(ms: int) -> String:

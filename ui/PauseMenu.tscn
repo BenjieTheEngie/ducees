@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_pause")
+
+[node name="Overlay" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.06, 0.88)
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Buttons" type="VBoxContainer" parent="Overlay/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(380, 0)
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Overlay/Center/Buttons"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
+theme_override_font_sizes/font_size = 42
+text = "SHOPPING PAUSED"
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Overlay/Center/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "W / S: Drive  |  A / D: Steer\nMouse: Look  |  Esc: Pause"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Overlay/Center/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "RESUME"
+
+[node name="Restart" type="Button" parent="Overlay/Center/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "RESTART ROUND"
+
+[node name="MainMenu" type="Button" parent="Overlay/Center/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+text = "RETURN TO MAIN MENU"

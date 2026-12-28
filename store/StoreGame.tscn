@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://prototype/shopping_round.gd" id="4_round"]
 [ext_resource type="Script" path="res://prototype/checkout_zone.gd" id="5_checkout"]
 [ext_resource type="Script" path="res://store/store_game.gd" id="6_game"]
+[ext_resource type="PackedScene" path="res://ui/PauseMenu.tscn" id="7_pause"]
 
 [sub_resource type="BoxShape3D" id="CheckoutBounds"]
 size = Vector3(2.2, 2.2, 1.8)
@@ -112,3 +113,5 @@ text = "CHECKOUT 2"
 font_size = 64
 pixel_size = 0.008
 outline_size = 8
+
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]

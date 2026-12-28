@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://5cnokarl7kph" path="res://player.gd" id="1_u52ul"]
 [ext_resource type="Texture2D" uid="uid://c6j5qfy4qqueq" path="res://textures/tiles.png" id="1_vonw3"]
 [ext_resource type="Script" uid="uid://btj2b5xq81uxx" path="res://carriage_body.gd" id="3_oi3di"]
+[ext_resource type="PackedScene" path="res://store/props/ShoppingCartVisual.tscn" id="4_cartvisual"]
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_63q8h"]
 
@@ -55,12 +56,15 @@ axis_lock_angular_x = true
 axis_lock_angular_z = true
 linear_damp = 5.0
 angular_damp = 8.0
+continuous_cd = true
 script = ExtResource("3_oi3di")
 target_camera = NodePath("../../CameraArm/Camera")
-carriage_forward_offset = 0.9
+carriage_forward_offset = 1.2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="tmpPlayer/CarriageArm/CarriageBody" unique_id=1550541139]
 shape = SubResource("BoxShape3D_63q8h")
+
+[node name="CartVisual" parent="tmpPlayer/CarriageArm/CarriageBody" instance=ExtResource("4_cartvisual")]
 
 [node name="PlayerHitbox" type="CollisionShape3D" parent="tmpPlayer" unique_id=1936408206]
 shape = SubResource("CapsuleShape3D_63q8h")
