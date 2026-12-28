@@ -13,6 +13,12 @@ var required_items: Array[StringName] = []
 var collected_items: Dictionary = {}
 var finished: bool = false
 
+# Monotonic clock; the timer measures real elapsed time for this local round.
+const RESULT_META: StringName = &"duckees_round_result"
+var _round_started_ms: int = -1
+var _last_display_tenth: int = -1
+var _hud_message: String = ""
+
 
 func _ready() -> void:
 	add_to_group("shopping_round")
@@ -45,7 +51,32 @@ func _start_round() -> void:
 			pickup.hide()
 			pickup.set_deferred("monitoring", false)
 
+	# Reset any result from an earlier run before starting a fresh clock.
+	if get_tree().has_meta(RESULT_META):
+		get_tree().remove_meta(RESULT_META)
+	_round_started_ms = Time.get_ticks_msec()
+	_last_display_tenth = -1
 	_update_hud("Find the groceries, then reach checkout!")
+
+
+func _process(_delta: float) -> void:
+	if finished or _round_started_ms < 0 or status_label == null:
+		return
+	var tenth: int = floori(float(_elapsed_ms()) / 100.0)
+	if tenth != _last_display_tenth:
+		_last_display_tenth = tenth
+		_update_hud(_hud_message)
+
+
+func _elapsed_ms() -> int:
+	return maxi(0, Time.get_ticks_msec() - _round_started_ms)
+
+
+func _format_elapsed(ms: int) -> String:
+	var minutes: int = floori(float(ms) / 60000.0)
+	var seconds: int = floori(float(ms % 60000) / 1000.0)
+	var tenths: int = floori(float(ms % 1000) / 100.0)
+	return "%02d:%02d.%d" % [minutes, seconds, tenths]
 
 
 func try_collect(item_id: StringName) -> bool:
@@ -70,14 +101,22 @@ func try_checkout() -> bool:
 		_update_hud("Still missing groceries! Return after collecting them.")
 		return false
 
+	var final_ms: int = _elapsed_ms()
 	finished = true
+	# SceneTree survives scene changes; the result is consumed by EndScreen.
+	get_tree().set_meta(RESULT_META, {
+		"time_text": _format_elapsed(final_ms),
+		"elapsed_ms": final_ms,
+		"collected": collected_items.size(),
+		"required": required_items.size()
+	})
 	_update_hud("YOU WIN! Shopping run complete.")
 	round_completed.emit()
 
 	# Safely transition to the end screen.
 	get_tree().call_deferred(
 		"change_scene_to_file",
-        "res://ui/end_screen.tscn"
+		"res://ui/end_screen.tscn"
 	)
 
 	return true
@@ -85,6 +124,7 @@ func try_checkout() -> bool:
 
 
 func _update_hud(message: String) -> void:
+	_hud_message = message
 	if status_label == null:
 		print(message)
 		return
@@ -95,5 +135,11 @@ func _update_hud(message: String) -> void:
 		lines.append("%s %s" % [mark, String(item_id)])
 
 	lines.append("")
+	if _round_started_ms >= 0:
+		var display_ms: int = _elapsed_ms()
+		if finished and get_tree().has_meta(RESULT_META):
+			var result: Dictionary = get_tree().get_meta(RESULT_META)
+			display_ms = int(result.get("elapsed_ms", display_ms))
+		lines.append("TIME: %s" % _format_elapsed(display_ms))
 	lines.append(message)
 	status_label.text = "\n".join(lines)
