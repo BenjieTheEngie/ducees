@@ -9,7 +9,7 @@ extends CharacterBody3D
 @export var MOUSE_SENSITIVITY: float = 0.003
 
 const VehicleMount = preload("res://store/vehicle_mount.gd")
-var _drive_speed: float = 0.0
+const DriveMotion = preload("res://game/drive_motion.gd")
 var driving_delivery: bool = false
 var _vehicle_mount: Node3D
 var _camera_position: Vector3
@@ -38,13 +38,11 @@ func _physics_process(delta: float) -> void:
 		rotate_y(-steering * deg_to_rad(steering_degrees_per_second) * delta * (0.67 if driving_delivery else 1.0))
 
 	var target_speed: float = throttle * (SPEED if throttle >= 0.0 else reverse_speed) * (1.8 if driving_delivery else 1.0)
-	var rate: float = acceleration
-	if is_zero_approx(throttle) or (_drive_speed * target_speed < 0.0):
-		rate = braking
-	_drive_speed = move_toward(_drive_speed, target_speed, rate * delta)
 	var forward: Vector3 = -global_transform.basis.z.normalized()
-	velocity.x = forward.x * _drive_speed
-	velocity.z = forward.z * _drive_speed
+	var grip: float = 3.4 if driving_delivery else 5.5
+	var horizontal := DriveMotion.step(velocity, forward, target_speed, acceleration, braking, grip, delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
 	move_and_slide()
 
 
@@ -68,7 +66,6 @@ func set_delivery_driving(active: bool) -> void:
 	if driving_delivery == active:
 		return
 	driving_delivery = active
-	_drive_speed = 0.0
 	velocity = Vector3.ZERO
 	_vehicle_mount.call("set_vehicle_active", active, true)
 	$PlayerHitbox.set_deferred("disabled", active)

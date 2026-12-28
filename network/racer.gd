@@ -8,7 +8,7 @@ const ACCELERATION: float = 11.0
 const BRAKING: float = 17.0
 const TURN_LIMIT: float = 9.0
 const VehicleMount = preload("res://store/vehicle_mount.gd")
-var _drive_speed: float = 0.0
+const DriveMotion = preload("res://game/drive_motion.gd")
 var driving_delivery: bool = false
 var _vehicle_mount: Node3D
 var _is_local: bool = false
@@ -45,13 +45,11 @@ func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, sp
 	rotation.y += clampf(difference, -turn_limit * delta, turn_limit * delta)
 	camera_arm.rotation.x = 0.0 if driving_delivery else clampf(pitch, -1.35, 1.35)
 	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED) * speed_scale * (1.8 if driving_delivery else 1.0)
-	var rate: float = ACCELERATION
-	if is_zero_approx(throttle) or requested * _drive_speed < 0.0:
-		rate = BRAKING
-	_drive_speed = 0.0 if speed_scale <= 0.0 else move_toward(_drive_speed, requested, rate * delta)
 	var forward: Vector3 = -global_transform.basis.z.normalized()
-	velocity.x = forward.x * _drive_speed
-	velocity.z = forward.z * _drive_speed
+	var grip: float = 3.4 if driving_delivery else 5.5
+	var horizontal := Vector3.ZERO if speed_scale <= 0.0 else DriveMotion.step(velocity, forward, requested, ACCELERATION, BRAKING, grip, delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	move_and_slide()
@@ -77,7 +75,8 @@ func set_delivery_driving(active: bool) -> bool:
 	if driving_delivery == active:
 		return false
 	driving_delivery = active
-	_drive_speed = 0.0
+	# Shared loading bay: avoid vehicle-vs-player hardlocks; environment still blocks.
+	collision_mask = (4 if active else 6) if _is_host else 0
 	velocity = Vector3.ZERO
 	_vehicle_mount.call("set_vehicle_active", active, _is_host)
 	$Collision.set_deferred("disabled", active or not _is_host)
