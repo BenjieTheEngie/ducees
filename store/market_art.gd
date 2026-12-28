@@ -139,9 +139,9 @@ func _signs() -> void:
 	for i in range(4):
 		var x := -10.7 + i * 4.1
 		for z in [-7.0, -22.0]:
-			_board("A%d" % (i + 1), Vector3(x, 3.22, z), 1.34, TEAL)
+			_board("A%d" % (i + 1), Vector3(x, 4.02, z), 1.34, TEAL)
 		for z in [9.2, -2.6]:
-			_board("B%d" % (i + 1), Vector3(x, 3.22, z), 1.34, CORAL)
+			_board("B%d" % (i + 1), Vector3(x, 4.02, z), 1.34, CORAL)
 	_board("BAKERY", Vector3(7.1, 3.16, -24.3), 4.1, Color("9e592e"))
 	_board("FRIDGE / FREEZER", Vector3(-12.1, 3.16, -24.3), 7.0, Color("266d91"))
 	_board("DELI", Vector3(-16.4, 3.13, -9), 2.9, CORAL, PI * 0.5)

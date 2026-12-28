@@ -26,6 +26,7 @@ The private validation workflow packages a Windows x64 ZIP when run manually or 
 | --- | --- |
 | W / S | Forward / reverse |
 | A / D | Steer |
+| Hold Shift while moving forward | Sprint with a cart for up to three seconds |
 | Mouse | Look and steer while shopping |
 | F | Use held multiplayer power-up |
 | V | Toggle first-person and trailing camera while shopping |
@@ -38,9 +39,10 @@ The private validation workflow packages a Windows x64 ZIP when run manually or 
 - Five-minute repeatable shopping, checkout, load van, drive and drop-off cycle.
 - 24 grocery types, original low-poly product models, stocked shelves and seeded aisle changes.
 - Aisle signs, department counters and a shared live map with nearest-item bearings, active checkout lanes and delivery targets.
-- Wandering shoppers, cartons, provisional energy drink/spill/quack power-ups.
+- [Busy aisles](docs/store_variants.md) with three shoppers, six stock workers and 20 striped cases per timed match. Practice retains its quieter floor.
+- Shared sprint meter for solo and parties, plus competitive energy drinks, spills and quack blasters in parties.
 - Independent earnings, standings with shared ties, saved local wallet and replay.
-- [Locker room](docs/locker.md) with 15 original hats, a bare-head option, eight store uniforms, earned-cash purchases, 3D preview and visible party outfits.
+- [Locker room](docs/locker.md) with 15 original hats, a bare-head option, eight store uniforms, earned-cash purchases, a pinned savings goal, 3D preview and visible party outfits.
 - Arcade cart momentum and delivery van steering.
 - Compact host-authoritative multiplayer snapshots, smoother remote shopper motion, and graceful mid-match departures.
 

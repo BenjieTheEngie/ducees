@@ -19,6 +19,8 @@ var _background: Backdrop
 var _title: Label
 var _flavor: Label
 var _wallet: Label
+var _pin: Button
+var _goal: Button
 var _balance: Label
 var _wearing: Label
 var _collection: Label
@@ -69,7 +71,9 @@ func _build() -> void:
 	var back := S.button(_root, "‹   Menu", Rect2(28, 22, 116, 45), _back, S.INK, S.PAPER)
 	back.name = "Menu"
 	S.label(_root, "Locker room", Rect2(163, 15, 300, 57), 36)
-	_collection = S.label(_root, "", Rect2(643, 22, 279, 45), 17, S.FOG, HORIZONTAL_ALIGNMENT_RIGHT)
+	_goal = S.button(_root, "", Rect2(436, 23, 279, 40), _go_to_goal, S.MINT, S.SEA, 16)
+	_goal.name = "PinnedGoal"
+	_collection = S.label(_root, "", Rect2(720, 22, 202, 45), 17, S.FOG, HORIZONTAL_ALIGNMENT_RIGHT)
 	S.panel(_root, Rect2(941, 19, 183, 48), S.GOLD, 14)
 	_wallet = S.label(_root, "", Rect2(947, 19, 171, 48), 21, S.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	_background = Backdrop.new()
@@ -99,6 +103,8 @@ func _build() -> void:
 		var price := S.label(btn, "", Rect2(2, 109, 159, 23), 15, S.SEA, HORIZONTAL_ALIGNMENT_CENTER)
 		_cells.append({"button": btn, "thumb": thumb, "title": title, "price": price, "id": ""})
 	_title = S.label(_root, "", Rect2(437, 461, 469, 37), 29)
+	_pin = S.button(_root, "", Rect2(937, 460, 187, 35), _pin_item, S.SEA, S.PAPER, 16)
+	_pin.name = "Track"
 	_flavor = S.label(_root, "", Rect2(438, 501, 683, 27), 17, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 500)
 	_balance = S.label(_root, "", Rect2(438, 534, 681, 26), 16, S.SEA)
 	_reset = S.button(_root, "Reset", Rect2(436, 570, 139, 47), _restore, S.PAPER, S.INK, 18)
@@ -160,9 +166,34 @@ func _toggle_zoom() -> void:
 	_zoom.text = "Full body" if _stage.zoomed else "Zoom in"
 
 
+func _pin_item() -> void:
+	if _receipt.visible or not _pin.visible:
+		return
+	var key: String = preview[category]
+	var clear: bool = state.goal == key
+	var saved := Closet.pin("" if clear else key, records_path)
+	state = Closet.profile(records_path)
+	_refresh("" if saved else "Could not save the locker goal.")
+
+
+func _go_to_goal() -> void:
+	if _receipt.visible or state.goal.is_empty():
+		return
+	preview = state.look.duplicate()
+	var slot := "hat" if Closet.HATS.has(state.goal) else "outfit"
+	preview[slot] = state.goal
+	_tab(slot)
+
+
 func _refresh(message := "") -> void:
 	_stage.present(preview)
-	_wallet.text = "Wallet   $%d" % state.wallet
+	_wallet.text = "Wallet   " + Closet.cash(state.wallet)
+	_goal.visible = not state.goal.is_empty()
+	if _goal.visible:
+		var target: Array = Closet.HATS[state.goal] if Closet.HATS.has(state.goal) else Closet.OUTFITS[state.goal]
+		_goal.text = "Goal    /    " + str(target[0])
+	_pin.visible = state.readable and not state.owned.has(preview[category])
+	_pin.text = "Unpin goal" if state.goal == preview[category] else ("Track hat" if category == "hat" else "Track uniform")
 	_collection.text = "%d of %d owned" % [state.owned.size(), Closet.HATS.size() + Closet.OUTFITS.size()]
 	_wearing.text = "%s   /   %s" % [Closet.HATS[preview.hat][0], Closet.OUTFITS[preview.outfit][0]]
 	var catalog: Dictionary = Closet.HATS if category == "hat" else Closet.OUTFITS
@@ -181,7 +212,7 @@ func _refresh(message := "") -> void:
 			cell.id = id
 			cell.thumb.thumbnail(id, category == "outfit")
 		cell.title.text = catalog[id][0]
-		cell.price.text = "Equipped" if worn else ("Owned" if owned else "$%d" % catalog[id][1])
+		cell.price.text = "Equipped" if worn else ("Owned" if owned else Closet.cash(catalog[id][1]))
 		cell.price.add_theme_color_override("font_color", S.SEA if owned else S.FOG)
 		S.paint(cell.button, S.MINT if selected else S.PAPER, S.INK, 17, 3, S.SEA if selected else S.LINE, 3 if selected else 1)
 	_title.text = catalog[preview[category]][0]
@@ -190,14 +221,14 @@ func _refresh(message := "") -> void:
 	var changed: bool = preview != state.look
 	_buy.disabled = not state.readable or not changed or state.wallet < cost
 	_reset.disabled = not changed
-	_buy.text = "Equipped" if not changed else ("Equip look" if cost == 0 else "Buy & equip   •   $%d" % cost)
+	_buy.text = "Equipped" if not changed else ("Equip look" if cost == 0 else "Buy & equip   •   " + Closet.cash(cost))
 	_balance.text = "Drag the shopper to rotate.  Q / E turn the view."
 	if not state.readable:
 		_balance.text = "Could not read your save. Purchases disabled."
 	elif cost > state.wallet:
-		_balance.text = "Earn $%d more from solo or party deliveries." % (cost - state.wallet)
+		_balance.text = "Full look    /    %s to go    /    %d%% saved" % [Closet.cash(cost - state.wallet), floori(100.0 * state.wallet / cost)]
 	elif cost > 0:
-		_balance.text = "Your balance after purchase will be $%d." % (state.wallet - cost)
+		_balance.text = "Your balance after purchase will be %s." % Closet.cash(state.wallet - cost)
 	elif changed:
 		_balance.text = "Both pieces are in your locker."
 	if not message.is_empty():
@@ -214,10 +245,10 @@ func _action() -> void:
 	var lines := PackedStringArray()
 	for row in [[preview.hat, Closet.HATS], [preview.outfit, Closet.OUTFITS]]:
 		var entry: Array = row[1][row[0]]
-		lines.append("%s    %s" % [entry[0], "Owned" if state.owned.has(row[0]) else "$%d" % entry[1]])
+		lines.append("%s    %s" % [entry[0], "Owned" if state.owned.has(row[0]) else Closet.cash(entry[1])])
 	lines.append("")
-	lines.append("Total   $%d" % _quoted_cost)
-	lines.append("Wallet   $%d   →   $%d" % [state.wallet, state.wallet - _quoted_cost])
+	lines.append("Total   " + Closet.cash(_quoted_cost))
+	lines.append("Wallet   %s   →   %s" % [Closet.cash(state.wallet), Closet.cash(state.wallet - _quoted_cost)])
 	_receipt_text.text = "\n".join(lines)
 	_receipt.show()
 	_receipt_confirm.grab_focus()

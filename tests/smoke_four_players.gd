@@ -192,7 +192,7 @@ func run_client() -> void:
 	check(int(game.get("_last_snapshot_sequence")) == sequence, "duplicate snapshot rejected")
 	game.call("_receive_snapshot", new_match_id, sequence + 999999, PackedByteArray([0]))
 	check(int(game.get("_last_snapshot_sequence")) == sequence, "malformed snapshot cannot poison sequence")
-	game.rpc_id(1, "_submit_input", first_match_id, 999999, 1.0, 0.0, 0.0, false)
+	game.rpc_id(1, "_submit_input", first_match_id, 999999, 1.0, 0.0, 0.0, false, true)
 	game.rpc_id(1, "_request_use_item", first_match_id)
 	if id == int(roster[1]):
 		await create_timer(1.2).timeout

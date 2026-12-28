@@ -182,6 +182,8 @@ func _draw() -> void:
 		_draw_map()
 	if not _scores.is_empty():
 		_draw_party()
+	if _order.phase != Order.Phase.DRIVING and (_scores.is_empty() or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE):
+		_draw_sprint()
 	_panel(Rect2(17, size.y-48, 215, 32), DARK, 9)
 	_word(Vector2(30, size.y-26), "M   Map     /     " + ("W S   Drive" if _order.phase == Order.Phase.DRIVING else "V   Camera"), 15, S.PAPER)
 	if not nearest.is_empty():
@@ -195,6 +197,26 @@ func _draw() -> void:
 		var x := (size.x - span) / 2
 		_panel(Rect2(x, 18, span, 36), S.GOLD)
 		_word(Vector2(x+16,42), _notice, 16, S.INK)
+
+
+func _draw_sprint() -> void:
+	var meter = _racer.get("sprint")
+	if meter == null:
+		return
+	var y := size.y - 113.0
+	var color := RIVAL if meter.exhausted else (S.GOLD if meter.active else S.JADE)
+	var label := "Recover" if meter.exhausted else ("Sprinting" if meter.active else "Sprint")
+	_panel(Rect2(17, y, 215, 58), DARK, 11)
+	_panel(Rect2(29, y+9, 53, 21), color if meter.active else S.MINT, 5)
+	_word(Vector2(35, y+24), "SHIFT", 13, S.INK)
+	_word(Vector2(91, y+25), label, 15, S.PAPER)
+	_word(Vector2(166, y+25), "%d%%" % roundi(meter.charge*100.0), 14, S.PAPER, 53)
+	for i in range(10):
+		var x := 29.0 + 19.35*i
+		_panel(Rect2(x, y+38, 17, 9), MAP_TILE, 3)
+		var ratio := clampf(meter.charge * 10.0 - i, 0.0, 1.0)
+		if ratio > 0.01:
+			_panel(Rect2(x, y+38, 17*ratio, 9), color, 3)
 
 
 func _draw_party() -> void:

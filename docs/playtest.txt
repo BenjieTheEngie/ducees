@@ -4,11 +4,27 @@ Extract the entire ZIP. Keep Duckees.exe and Duckees.pck in the same
 folder and open Duckees.exe. Everyone should use the same build.
 This is an unsigned test build for Windows x64. No Godot install is needed.
 
-Try Practice first. Find the marked groceries and enter either checkout.
+Try Standard shop and Start 5-minute match to see the busy store.
+Hold Shift while moving forward for up to three seconds. The sprint
+meter fills while you rest, cruise or drive the van. If it empties,
+wait for 40% before sprinting again. Watch for striped boxes and workers
+carrying stock. Practice keeps the quieter layout.
+
+Locker room lets you track one unowned hat or uniform. The ending screen
+shows how much more you need. Tracking never buys anything. Existing
+cash and owned cosmetics stay on this PC.
+
+In Practice, find the marked groceries and enter either checkout.
 In the five-minute game, also leave the store, enter the gold loading pad
 and drive to the house. A delivery pays $45, $65 or $95 for 3, 5 or 8 items.
 Finish the match to bank your cash. The locker uses your local profile.
 Practice is timed separately and pays no cash.
+
+Solo playtest
+Play a Standard match in each camera view. Check the total deliveries,
+where you had to brake, and whether a snag felt unfair. Try one more
+match after pinning a goal. The countdown is five minutes in every mode
+except Practice.
 
 For two to four people on one trusted home network
 
@@ -23,6 +39,7 @@ For two to four people on one trusted home network
    A disconnected host ends the session. Each person uses their own PC.
 
 W/S or up/down    Drive and reverse
+Shift + forward   Sprint with your cart
 A/D or arrows     Steer
 Mouse             Steer and look while shopping
 V                 Switch shopping camera

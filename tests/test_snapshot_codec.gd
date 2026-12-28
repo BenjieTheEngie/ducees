@@ -47,10 +47,10 @@ func _run() -> void:
 	chaos.stations[1]["ready_at"] = 12000
 	var state: Dictionary = authority.snapshot(1250)
 	state["chaos"] = chaos.snapshot(1250)
-	state["layout_signature"] = {"aisles": [2, 1, 0, 3, 6, 5, 4, 7], "cartons": [4, 9, 1, 0]}
+	state["layout_signature"] = {"aisles": [2, 1, 0, 3, 6, 5, 4, 7], "cartons": [0,3,5,6,8,11,12,15,16,19,21,22,24,25,26,27,29,31,32,33]}
 	state["poses"] = {}
 	for i in range(ids.size()):
-		state["poses"][ids[i]] = {"position": Vector3(6.5 + i, 0.75, -12.25), "yaw": 0.5, "pitch": -0.125}
+		state["poses"][ids[i]] = {"position": Vector3(6.5 + i, 0.75, -12.25), "yaw": 0.5, "pitch": -0.125, "sprint": [100, 0, 128 + 71, 256 + 22][i]}
 	state["npc_poses"] = {}
 	for name in Codec.NPC_NAMES:
 		state["npc_poses"][name] = {"position": Vector3(-13, 0.75, 1.5), "yaw": -0.75}
@@ -82,6 +82,12 @@ func _run() -> void:
 	malformed = packet.duplicate()
 	malformed.encode_float(Codec.HEADER_BYTES + 31, NAN)
 	check(Codec.decode(malformed).is_empty(), "nonfinite pose rejected")
+	malformed = packet.duplicate()
+	malformed.encode_u16(Codec.HEADER_BYTES + 51, 128+256)
+	check(Codec.decode(malformed).is_empty(), "simultaneous exhausted and running flags rejected")
+	malformed = packet.duplicate()
+	malformed[17] = 99
+	check(Codec.decode(malformed).is_empty(), "impossible carton id rejected")
 	# Smaller snapshots still contain all remaining players and full static layout.
 	authority.remove_player(ids[3])
 	state["players"].erase(ids[3])

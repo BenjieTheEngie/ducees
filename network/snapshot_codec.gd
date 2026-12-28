@@ -5,15 +5,18 @@ extends RefCounted
 ## implied by the shared game version, not serialized on every update.
 const Catalog = preload("res://game/product_catalog.gd")
 const Chaos = preload("res://game/chaos_rules.gd")
-const VERSION: int = 1
+const Sprint = preload("res://game/sprint.gd")
+const Variation = preload("res://store/store_variation.gd")
+const Crew = preload("res://store/stock_crew.gd")
+const VERSION: int = 2
 const MAX_PLAYERS: int = 4
 const MAX_ITEMS: int = 8
-const NPC_NAMES: Array[String] = ["CrossAisleShopper", "BakeryShopper", "EntranceShopper"]
+const NPC_NAMES: Array[String] = Crew.NAMES
 const POWERS: Array[StringName] = [&"", Chaos.ENERGY, Chaos.SPILL, Chaos.QUACK]
-const HEADER_BYTES: int = 21
-const PLAYER_BYTES: int = 58
+const HEADER_BYTES: int = 17 + Variation.CARTON_COUNT
+const PLAYER_BYTES: int = 60
 const NPC_BYTES: int = 16
-const NPC_COUNT: int = 3
+const NPC_COUNT: int = 9
 const SPILL_BYTES: int = 20
 const MAX_PACKET_BYTES: int = HEADER_BYTES + MAX_PLAYERS * PLAYER_BYTES + NPC_COUNT * NPC_BYTES + Chaos.MAX_SPILLS * SPILL_BYTES
 
@@ -23,6 +26,8 @@ static func encode(state: Dictionary) -> PackedByteArray:
 	var chaos: Dictionary = state["chaos"]
 	var spills: Dictionary = chaos["spills"]
 	if players.size() > MAX_PLAYERS or spills.size() > Chaos.MAX_SPILLS:
+		return PackedByteArray()
+	if state["layout_signature"]["cartons"].size() != Variation.CARTON_COUNT or state["layout_signature"]["aisles"].size() != 8 or state["npc_poses"].size() != NPC_COUNT:
 		return PackedByteArray()
 	var catalog: Array[StringName] = Catalog.product_ids()
 	var stream := StreamPeerBuffer.new()
@@ -54,6 +59,10 @@ static func encode(state: Dictionary) -> PackedByteArray:
 		_write_vector(stream, pose["position"])
 		stream.put_float(float(pose["yaw"]))
 		stream.put_float(float(pose["pitch"]))
+		var sprint := int(pose["sprint"])
+		if not Sprint.valid(sprint):
+			return PackedByteArray()
+		stream.put_u16(sprint)
 		stream.put_u8(POWERS.find(StringName(effects["held"])))
 		for key in ["boost_ms", "slow_ms", "stun_ms"]:
 			stream.put_u16(int(effects[key]))
@@ -90,9 +99,9 @@ static func decode(packet: PackedByteArray) -> Dictionary:
 		if aisle >= 8 or aisles.has(aisle):
 			return {}
 		aisles.append(aisle)
-	for i in range(4):
+	for i in range(Variation.CARTON_COUNT):
 		var carton: int = stream.get_u8()
-		if carton >= 10 or cartons.has(carton):
+		if carton >= Variation.CANDIDATES or cartons.has(carton):
 			return {}
 		cartons.append(carton)
 	var catalog: Array[StringName] = Catalog.product_ids()
@@ -110,6 +119,9 @@ static func decode(packet: PackedByteArray) -> Dictionary:
 		var position: Vector3 = _read_vector(stream)
 		var yaw: float = stream.get_float()
 		var pitch: float = stream.get_float()
+		var sprint := stream.get_u16()
+		if not Sprint.valid(sprint):
+			return {}
 		var held: int = stream.get_u8()
 		var boost: int = stream.get_u16()
 		var slow: int = stream.get_u16()
@@ -120,7 +132,7 @@ static func decode(packet: PackedByteArray) -> Dictionary:
 			if not required.has(item):
 				return {}
 		players[id] = {"phase": phase, "earnings": earnings, "completed_orders": orders, "delivered_items": delivered, "required": required, "collected": collected}
-		poses[id] = {"position": position, "yaw": yaw, "pitch": pitch}
+		poses[id] = {"position": position, "yaw": yaw, "pitch": pitch, "sprint": sprint}
 		effects[id] = {"held": POWERS[held], "boost_ms": boost, "slow_ms": slow, "stun_ms": stun}
 	var npc_poses: Dictionary = {}
 	for name in NPC_NAMES:

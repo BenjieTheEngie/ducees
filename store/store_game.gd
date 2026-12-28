@@ -1,5 +1,6 @@
 extends Node3D
 
+const Crew = preload("res://store/stock_crew.gd")
 const RaceHud = preload("res://ui/race_hud.gd")
 var race_hud := RaceHud.new()
 const Rules = preload("res://game/round_rules.gd")
@@ -21,6 +22,7 @@ func _ready() -> void:
 	var timed: bool = not bool(get_tree().get_meta(Rules.PRACTICE_META, false))
 	round_manager.set("timed_match", timed)
 	if timed:
+		Crew.install($Shoppers)
 		var variation: Node3D = StoreVariation.new()
 		variation.name = "StoreVariation"
 		add_child(variation)

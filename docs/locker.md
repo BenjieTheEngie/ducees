@@ -21,6 +21,12 @@ There are 15 wearable hats, one bare-head option and eight uniform cuts. Duck Bi
 
 One completed quick order earns $45, standard earns $65 and marathon earns $95. Five-minute solo and private party results credit the wallet. Practice remains a time trial. Prices are provisional and use earned local currency only. There are no rolls or stat advantages.
 
+## Saving for an item
+
+Select a locked hat or uniform, then Track hat or Track uniform. The goal button at the top of the locker reopens that item with your equipped pieces. Pinning another item replaces the previous goal. Unpin goal removes it. The store shows the cost of the complete preview while the goal tracks just one piece. Solo and party results show the amount remaining after the payout. Reaching the price requires a confirmed purchase to equip it. Buying the pinned piece clears the goal.
+
+The first paid hat costs $650. The two animated hats, Night Watch and Price Regent, cost $9,000 and $12,000. Uniforms cost $1,250 to $6,000. The four free choices and all previously purchased pieces are preserved. From zero, Price Regent takes 185 Standard deliveries at $65 each. Cash is awarded at the end of the match for completed deliveries only.
+
 ## Persistence and multiplayer
 
 The existing user://duckees_match_records.cfg profile retains its wallet, scores and party receipts. The closet section stores owned IDs and wearing stores the equipped IDs. A purchase reloads the file, checks all IDs and the quoted price, stages a file beside it, then replaces the profile. Avoid running multiple writable game sessions on the same OS profile. Local saves are editable.

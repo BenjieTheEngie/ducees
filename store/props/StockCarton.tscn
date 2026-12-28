@@ -1,28 +1,34 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://store/props/open_carton.gd" id="1_lid"]
+
 [sub_resource type="BoxShape3D" id="Bounds"]
-size = Vector3(1.0, 0.76, 0.86)
+size = Vector3(1.0, 1.18, 0.86)
 
 [sub_resource type="BoxMesh" id="Cube"]
 size = Vector3(1, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="Cardboard"]
-albedo_color = Color(0.59, 0.39, 0.21, 1)
+albedo_color = Color(0.73, 0.46, 0.245, 1)
 roughness = 0.94
 
 [sub_resource type="StandardMaterial3D" id="Tape"]
-albedo_color = Color(0.91, 0.69, 0.38, 1)
+albedo_color = Color(0.98, 0.74, 0.38, 1)
 roughness = 0.82
 
 [sub_resource type="StandardMaterial3D" id="Paper"]
 albedo_color = Color(0.96, 0.93, 0.81, 1)
 
+[sub_resource type="StandardMaterial3D" id="Ink"]
+albedo_color = Color(0.09, 0.22, 0.25, 1)
+
 [node name="StockCarton" type="StaticBody3D" groups=["variant_obstacles"]]
+script = ExtResource("1_lid")
 collision_layer = 4
 collision_mask = 0
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.38, 0)
+position = Vector3(0, 0.59, 0)
 shape = SubResource("Bounds")
 
 [node name="Box" type="MeshInstance3D" parent="."]
@@ -31,23 +37,55 @@ scale = Vector3(1, 0.76, 0.86)
 mesh = SubResource("Cube")
 material_override = SubResource("Cardboard")
 
-[node name="Tape" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.764, 0)
-scale = Vector3(0.15, 0.012, 0.86)
-mesh = SubResource("Cube")
-material_override = SubResource("Tape")
-
 [node name="LabelPaper" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.44, -0.432)
+position = Vector3(-0.19, 0.44, -0.435)
 scale = Vector3(0.43, 0.27, 0.009)
 mesh = SubResource("Cube")
 material_override = SubResource("Paper")
 
 [node name="Label" type="Label3D" parent="."]
-position = Vector3(0, 0.44, -0.439)
+position = Vector3(-0.19, 0.44, -0.444)
 rotation = Vector3(0, 3.141593, 0)
-text = "STOCK\nME LATER"
+text = "DRY GOODS\nD-24"
 pixel_size = 0.0028
 font_size = 28
 outline_size = 0
 modulate = Color(0.18, 0.16, 0.12, 1)
+
+[node name="Band0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.115, -0.432)
+scale = Vector3(1.0, 0.075, 0.01)
+mesh = SubResource("Cube")
+material_override = SubResource("Ink")
+
+[node name="SealBottom0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.037, -0.433)
+scale = Vector3(0.15, 0.074, 0.009)
+mesh = SubResource("Cube")
+material_override = SubResource("Tape")
+
+[node name="Band1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.115, 0.432)
+scale = Vector3(1.0, 0.075, 0.01)
+mesh = SubResource("Cube")
+material_override = SubResource("Ink")
+
+[node name="SealBottom1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.037, 0.433)
+scale = Vector3(0.15, 0.074, 0.009)
+mesh = SubResource("Cube")
+material_override = SubResource("Tape")
+
+[node name="ReverseLabel" type="MeshInstance3D" parent="."]
+position = Vector3(0.19, 0.44, 0.435)
+scale = Vector3(0.43, 0.27, 0.009)
+mesh = SubResource("Cube")
+material_override = SubResource("Paper")
+
+[node name="ReverseInk" type="Label3D" parent="."]
+position = Vector3(0.19, 0.44, 0.444)
+text = "DRY GOODS\nD-24"
+pixel_size = 0.0028
+font_size = 28
+outline_size = 0
+modulate = Color(0.08, 0.2, 0.22, 1)

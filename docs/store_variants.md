@@ -1,7 +1,9 @@
-# Seeded supermarket variation
+# Stock and traffic
 
-Timed solo matches and private parties swap pairs of same-facing aisle stock groups (A1/A3, A2/A4, B1/B3, B2/B4). Product visuals and collection locations move together; shopping list hints reflect actual placement. Four carton obstacles are seeded from ten bypassable corridor positions, away from pickup triggers. Geometry and checkout/delivery locations remain fixed, so this is pseudo-random stocking and obstruction rather than arbitrary maze generation. Practice is fixed-layout.
+Five-minute solo and private party matches swap A1 with A3, A2 with A4, B1 with B3 and B2 with B4 independently. Product models, pickup areas, map pins and list hints follow the same placements. The host sends the seed to each guest when starting the game.
 
-The host transmits the seed at match start; both peers reproduce the same stock and obstacle configuration. Host-authoritative wandering human shoppers use the existing three route loops and replicate position/yaw to clients. Clients do not run independent NPC physics. The previous duck shopper scene remains available, but people now fit the worker-uniform visual direction while the duck stays the mascot.
+Each timed match has 20 solid cases. The six gaps between parallel shelf runs each contain a staggered pair. The seed chooses which side to pass first. At least 1.8 m of clear passage remains beside a case in those lanes. Four more cases interrupt the long outside shelf faces. The last four occupy a shuffled selection of eight open-floor spots. Raised flaps and striped tape give a sight line over the cart rim. The cases stay in place during a round.
 
-Tests exercise deterministic reapplication, product IDs, shelf/trigger alignment and clearance over 30 seeds, plus shared layout signature and shopper snapshots in the live peer test. This is a first-pass layout variant, not full procedural store geometry or navigation-mesh AI.
+Six workers in reflective vests carry stock across the aisles. Three more shoppers use the cross aisle, bakery and entrance routes. Only the host runs NPC physics during a party. Practice retains the fixed product layout and three shoppers with no extra cartons or restock workers.
+
+The layout test samples 30 seeds. For each seed it checks the 24 pickup locations, both registers and the exit against a 25 cm grid of fixture collisions expanded for a shopper, including the spawned cartons. The grid does not simulate moving people or a turning basket. The separate driving test steers around the B4 case, checks out, sprints to the loading pad and delivers a three-item order.

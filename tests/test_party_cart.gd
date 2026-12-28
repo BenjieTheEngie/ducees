@@ -92,9 +92,10 @@ func _collision_checks() -> void:
 func _release() -> void:
 	Input.action_release("move_forward")
 	Input.action_release("move_back")
+	Input.action_release("sprint")
 
 
-func _leg(yaw: float, axis: int, target: float, reverse := false) -> bool:
+func _leg(yaw: float, axis: int, target: float, reverse := false, sprinting := false) -> bool:
 	_release()
 	game._local_yaw = yaw
 	for i in range(28):
@@ -106,13 +107,15 @@ func _leg(yaw: float, axis: int, target: float, reverse := false) -> bool:
 	var direction := signf(target - initial)
 	var key := "move_back" if reverse else "move_forward"
 	Input.action_press(key)
+	if sprinting:
+		Input.action_press("sprint")
 	for i in range(460):
 		await physics_frame
 		if driver.driving_delivery or order.completed_orders > 0:
 			_release()
 			return true
 		var v: float = absf(driver.velocity[axis])
-		if (target - driver.position[axis]) * direction <= v*v/34.0 + 0.035:
+		if (target - driver.position[axis]) * direction <= v*v/(2.0*driver.BRAKING) + 0.015:
 			_release()
 			for j in range(24):
 				await physics_frame
@@ -141,8 +144,12 @@ func _route() -> void:
 	game.authority.begin(ids, groceries, 3, 300000, 367, Time.get_ticks_msec())
 	driver = game.racers[1]
 	order = game.authority.orders[1]
-	check(await _leg(0.122, 2, 7.2), "enter first aisle")
-	check(await _leg(0, 2, -7.2), "cross into second aisle")
+	check(await _leg(0.09, 2, 7.95), "reach the first product")
+	check(order.collected.size() == 1, "collect before the first carton")
+	check(await _leg(-0.245, 2, 4.25), "steer wide to pass the carton")
+	check(driver.position.x > 4.1, "basket clears the case in B4")
+	check(await _leg(0.34, 2, 1.25), "cut back to the shelf")
+	check(await _leg(0, 2, -7.6), "cross into second aisle")
 	check(order.collected.size() == 3, "cart collects all three groceries in motion")
 	check(await _leg(0, 2, -4.95, true), "reverse into cross aisle")
 	check(await _leg(-PI/2.0, 0, 11.85), "turn and cross to register")
@@ -150,7 +157,8 @@ func _route() -> void:
 	check(order.phase == Order.Phase.DELIVERY and order.earnings == 0, "register checks out without payout")
 	check(await _leg(0,2,-4.95,true), "reverse clear of register")
 	check(await _leg(PI/2.0,0,6.8), "line up with the exit")
-	check(await _leg(PI,2,20.9), "pass through doorway to van")
+	check(await _leg(PI,2,20.9,false,true), "sprint through doorway to van")
+	check(driver.sprint.charge < 0.42, "the sprint to the loading bay draws stamina")
 	check(driver.driving_delivery and order.earnings == 0, "physical loading starts van without payout")
 	Input.action_press("move_forward")
 	for i in range(200):

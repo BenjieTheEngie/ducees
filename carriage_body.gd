@@ -6,11 +6,12 @@ extends RigidBody3D
 @export var carriage_forward_offset: float = 1.2
 @export var carriage_vertical_offset: float = -0.4
 @export var follow_gain: float = 12.0
-@export var max_follow_speed: float = 9.0
+@export var max_follow_speed: float = 13.0
 @export var yaw_gain: float = 12.0
 @export var max_turn_degrees: float = 300.0
 
 var _snap_requested: bool = true
+@onready var _driver := get_parent().get_parent() as CharacterBody3D
 
 
 func _ready() -> void:
@@ -48,7 +49,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		return
 
 	var displacement: Vector3 = target_position - state.transform.origin
-	state.linear_velocity = (displacement * follow_gain).limit_length(max_follow_speed)
+	# Keep the old spacing at walking speed. Feed only the extra forward
+	# motion into the basket so it does not lag behind a sprinting shopper.
+	var extra := 0.0
+	if _driver != null:
+		extra = maxf(0.0, _driver.get_real_velocity().dot(flat_forward) - 5.0)
+	state.linear_velocity = (displacement * follow_gain + extra * flat_forward).limit_length(max_follow_speed)
 
 	var current_forward: Vector3 = -state.transform.basis.z
 	current_forward.y = 0.0

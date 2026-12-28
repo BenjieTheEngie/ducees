@@ -7,6 +7,7 @@ const Order = preload("res://game/delivery_order.gd")
 const Catalog = preload("res://game/product_catalog.gd")
 const Rules = preload("res://game/round_rules.gd")
 const RacerScene = preload("res://network/Racer.tscn")
+const Crew = preload("res://store/stock_crew.gd")
 const StoreVariation = preload("res://store/store_variation.gd")
 const Chaos = preload("res://game/chaos_rules.gd")
 const ChaosVisuals = preload("res://network/chaos_visuals.gd")
@@ -99,6 +100,7 @@ func _ready() -> void:
 	_chaos_visuals.name = "ChaosVisuals"
 	add_child(_chaos_visuals)
 	_scan_pickups()
+	Crew.install($Shoppers)
 	_set_npcs_running(false)
 	_checkouts = [$CheckoutOne.global_position, $CheckoutTwo.global_position]
 	_delivery = $DeliveryBay/Delivery.global_position
@@ -399,7 +401,7 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 		racer.get_node("CharacterVisual/NameTag").text = _player_name(id)
 		racers[id] = racer
 		_cart_models[id] = {}
-		_inputs[id] = {"throttle": 0.0, "yaw": 0.0, "pitch": 0.0, "seq": -1, "time": Time.get_ticks_msec()}
+		_inputs[id] = {"throttle": 0.0, "sprint": false, "yaw": 0.0, "pitch": 0.0, "seq": -1, "time": Time.get_ticks_msec()}
 	lobby.hide()
 	results.hide()
 	race_hud.bind_level(self, racers[multiplayer.get_unique_id()], _pickup_nodes)
@@ -443,15 +445,16 @@ func _physics_process(delta: float) -> void:
 	var local_id: int = multiplayer.get_unique_id()
 	if racers.has(local_id):
 		racers[local_id].get_node("CameraArm").rotation.x = _local_pitch
+	var sprint_held := _input_enabled and Input.is_action_pressed("sprint")
 	_send_accum += delta
 	if hosting:
-		_inputs[1] = {"throttle": throttle, "yaw": _local_yaw, "pitch": _local_pitch, "seq": _seq, "time": Time.get_ticks_msec()}
+		_inputs[1] = {"throttle": throttle, "sprint": sprint_held, "yaw": _local_yaw, "pitch": _local_pitch, "seq": _seq, "time": Time.get_ticks_msec()}
 	elif _send_accum >= 0.05:
 		_send_accum = 0.0
 		_seq += 1
 		if _can_send_to(1):
 			var driving: bool = racers.has(local_id) and bool(racers[local_id].get("driving_delivery"))
-			_submit_input.rpc_id(1, _match_id, _seq, throttle, _local_yaw, _local_pitch, driving)
+			_submit_input.rpc_id(1, _match_id, _seq, throttle, _local_yaw, _local_pitch, driving, sprint_held)
 	if not hosting:
 		return
 	var now: int = Time.get_ticks_msec()
@@ -469,7 +472,7 @@ func _physics_process(delta: float) -> void:
 		var racer: CharacterBody3D = racers[id]
 		var command: Dictionary = _inputs[id]
 		var drive: float = float(command["throttle"]) if now - int(command["time"]) < 500 else 0.0
-		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now))
+		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now), bool(command["sprint"]))
 		var prior_phase: int = int(authority.orders[id].phase)
 		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, _dropoff, now, racer.get_node("BasketCollision").global_position)
 		var new_phase: int = int(authority.orders[id].phase)
@@ -492,6 +495,7 @@ func _switch_host_vehicle(id: int, driving: bool) -> void:
 	racer.rotation.y = yaw
 	racer.velocity = Vector3.ZERO
 	_inputs[id]["throttle"] = 0.0
+	_inputs[id]["sprint"] = false
 	_inputs[id]["yaw"] = yaw
 	_inputs[id]["pitch"] = 0.0
 	if id == 1:
@@ -533,7 +537,7 @@ func _request_use_item(match_id: String) -> void:
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 0)
-func _submit_input(match_id: String, sequence: int, throttle: float, yaw: float, pitch: float, driving: bool) -> void:
+func _submit_input(match_id: String, sequence: int, throttle: float, yaw: float, pitch: float, driving: bool, sprint_held: bool) -> void:
 	if not hosting or not match_running or match_id != _match_id:
 		return
 	var id: int = multiplayer.get_remote_sender_id()
@@ -546,6 +550,7 @@ func _submit_input(match_id: String, sequence: int, throttle: float, yaw: float,
 	_inputs[id] = {
 		"seq": sequence,
 		"throttle": clampf(throttle, -1.0, 1.0),
+		"sprint": sprint_held,
 		"yaw": wrapf(yaw, -PI, PI),
 		"pitch": clampf(pitch, -1.35, 1.35),
 		"time": Time.get_ticks_msec()
@@ -735,7 +740,10 @@ func _show_results(rows: Array, final_state: Dictionary) -> void:
 	if player_results.has(local_id):
 		last_party_record = MatchRecords.record_party_match(_mode, int(player_results[local_id].get("earnings", 0)), _match_id, party_records_path)
 		if bool(last_party_record.get("saved", false)):
-			lines.append("TAKE-HOME MONEY ADDED | WALLET $%d" % int(last_party_record.get("wallet", 0)))
+			lines.append("TAKE-HOME MONEY ADDED | WALLET " + Closet.cash(int(last_party_record.get("wallet", 0))))
+			var goal := Closet.goal_status(Closet.profile(party_records_path))
+			if not goal.is_empty():
+				lines.append(goal)
 		else:
 			lines.append("Local earnings could not be saved.")
 	$UI/Results/Center/Panel/Content/NextMatch.visible = hosting

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Layout = preload("res://store/DuckeesStoreLayout.tscn")
 const Stock = preload("res://store/StoreStock.tscn")
 const Variation = preload("res://store/store_variation.gd")
 var failures: int = 0
@@ -17,7 +18,57 @@ func check(condition: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 
+# A 25 cm map of real fixture collisions at shopper height. Use a half
+# metre radius and expand cartons by the same amount, including corners.
+# This tests static access. The physical route test also steers the cart.
+func _base_grid(layout: Node3D) -> AStarGrid2D:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(-80, -112, 161, 174)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	grid.update()
+	var space := layout.get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	var probe := SphereShape3D.new()
+	probe.radius = 0.5
+	query.shape = probe
+	query.collision_mask = 4
+	for x in range(-80,81):
+		for z in range(-112,62):
+			query.transform = Transform3D(Basis.IDENTITY,Vector3(x*0.25,0.65,z*0.25))
+			if not space.intersect_shape(query,1).is_empty():
+				grid.set_point_solid(Vector2i(x,z))
+	return grid
+
+
+func _routes(grid: AStarGrid2D, variant: Node, stock: Node, seed_value: int) -> void:
+	var marked: Array[Vector2i] = []
+	for box in variant.get_children():
+		var pos := Vector2(box.position.x, box.position.z) * 4.0
+		for x in range(ceili(pos.x-4), floori(pos.x+4)+1):
+			for z in range(ceili(pos.y-4), floori(pos.y+4)+1):
+				var cell := Vector2i(x,z)
+				if not grid.is_point_solid(cell):
+					grid.set_point_solid(cell)
+					marked.append(cell)
+	var targets := {"Register 1": Vector2(11.85,-7), "Register 2": Vector2(16.05,-7), "Exit": Vector2(6.8,14.5)}
+	for item in stock.get_node("Pickups").get_children():
+		targets[item.name] = Vector2(item.position.x, item.position.z)
+	for name in targets:
+		var dest := Vector2i((targets[name] * 4.0).round())
+		check(not grid.get_id_path(Vector2i(24,40),dest).is_empty(), "seed %d path to %s" % [seed_value,name])
+	for cell in marked:
+		grid.set_point_solid(cell,false)
+
+
 func _run() -> void:
+	var layout := Layout.instantiate()
+	root.add_child(layout)
+	await physics_frame
+	await physics_frame
+	var grid := _base_grid(layout)
+	check(grid.is_point_solid(Vector2i(-10,-71)), "grid sees A3 shelf")
 	var stock: Node3D = Stock.instantiate()
 	root.add_child(stock)
 	var variant: Node3D = Variation.new()
@@ -26,9 +77,16 @@ func _run() -> void:
 	var signatures: Dictionary = {}
 	for seed_value in range(30):
 		variant.call("apply", seed_value)
+		_routes(grid,variant,stock,seed_value)
 		var signature: Dictionary = variant.call("signature")
 		signatures[str(signature)] = true
-		check(signature["cartons"].size() == 4 and variant.get_child_count() == 4, "four obstacles")
+		check(signature["cartons"].size() == 20 and variant.get_child_count() == 20, "twenty obstacles")
+		for lane in range(6):
+			var middle: float = Variation.LANES[lane%3]
+			var a: Vector3 = variant.get_child(lane*2).position
+			var b: Vector3 = variant.get_child(lane*2+1).position
+			check((a.x-middle)*(b.x-middle) < 0.0 and b.z-a.z > 4.5, "cartons stagger and leave turning space")
+			check(1.59 + absf(a.x-middle) - 0.5 >= 1.8 and 1.59 + absf(b.x-middle) - 0.5 >= 1.8, "room to pass either side")
 		var ids: Dictionary = {}
 		for pickup in stock.get_node("Pickups").get_children():
 			ids[pickup.get("item_id")] = true

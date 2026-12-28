@@ -1,5 +1,7 @@
 extends Control
 
+const S = preload("res://ui/shop_style.gd")
+const Closet = preload("res://game/wardrobe.gd")
 const Rules = preload("res://game/round_rules.gd")
 const SoundCues = preload("res://game/sound_cues.gd")
 const RESULT_META: StringName = &"duckees_round_result"
@@ -18,6 +20,7 @@ var _replay_path: String = ""
 func _ready() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_style_results()
 	replay_button.hide()
 	record_label.hide()
 	if get_tree().has_meta(RESULT_META):
@@ -40,6 +43,29 @@ func _ready() -> void:
 		replay_button.grab_focus()
 	else:
 		menu_button.grab_focus()
+
+
+func _style_results() -> void:
+	$Background.color = S.INK
+	var column := $CenterContainer/EndContent
+	var ticket := Panel.new()
+	ticket.name = "Receipt"
+	ticket.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ticket.add_theme_stylebox_override("panel", S.frame(S.CREAM, 20, S.SEA, 3, 6))
+	add_child(ticket)
+	move_child(ticket, 1)
+	var fit := func() -> void:
+		ticket.position = column.global_position - Vector2(34, 30)
+		ticket.size = column.size + Vector2(68, 60)
+	column.item_rect_changed.connect(fit)
+	fit.call()
+	for label in [title, subtitle, record_label]:
+		label.add_theme_font_override("font", S.font(900 if label == title else 700))
+		label.add_theme_color_override("font_color", S.SEA if label == record_label else S.INK)
+		label.add_theme_constant_override("line_spacing", 5)
+	title.add_theme_font_size_override("font_size", 35)
+	S.paint(replay_button, S.GOLD, S.INK, 21, 4)
+	S.paint(menu_button, S.SEA, S.PAPER, 17)
 
 
 func _show_practice_result(result: Dictionary) -> void:
@@ -75,7 +101,9 @@ func _show_match_result(result: Dictionary) -> void:
 		record_label.show()
 		if bool(record.get("saved", false)):
 			var prefix: String = "NEW BEST!" if bool(record.get("new_best", false)) else "MATCH BEST"
-			record_label.text = "%s $%d   |   WALLET $%d" % [prefix, int(record.get("best", 0)), int(record.get("wallet", 0))]
+			record_label.text = "%s $%d   |   WALLET %s" % [prefix, int(record.get("best", 0)), Closet.cash(int(record.get("wallet", 0)))]
+			if not str(result.get("goal", "")).is_empty():
+				record_label.text += "\n" + str(result.goal)
 		else:
 			record_label.text = "Earnings were not saved."
 

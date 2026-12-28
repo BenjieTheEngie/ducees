@@ -1,6 +1,7 @@
 # Cart controls and pause
 
-- W/S or up/down: forward and reverse; reverse is slower.
+- W/S or up/down drive forward and reverse.
+- Hold Shift while moving forward to sprint. Carts cruise at 6 m/s and sprint at 9 m/s. A full meter supports three seconds of sprinting. Regeneration starts after 0.8 seconds and takes five seconds from empty. Emptying the meter locks sprint until 40% returns. The meter also fills while driving. A party drink, spill or stun takes priority over sprint.
 - A/D or left/right: steer. Mouse also steers yaw and controls camera pitch.
 - Escape: pause/resume in the store. The old prototype retains its cursor-toggle behavior.
 - Resume, restart the current round, or return to the menu from pause.

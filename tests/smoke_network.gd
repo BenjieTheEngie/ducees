@@ -94,8 +94,9 @@ func run_host() -> void:
 		check(false, "remote movement input reaches host")
 		return
 	check(true, "remote movement input reaches host")
-	check(game.call("layout_signature").get("cartons", []).size() == 4, "host creates four seeded obstacles")
-	check(client_racer.velocity.length() < 8.0, "host bounds remote movement")
+	check(game.call("layout_signature").get("cartons", []).size() == 20, "host creates twenty seeded obstacles")
+	check(client_racer.velocity.length() <= 9.05, "host bounds remote movement")
+	check(client_racer.sprint.active and client_racer.sprint.charge < 1.0, "host spends remote sprint charge")
 	# Wait until client stops its test input before placing at triggers.
 	await create_timer(1.5).timeout
 	var authority = game.get("authority")
@@ -156,7 +157,7 @@ func run_client() -> void:
 	check(true, "client receives match start and snapshot")
 	check(game.mode_option.selected == 0, "client follows order size selected by host")
 	check(game.call("layout_signature") == game.get("latest_state").get("layout_signature", {}), "client matches host seeded layout")
-	check(game.get("latest_state").get("npc_poses", {}).size() == 3, "client receives three shopper poses")
+	check(game.get("latest_state").get("npc_poses", {}).size() == 9, "client receives three shoppers and six crew")
 	check(game.get("latest_state").get("chaos", {}).get("stations", []).size() == 6, "client receives six power-up stations")
 	var id: int = game.get_multiplayer().get_unique_id()
 	var initial_state: Dictionary = game.get("latest_state")
@@ -165,9 +166,12 @@ func run_client() -> void:
 	check(hud.targets.size() == 3 and hud._scores.size() == 2 and hud._others.size() == 1, "client sees own list and the other racer")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Input.action_press("move_forward")
+	Input.action_press("sprint")
 	print("Client input diagnostic: axis=", Input.get_axis("move_back", "move_forward"), " enabled=", game.get("_input_enabled"))
 	await create_timer(0.9).timeout
 	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	check(game.racers[id].sprint.charge < 0.97, "remote meter follows host")
 	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("phase", -1)) == 3, 15000):
 		check(false, "client receives van mode")
 		return

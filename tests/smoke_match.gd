@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Rules = preload("res://game/round_rules.gd")
+const Closet = preload("res://game/wardrobe.gd")
 const Order = preload("res://game/delivery_order.gd")
 const Records = preload("res://game/match_records.gd")
 const STORE: String = "res://store/StoreGame.tscn"
@@ -90,6 +91,16 @@ func _run() -> void:
 	await wait_physics(8)
 	var manager: Node = current_scene.get_node("RoundManager")
 	manager.set("match_records_path", records_path)
+	check(Closet.pin("royal", records_path), "pin a goal for the result")
+	check(get_nodes_in_group("variant_obstacles").size() == 20, "twenty solid cartons")
+	var crew := get_nodes_in_group("restock_crew")
+	check(crew.size() == 6 and get_nodes_in_group("npc_shoppers").size() == 9, "six new stockers with three existing shoppers")
+	var starts := []
+	for worker in crew:
+		starts.append(worker.position)
+	await wait_physics(16)
+	for i in range(crew.size()):
+		check(crew[i].position.distance_to(starts[i]) > 0.20, "worker moves on restock route %d" % i)
 	check(bool(manager.get("timed_match")), "main mode is timed")
 	check(int(manager.call("remaining_ms")) > 290000, "five minute countdown starts")
 	var player: CharacterBody3D = current_scene.get_node("Level/tmpPlayer")
@@ -157,6 +168,7 @@ func _run() -> void:
 		return
 	var subtitle: Label = current_scene.get_node("CenterContainer/EndContent/Subtitle")
 	check(subtitle.text.contains("$90") and subtitle.text.contains("Orders delivered: 2"), "results show delivered earnings only")
+	check(current_scene.record_label.text.contains("$11,910"), "result reflects only banked money toward pinned hat")
 	var stats: Dictionary = Records.summary(0, records_path)
 	check(int(stats.get("wallet", 0)) == 90 and int(stats.get("best", 0)) == 90, "take-home money persisted once")
 	check(int(stats.get("matches", 0)) == 1, "one completed match saved")
@@ -168,4 +180,5 @@ func _run() -> void:
 	await wait_physics(8)
 	manager = current_scene.get_node("RoundManager")
 	check(bool(manager.get("timed_match")) and int(manager.get("match_earnings")) == 0, "match replay resets score")
+	check(get_nodes_in_group("restock_crew").size() == 6 and get_nodes_in_group("variant_obstacles").size() == 20, "replay has no duplicate crew or cases")
 	finish()

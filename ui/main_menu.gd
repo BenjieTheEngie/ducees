@@ -82,7 +82,7 @@ func _design() -> void:
 	S.rect(practice_button, 68, 384, 226, 53)
 	S.paint(multiplayer_button, S.SEA, S.PAPER, 21)
 	S.rect(multiplayer_button, 307, 384, 241, 53)
-	var locker := S.button(ui, "Locker room       •       $%d" % profile.wallet, Rect2(68, 453, 480, 54), _locker, S.INK, S.PAPER, 21)
+	var locker := S.button(ui, "Locker room       •       " + Closet.cash(profile.wallet), Rect2(68, 453, 480, 54), _locker, S.INK, S.PAPER, 21)
 	locker.name = "LockerButton"
 	S.rect(best_label, 69, 520, 481, 38)
 	best_label.add_theme_font_override("font", S.font(700))
@@ -91,7 +91,7 @@ func _design() -> void:
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	S.paint(quit_button, S.PAPER, S.INK, 16, 1, S.LINE, 1)
 	S.rect(quit_button, 68, 570, 77, 38)
-	S.label(ui, "W/S drive    A/D steer    M map    V view    Esc pause", Rect2(159, 566, 410, 46), 15, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	S.label(ui, "W/S drive   A/D steer   Shift sprint   M map   V view", Rect2(159, 566, 410, 46), 15, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 600)
 
 
 func _locker() -> void:

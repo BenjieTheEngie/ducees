@@ -1,10 +1,11 @@
 extends CharacterBody3D
 
 ## Arcade first-person cart pushing: forward/reverse acceleration and A/D steering.
-@export var SPEED: float = 5.0
+const Sprint = preload("res://game/sprint.gd")
+var sprint := Sprint.new()
 @export var reverse_speed: float = 2.6
-@export var acceleration: float = 12.0
-@export var braking: float = 19.0
+@export var acceleration: float = Sprint.ACCEL
+@export var braking: float = Sprint.BRAKE
 @export var steering_degrees_per_second: float = 105.0
 @export var MOUSE_SENSITIVITY: float = 0.003
 
@@ -45,7 +46,10 @@ func _physics_process(delta: float) -> void:
 		var steering: float = Input.get_axis("steer_left", "steer_right")
 		rotate_y(-steering * deg_to_rad(steering_degrees_per_second) * delta * (0.67 if driving_delivery else 1.0))
 
-	var target_speed: float = throttle * (SPEED if throttle >= 0.0 else reverse_speed) * (1.8 if driving_delivery else 1.0)
+	var speed := sprint.tick(delta, Input.is_action_pressed("sprint"), throttle, driving_delivery)
+	if driving_delivery:
+		speed = 9.0
+	var target_speed := throttle * (speed if throttle >= 0.0 else reverse_speed * (1.8 if driving_delivery else 1.0))
 	var forward: Vector3 = -global_transform.basis.z.normalized()
 	var grip: float = 3.4 if driving_delivery else 5.5
 	var horizontal := DriveMotion.step(velocity, forward, target_speed, acceleration, braking, grip, delta)

@@ -2,10 +2,11 @@ extends CharacterBody3D
 
 ## One host-simulated shopper and basket with a shared rigid transform.
 ## Clients reconstruct both from the same pose, without separate cart packets.
-const FORWARD_SPEED: float = 5.5
+const Sprint = preload("res://game/sprint.gd")
+var sprint := Sprint.new()
 const REVERSE_SPEED: float = 2.8
-const ACCELERATION: float = 11.0
-const BRAKING: float = 17.0
+const ACCELERATION := Sprint.ACCEL
+const BRAKING := Sprint.BRAKE
 const TURN_LIMIT: float = 9.0
 const VehicleMount = preload("res://store/vehicle_mount.gd")
 const ShopperView = preload("res://store/shopper_view.gd")
@@ -82,12 +83,15 @@ func _steer(target_yaw: float, delta: float) -> void:
 		rotation.y += step
 
 
-func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, speed_scale: float = 1.0) -> void:
+func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, speed_scale: float = 1.0, sprint_held := false) -> void:
 	if not _is_host:
 		return
 	_steer(target_yaw, delta)
 	camera_arm.rotation.x = 0.0 if driving_delivery else clampf(pitch, -1.35, 1.35)
-	var requested: float = throttle * (FORWARD_SPEED if throttle >= 0.0 else REVERSE_SPEED) * speed_scale * (1.8 if driving_delivery else 1.0)
+	var speed := sprint.tick(delta, sprint_held, throttle, driving_delivery, speed_scale)
+	if driving_delivery:
+		speed = 9.9
+	var requested := throttle * (speed if throttle >= 0.0 else REVERSE_SPEED * (1.8 if driving_delivery else 1.0)) * speed_scale
 	var forward: Vector3 = -global_transform.basis.z.normalized()
 	var grip: float = 3.4 if driving_delivery else 5.5
 	var horizontal := Vector3.ZERO if speed_scale <= 0.0 else DriveMotion.step(velocity, forward, requested, ACCELERATION, BRAKING, grip, delta)
@@ -99,10 +103,11 @@ func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, sp
 
 
 func pose() -> Dictionary:
-	return {"position": global_position, "yaw": rotation.y, "pitch": camera_arm.rotation.x}
+	return {"position": global_position, "yaw": rotation.y, "pitch": camera_arm.rotation.x, "sprint": sprint.packed()}
 
 
 func apply_pose(value: Dictionary, is_local: bool, force_snap: bool = false) -> void:
+	sprint.display_snapshot(int(value.get("sprint", 100)))
 	var target: Vector3 = value["position"]
 	var snap: bool = force_snap or _pose_target.is_empty() or global_position.distance_to(target) > SNAP_DISTANCE
 	_pose_target = value

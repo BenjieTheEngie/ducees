@@ -7,6 +7,7 @@ signal shopping_list_changed
 signal hud_updated(order: Dictionary, time_ms: int, message: String)
 signal round_completed
 
+const Closet = preload("res://game/wardrobe.gd")
 const Rules = preload("res://game/round_rules.gd")
 const Records = preload("res://game/round_records.gd")
 const SoundCues = preload("res://game/sound_cues.gd")
@@ -292,6 +293,7 @@ func _finish_match() -> void:
 		record = MatchRecords.record_match(record_mode, match_earnings, match_records_path)
 	get_tree().set_meta(RESULT_META, {
 		"kind": "delivery_match",
+		"goal": Closet.goal_status(Closet.profile(match_records_path)),
 		"earnings": match_earnings,
 		"completed_orders": completed_orders,
 		"delivered_items": match_order.delivered_items,
