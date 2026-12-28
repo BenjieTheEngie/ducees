@@ -1,0 +1,273 @@
+extends Control
+
+## Shared by practice, delivery matches and hosted games. Pins come from the
+## actual stock for this match. No score, movement or inventory is set here.
+const S = preload("res://ui/shop_style.gd")
+const Rules = preload("res://game/round_rules.gd")
+const Order = preload("res://game/delivery_order.gd")
+const Variation = preload("res://store/store_variation.gd")
+const DARK := Color("102f39f5")
+const MAP_TILE := Color("29616a")
+const MUTED := Color("a7c7c6")
+const RIVAL := Color("ff907f")
+
+var map_open := true
+var objective := ""
+var targets: Dictionary = {}
+var nearest := ""
+var _locations: Dictionary = {}
+var _goals: Dictionary = {}
+var _racer: Node3D
+var _order: Dictionary = {}
+var _practice := false
+var _clock := 0
+var _scores: Dictionary = {}
+var _powers: Dictionary = {}
+var _others: Array[Vector2] = []
+var _cartons: Array[Vector2] = []
+var _notice := ""
+var _last_message := ""
+var _notice_until := 0
+var _boxes: Dictionary = {}
+var _distance := 0.0
+var _bearing := 0.0
+var _map_origin: Vector2
+var _map_scale: float
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(queue_redraw)
+
+
+func bind_level(level: Node, racer: Node3D, pickups: Dictionary, practice := false) -> void:
+	_racer = racer
+	_practice = practice
+	_order = {}
+	_scores = {}
+	_powers = {}
+	_last_message = ""
+	_notice = ""
+	_others.clear()
+	targets.clear()
+	_locations.clear()
+	_cartons.clear()
+	for item in pickups:
+		var spot: Node3D = pickups[item]
+		var hint := str(spot.get("location_hint")).replace("Fridge / freezer", "Cold case")
+		_locations[item] = {"hint":hint, "pos": _flat(spot.global_position)}
+	for box in get_tree().get_nodes_in_group("variant_obstacles"):
+		if level.is_ancestor_of(box):
+			_cartons.append(_flat(box.global_position))
+	_goals = {
+		"Checkout 1": _flat(level.get_node("CheckoutOne").global_position),
+		"Checkout 2": _flat(level.get_node("CheckoutTwo").global_position),
+		"Load van": _flat(level.get_node("DeliveryBay/Delivery").global_position),
+		"Drop-off": _flat(level.get_node("DeliveryBay/Dropoff").global_position)
+	}
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		map_open = not map_open
+		queue_redraw()
+		get_viewport().set_input_as_handled()
+
+
+func party(scores: Dictionary, effects: Dictionary, others: Array[Vector2]) -> void:
+	_scores = scores
+	_powers = effects
+	_others = others
+
+
+static func _flat(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
+
+
+func refresh(order: Dictionary, clock_ms: int, message := "") -> void:
+	if not is_instance_valid(_racer):
+		return
+	_clock = maxi(0, clock_ms)
+	if message != _last_message:
+		_last_message = message
+		if message.begins_with("Still missing") or message.begins_with("Delivered!"):
+			_notice = message
+			_notice_until = Time.get_ticks_msec() + 2100
+		else:
+			_notice = ""
+	if not _order.is_empty() and int(order.earnings) > int(_order.earnings):
+		_notice = "Delivered!   +$%d" % (int(order.earnings) - int(_order.earnings))
+		_notice_until = Time.get_ticks_msec() + 2100
+	_order = order
+	targets.clear()
+	match int(order.phase):
+		Order.Phase.DRIVING:
+			objective = "DRIVE TO DROP-OFF"
+			targets["Drop-off"] = _goals["Drop-off"]
+		Order.Phase.DELIVERY:
+			objective = "LOAD THE VAN OUTSIDE"
+			targets["Load van"] = _goals["Load van"]
+		_:
+			objective = "SHOPPING LIST"
+			for item in order.required:
+				if not order.collected.has(item) and _locations.has(item):
+					targets[str(item)] = _locations[item].pos
+			if targets.is_empty() and not order.required.is_empty():
+				objective = "GO TO CHECKOUT"
+				for lane in ["Checkout 1", "Checkout 2"]:
+					targets[lane] = _goals[lane]
+	nearest = ""
+	_distance = INF
+	var here := _flat(_racer.global_position)
+	for label in targets:
+		var offset: Vector2 = targets[label] - here
+		if offset.length() < _distance:
+			_distance = offset.length()
+			nearest = label
+			_bearing = _flat(-_racer.global_basis.z).angle_to(offset)
+	queue_redraw()
+
+
+func _panel(rect: Rect2, color: Color, radius := 11) -> void:
+	var key := Vector2i(color.to_rgba32(), radius)
+	if not _boxes.has(key):
+		_boxes[key] = S.frame(color, radius)
+	draw_style_box(_boxes[key], rect)
+
+
+func _word(pos: Vector2, value: String, px: int, ink: Color, right := 0.0) -> void:
+	draw_string(S.font(), pos, value, HORIZONTAL_ALIGNMENT_RIGHT if right > 0 else HORIZONTAL_ALIGNMENT_LEFT, right if right > 0 else -1.0, px, ink)
+
+
+func _arrow(at: Vector2, heading: float, ink: Color, length: float) -> void:
+	var triangle := PackedVector2Array()
+	for v in [Vector2(0,-1), Vector2(0.73,0.77), Vector2(0,0.46), Vector2(-0.73,0.77)]:
+		triangle.append(at + v.rotated(heading) * length)
+	draw_colored_polygon(triangle, ink)
+
+
+func _draw() -> void:
+	if _order.is_empty() or not is_instance_valid(_racer):
+		return
+	var items: Array = _order.required
+	var got: Array = _order.collected
+	var shopping := objective == "SHOPPING LIST"
+	_panel(Rect2(17, 17, 238, 52), DARK)
+	_word(Vector2(31, 51), Rules.format_time(_clock), 25, RIVAL if _clock < 30000 and not _practice else S.PAPER)
+	_word(Vector2(138, 51), "Practice" if _practice else "$%d" % _order.earnings, 19 if _practice else 24, S.GOLD, 102)
+	_panel(Rect2(17, 76, 238, 39 + 25 * items.size() if shopping else 39), S.PAPER)
+	_word(Vector2(31, 101), objective, 16, S.SEA)
+	if shopping:
+		_word(Vector2(180, 101), "%d / %d" % [got.size(), items.size()], 16, S.SEA, 60)
+		for i in range(items.size()):
+			var item = items[i]
+			var done := got.has(item)
+			var y := 126 + 25 * i
+			var current := str(item) == nearest
+			if current:
+				_panel(Rect2(24, y - 18, 224, 23), S.GOLD, 5)
+			draw_circle(Vector2(38, y - 6), 6, S.SEA if done else S.INK, done, -1.0 if done else 1.8, true)
+			if done:
+				draw_polyline(PackedVector2Array([Vector2(35,y-6),Vector2(37,y-4),Vector2(41,y-8)]), S.PAPER, 1.5, true)
+			_word(Vector2(53,y), str(item), 17, S.FOG if done else S.INK)
+			_word(Vector2(146,y), str(_locations.get(item, {}).get("hint", "")), 15, S.INK if current else S.SEA, 94)
+	if not _practice:
+		var y := 121 + (25 * items.size() if shopping else 0)
+		_panel(Rect2(17,y,238,30), DARK, 9)
+		_word(Vector2(31,y+21), "Delivered   %d" % _order.completed_orders, 15, S.MINT)
+		_word(Vector2(134,y+21), "+$%d / order" % (Order.BASE_PAY + Order.ITEM_PAY * items.size()), 14, S.GOLD, 106)
+	if map_open:
+		_draw_map()
+	if not _scores.is_empty():
+		_draw_party()
+	_panel(Rect2(17, size.y-48, 215, 32), DARK, 9)
+	_word(Vector2(30, size.y-26), "M   Map     /     " + ("W S   Drive" if _order.phase == Order.Phase.DRIVING else "V   Camera"), 15, S.PAPER)
+	if not nearest.is_empty():
+		var cx := floorf(size.x * 0.5)
+		_panel(Rect2(cx-115, size.y-63, 230, 46), DARK, 23)
+		_arrow(Vector2(cx-88, size.y-40), _bearing, S.GOLD, 13)
+		_word(Vector2(cx-65,size.y-34), nearest, 18, S.PAPER)
+		_word(Vector2(cx+37,size.y-34), "%d m" % ceili(_distance), 17, S.GOLD, 56)
+	if _notice != "" and Time.get_ticks_msec() < _notice_until:
+		var span := S.font().get_string_size(_notice, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 32
+		var x := (size.x - span) / 2
+		_panel(Rect2(x, 18, span, 36), S.GOLD)
+		_word(Vector2(x+16,42), _notice, 16, S.INK)
+
+
+func _draw_party() -> void:
+	var x := size.x - 214
+	var h := 16 + 23 * _scores.size()
+	_panel(Rect2(x,68,197,h), DARK)
+	var y := 91
+	for name_tag in _scores:
+		var ink := S.GOLD if name_tag == "You" else S.PAPER
+		_word(Vector2(x+14,y), name_tag, 16, ink)
+		_word(Vector2(x+99,y), "$%d" % _scores[name_tag], 16, ink, 82)
+		y += 23
+	var held := str(_powers.get("held",""))
+	_panel(Rect2(x,76+h,197,35), S.GOLD if held != "" else DARK)
+	_word(Vector2(x+14,99+h), "F    " + held if held != "" else "Find a power-up", 16, S.INK if held != "" else MUTED)
+	for effect in [["stun_ms", "Quacked!"], ["slow_ms","Slipped!"], ["boost_ms","Speed boost"]]:
+		var ms := int(_powers.get(effect[0], 0))
+		if ms > 0:
+			_panel(Rect2(x,118+h,197,32), DARK)
+			_word(Vector2(x+14,140+h), "%s   %.1f s" % [effect[1], ms / 1000.0], 15, S.GOLD)
+			break
+	if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		_panel(Rect2(17,size.y-92,304,36), DARK)
+		_word(Vector2(30,size.y-68), "Clock running!   Esc to steer again", 16, S.GOLD)
+
+
+func _pin(point: Vector2) -> Vector2:
+	return _map_origin + point * _map_scale
+
+
+func _draw_map() -> void:
+	var x := size.x - 214
+	var y := size.y - 256
+	_panel(Rect2(x,y,197,239), DARK, 16)
+	var pos := _flat(_racer.global_position)
+	var outside: bool = _order.phase in [Order.Phase.DELIVERY, Order.Phase.DRIVING] or pos.y > 13.4
+	_map_scale = 2.68 if outside else 4.19
+	_map_origin = Vector2(x+98, y+39 + 27.8 * _map_scale)
+	_word(Vector2(x+14,y+24), "DELIVERY" if outside else "STORE MAP", 14, S.PAPER)
+	_word(Vector2(x+129,y+24), "M", 14, MUTED, 51)
+	var top_left := _pin(Vector2(-20,-27.8))
+	draw_rect(Rect2(top_left, Vector2(40,41.2)*_map_scale), MAP_TILE)
+	for i in range(8):
+		var far := i < 4
+		var start := _pin(Vector2(Variation.X_CENTERS[i], -22.2 if far else -2.5))
+		draw_rect(Rect2(start - Vector2(3,0), Vector2(6, _map_scale*(15.0 if far else 11.7))), MUTED)
+	for surface in [Rect2(-19,-26,14,2),Rect2(2.5,-26,9,2),Rect2(-18,-18,2,18),Rect2(-18,3,4,4),Rect2(13,-16,2,8),Rect2(17,-16,2,8)]:
+		draw_rect(Rect2(_pin(surface.position), surface.size * _map_scale), MUTED)
+	draw_line(_pin(Vector2(2,13.4)),_pin(Vector2(10,13.4)),S.JADE,3)
+	if outside:
+		draw_rect(Rect2(_pin(Vector2(0,13.4)),Vector2(12,13)*_map_scale),MAP_TILE)
+		draw_rect(Rect2(_pin(Vector2(3.5,26.3)),Vector2(6.6,14)*_map_scale),MAP_TILE)
+	for carton in _cartons:
+		draw_rect(Rect2(_pin(carton)-Vector2(2,2),Vector2(4,4)),Color("dfa273"))
+	for point in _others:
+		if _inside(point, outside):
+			draw_circle(_pin(point), 4, RIVAL, true, -1, true)
+	for item in targets:
+		var p := _pin(targets[item])
+		draw_circle(p, 4.5, S.GOLD, true, -1, true)
+		if item == nearest:
+			draw_circle(p, 7.2, S.GOLD, false, 1.25, true)
+	var marker := _pin(pos).clamp(Vector2(x+10,y+35), Vector2(x+187,y+216))
+	_arrow(marker, -_racer.global_rotation.y, S.INK, 12)
+	_arrow(marker, -_racer.global_rotation.y, Color.WHITE, 9)
+	draw_circle(Vector2(x+19,y+222),4,S.GOLD)
+	_word(Vector2(x+29,y+227), "Goal", 13, S.PAPER)
+	if not _scores.is_empty():
+		draw_circle(Vector2(x+83,y+222),4,RIVAL)
+		_word(Vector2(x+93,y+227), "Rival", 13, S.PAPER)
+	_arrow(Vector2(x+145,y+222),0,Color.WHITE,7)
+	_word(Vector2(x+155,y+227),"You",13,S.PAPER)
+
+
+static func _inside(point: Vector2, outside: bool) -> bool:
+	return absf(point.x) <= 20 and point.y >= -28 and point.y <= (40.5 if outside else 13.5)

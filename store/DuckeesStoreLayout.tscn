@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://store/market_art.gd" id="2_market"]
 [ext_resource type="PackedScene" path="res://store/props/DuckeesSupermarketShelf.tscn" id="1_shelf"]
 
 [sub_resource type="BoxMesh" id="Box"]
@@ -129,6 +130,7 @@ radius = 1.48
 height = 2.85
 
 [node name="DuckeesStoreLayout" type="Node3D"]
+script = ExtResource("2_market")
 
 
 [node name="Perimeter" type="Node3D" parent="."]

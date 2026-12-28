@@ -4,6 +4,7 @@ extends Node
 ## NOT multiplayer-authoritative yet; multiplayer synchronization comes later.
 
 signal shopping_list_changed
+signal hud_updated(order: Dictionary, time_ms: int, message: String)
 signal round_completed
 
 const Rules = preload("res://game/round_rules.gd")
@@ -134,7 +135,7 @@ func _process(_delta: float) -> void:
 	if timed_match and remaining_ms() <= 0:
 		_finish_match()
 		return
-	if status_label == null:
+	if status_label == null and not hud_updated.has_connections():
 		return
 	var tenth: int = floori(float(_elapsed_ms()) / 100.0)
 	if tenth != _last_display_tenth:
@@ -305,6 +306,14 @@ func _finish_match() -> void:
 
 func _update_hud(message: String) -> void:
 	_hud_message = message
+	if hud_updated.has_connections():
+		hud_updated.emit({
+			"required": required_items, "collected": collected_items.keys(),
+			"phase": match_order.phase if timed_match else Order.Phase.SHOPPING,
+			"earnings": match_earnings, "completed_orders": completed_orders
+		}, remaining_ms() if timed_match else _elapsed_ms(), message)
+		if status_label == null:
+			return
 	if status_label == null:
 		print(message)
 		return

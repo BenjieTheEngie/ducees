@@ -96,6 +96,19 @@ func _run() -> void:
 	var display: Node = player.get_node("CarriageArm/CarriageBody/InventoryDisplay")
 	var bay: Area3D = current_scene.get_node("DeliveryBay/Delivery")
 	var dropoff: Area3D = current_scene.get_node("DeliveryBay/Dropoff")
+	var hud = current_scene.get_node("HUD/RaceHud")
+	check(hud.targets.size() == 3 and hud.targets.has(hud.nearest), "HUD finds the nearest uncollected target")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_M
+	key.pressed = true
+	hud._unhandled_input(key)
+	check(not hud.map_open, "M hides the map")
+	key.echo = true
+	hud._unhandled_input(key)
+	check(not hud.map_open, "repeat key cannot flicker the map")
+	key.echo = false
+	hud._unhandled_input(key)
+	check(hud.map_open, "M restores the map")
 	move_test_player(player, bay.global_position)
 	await wait_physics(10)
 	check(int(manager.get("match_earnings")) == 0, "delivery before checkout does not pay")
@@ -106,17 +119,22 @@ func _run() -> void:
 			if pickup == null:
 				check(false, "requested product exists")
 				continue
+			var pos := pickup.global_position
+			check(hud.targets.get(str(item)) == Vector2(pos.x, pos.z), "seeded pin for " + str(item))
 			move_test_player(player, pickup.global_position)
 			await wait_physics(12)
 			check(manager.get("collected_items").has(item), "physical pickup: " + str(item))
+		check(hud.targets.size() == 2 and hud.targets.has("Checkout 1") and hud.targets.has("Checkout 2"), "either checkout is valid")
 		var checkout: Area3D = current_scene.get_node("CheckoutOne")
 		move_test_player(player, checkout.global_position)
 		await wait_physics(12)
 		check(current_scene.scene_file_path == STORE and bool(manager.get("delivery_pending")), "checkout advances to delivery")
+		check(hud.nearest == "Load van" and bay.get_node("Marker").visible and not dropoff.get_node("Marker").visible, "only loading is marked")
 		check(int(manager.get("match_earnings")) == cycle * 45, "no money until delivery")
 		move_test_player(player, bay.global_position)
 		await wait_physics(12)
 		check(bool(manager.get("driving_delivery")) and bool(player.get("driving_delivery")), "loading switches to drive mode")
+		check(hud.nearest == "Drop-off" and dropoff.get_node("Marker").visible and not bay.get_node("Marker").visible, "clear the bay label while driving")
 		check(int(manager.get("match_earnings")) == cycle * 45, "loading pays nothing")
 		move_test_player(player, dropoff.global_position)
 		await wait_physics(12)
@@ -125,6 +143,7 @@ func _run() -> void:
 		check(int(manager.get("completed_orders")) == cycle + 1, "delivery increments orders")
 		check(not bool(manager.get("delivery_pending")), "new order starts without scene reset")
 		check(manager.get("collected_items").is_empty() and int(display.call("displayed_count")) == 0, "delivery clears cart")
+		check(hud.targets.size() == 3 and hud.targets.has(hud.nearest), "HUD resets to next order")
 		check(not bool(manager.call("try_delivery")), "cannot repeat payout")
 
 	# Expire with a checked-out but undelivered order: no extra money.

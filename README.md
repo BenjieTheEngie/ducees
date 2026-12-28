@@ -25,6 +25,7 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 | Mouse | Look and steer while shopping |
 | F | Use held multiplayer power-up |
 | V | Toggle first-person and trailing camera while shopping |
+| M | Show or hide the live map |
 | Q / E or drag | Rotate your shopper in the locker |
 | Esc | Pause solo / release mouse in a party (clock continues) |
 
@@ -32,6 +33,7 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 
 - Five-minute repeatable shopping, checkout, load van, drive and drop-off cycle.
 - 24 grocery types, original low-poly product models, stocked shelves and seeded aisle changes.
+- Aisle signs, department counters and a shared live map with nearest-item bearings, active checkout lanes and delivery targets.
 - Wandering shoppers, cartons, provisional energy drink/spill/quack power-ups.
 - Independent earnings, standings with shared ties, saved local wallet and replay.
 - [Locker room](docs/locker.md) with 15 original hats, a bare-head option, eight store uniforms, earned-cash purchases, 3D preview and visible party outfits.

@@ -15,6 +15,7 @@ func _ready() -> void:
 
 func set_active(active: bool) -> void:
 	_active = active
+	marker.visible = active
 	marker.text = ("DROP-OFF" if active else "DELIVERY ADDRESS") if dropoff else ("LOAD VAN" if active else "LOADING BAY")
 	marker.modulate = Color(1.0, 0.88, 0.24) if active else Color(0.7, 0.75, 0.8)
 	pad.visible = active

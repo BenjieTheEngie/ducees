@@ -112,9 +112,9 @@ static func leg_mesh(id: String) -> ArrayMesh:
 	var data: Array = Closet.OUTFITS[id]
 	var pants := Color(data[6])
 	b.box(Vector3(0, -0.269, 0), Vector3(0.247, 0.514, 0.283), pants, 0.021, 1.07)
-	b.box(Vector3(0, -0.405, 0), Vector3(0.255, 0.066, 0.293), pants.lightened(0.12))
+	b.box(Vector3(0, -0.405, 0), Vector3(0.263, 0.066, 0.305), pants.lightened(0.12))
 	if data[7] == "cargo":
-		b.box(Vector3(0, -0.322, 0), Vector3(0.255, 0.03, 0.29), Color(data[5]))
+		b.box(Vector3(0, -0.322, 0), Vector3(0.268, 0.037, 0.313), Color(data[5]))
 	b.box(Vector3(0, -0.523, -0.057), Vector3(0.267, 0.15, 0.386), INK, 0.039, 0.934)
 	b.box(Vector3(0, -0.594, -0.057), Vector3(0.27, 0.045, 0.383), BONE, 0.02)
 	b.box(Vector3(0, -0.521, -0.247), Vector3(0.171, 0.025, 0.013), Color(data[5]))

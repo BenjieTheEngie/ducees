@@ -91,7 +91,7 @@ func _design() -> void:
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	S.paint(quit_button, S.PAPER, S.INK, 16, 1, S.LINE, 1)
 	S.rect(quit_button, 68, 570, 77, 38)
-	S.label(ui, "W / S drive     A / D steer     V camera     Esc pause", Rect2(159, 566, 410, 46), 15, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 600)
+	S.label(ui, "W/S drive    A/D steer    M map    V view    Esc pause", Rect2(159, 566, 410, 46), 15, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 600)
 
 
 func _locker() -> void:

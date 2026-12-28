@@ -20,17 +20,6 @@ size = Vector3(2.2, 0.025, 1.8)
 albedo_color = Color(0.24, 0.63, 0.36, 1)
 roughness = 0.8
 
-[sub_resource type="StyleBoxFlat" id="HUDPanel"]
-bg_color = Color(0.055, 0.075, 0.095, 0.92)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-
 [node name="StoreGame" type="Node3D"]
 script = ExtResource("6_game")
 
@@ -43,32 +32,12 @@ position = Vector3(6, 1.011, 10)
 
 [node name="StoreStock" parent="." instance=ExtResource("3_stock")]
 
-[node name="RoundManager" type="Node" parent="." node_paths=PackedStringArray("status_label")]
+[node name="RoundManager" type="Node" parent="."]
 script = ExtResource("4_round")
 number_of_items = 5
 show_unrequested_products = true
-status_label = NodePath("../HUD/Panel/Margin/StatusLabel")
 
 [node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Panel" type="PanelContainer" parent="HUD"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 395.0
-offset_bottom = 200.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("HUDPanel")
-
-[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="StatusLabel" type="Label" parent="HUD/Panel/Margin"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 20
-text = "Preparing grocery list..."
-autowrap_mode = 2
 
 [node name="CheckoutOne" type="Area3D" parent="."]
 position = Vector3(11.85, 1.05, -7)

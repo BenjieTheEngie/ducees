@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://store/props/delivery_trim.gd" id="trim"]
+
 [ext_resource type="Script" path="res://store/delivery_zone.gd" id="1_delivery"]
 
 [sub_resource type="BoxMesh" id="Box"]
@@ -100,6 +102,7 @@ mesh = SubResource("Box")
 material_override = SubResource("Paint")
 
 [node name="Van" type="StaticBody3D" parent="."]
+script = ExtResource("trim")
 position = Vector3(10, 0, 20.9)
 collision_layer = 4
 collision_mask = 0

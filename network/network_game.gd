@@ -29,7 +29,9 @@ const SPAWNS: Array[Vector3] = [Vector3(4.0, 1.0, 10.6), Vector3(6.0, 1.0, 10.6)
 @onready var start_button: Button = $UI/Lobby/Center/Panel/Content/Start
 @onready var mode_option: OptionButton = $UI/Lobby/Center/Panel/Content/Mode
 @onready var hud: Control = $UI/HUD
-@onready var hud_label: Label = $UI/HUD/Panel/Status
+const RaceHud = preload("res://ui/race_hud.gd")
+const S = preload("res://ui/shop_style.gd")
+var race_hud := RaceHud.new()
 @onready var leave_button: Button = $UI/HUD/Leave
 @onready var results: Control = $UI/Results
 @onready var results_label: Label = $UI/Results/Center/Panel/Content/Standings
@@ -80,7 +82,13 @@ func _ready() -> void:
 	if scene_multiplayer != null:
 		scene_multiplayer.server_relay = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	lobby_camera.position = Vector3(9.7, 2.43, 9.1)
+	lobby_camera.look_at(Vector3(-3, 1.75, -6.7))
 	lobby_camera.make_current()
+	_style_panels()
+	race_hud.name = "RaceHud"
+	hud.add_child(race_hud)
+	S.paint(leave_button, S.CREAM, S.INK, 15)
 	_variation = StoreVariation.new()
 	_variation.name = "StoreVariation"
 	add_child(_variation)
@@ -111,6 +119,36 @@ func _ready() -> void:
 	_set_lobby_status("Host a private game or enter the host's IP address.")
 
 
+func _style_panels() -> void:
+	for screen in [lobby, results]:
+		var panel: PanelContainer = screen.get_node("Center/Panel")
+		var frame := S.frame(S.CREAM, 21, S.INK, 3, 5)
+		frame.set_content_margin_all(24)
+		panel.add_theme_stylebox_override("panel", frame)
+		screen.get_node("Shade").color = Color("0e374781")
+		for child in panel.get_node("Content").get_children():
+			if child is Label:
+				child.add_theme_color_override("font_color", S.SEA if child.name == "Looks" else S.INK)
+				child.add_theme_font_override("font", S.font(900 if child.name == "Title" else 700))
+			elif child is Button:
+				S.paint(child, S.PAPER, S.INK, 16, 2, S.LINE, 1)
+	for btn in [host_button, start_button, $UI/Results/Center/Panel/Content/NextMatch]:
+		S.paint(btn, S.GOLD, S.INK, 18)
+	S.paint(join_button, S.SEA, S.PAPER, 18)
+	for edit in [address_input, port_input.get_line_edit()]:
+		var base := S.frame(S.PAPER, 9, S.LINE, 1)
+		base.set_content_margin_all(8)
+		edit.add_theme_stylebox_override("normal", base)
+		edit.add_theme_stylebox_override("read_only", base)
+		edit.add_theme_color_override("font_color", S.INK)
+		edit.add_theme_color_override("font_uneditable_color", S.FOG)
+		edit.add_theme_color_override("caret_color", S.INK)
+		edit.add_theme_color_override("font_placeholder_color", S.FOG)
+		edit.add_theme_color_override("selection_color", S.JADE)
+		edit.add_theme_font_override("font", S.font(600))
+	mode_option.custom_minimum_size.y = 36
+
+
 func _scan_pickups() -> void:
 	_pickups.clear()
 	_pickup_nodes.clear()
@@ -136,6 +174,8 @@ func layout_signature() -> Dictionary:
 
 func _set_lobby_status(message: String) -> void:
 	status.text = message
+	host_button.visible = not connected and not hosting
+	join_button.visible = host_button.visible
 	host_button.disabled = connected or hosting
 	join_button.disabled = connected or hosting
 	address_input.editable = not connected and not hosting
@@ -335,6 +375,7 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 		_inputs[id] = {"throttle": 0.0, "yaw": 0.0, "pitch": 0.0, "seq": -1, "time": Time.get_ticks_msec()}
 	lobby.hide()
 	results.hide()
+	race_hud.bind_level(self, racers[multiplayer.get_unique_id()], _pickup_nodes)
 	hud.show()
 	_input_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -576,25 +617,17 @@ func _apply_snapshot(state: Dictionary) -> void:
 		marker.visible = not delivering and not driving and required.has(item) and not collected.has(item)
 	$DeliveryBay/Delivery.call("set_active", delivering)
 	$DeliveryBay/Dropoff.call("set_active", driving)
-	var lines: PackedStringArray = PackedStringArray()
-	lines.append("MATCH  %s | $%d" % [Rules.format_time(int(state.get("remaining_ms", 0))), int(local.get("earnings", 0))])
-	lines.append("DRIVE TO DROP-OFF" if driving else ("LOAD VAN OUTSIDE" if delivering else "SHOPPING LIST"))
-	for item in required:
-		lines.append("%s %s (%s)" % ["[X]" if collected.has(item) else "[ ]", str(item), str(_pickup_nodes[item].get("location_hint")) if _pickup_nodes.has(item) else Catalog.location_hint(StringName(item))])
-	lines.append("")
-	for id in players:
-		lines.append("%s: $%d" % [_player_name(int(id)), int(players[id]["earnings"])])
-	var effects: Dictionary = chaos_players.get(local_id, {})
-	var held: String = str(effects.get("held", ""))
-	lines.append("F - " + (held if not held.is_empty() else "Find a power-up"))
-	if int(effects.get("stun_ms", 0)) > 0:
-		lines.append("QUACKED! Temporarily stunned.")
-	elif int(effects.get("slow_ms", 0)) > 0:
-		lines.append("SLIPPED! Slow movement.")
-	elif int(effects.get("boost_ms", 0)) > 0:
-		lines.append("ENERGY BOOST!")
-	lines.append("Esc releases mouse; match clock keeps running.")
-	hud_label.text = "\n".join(lines)
+	var scores := {}
+	var others: Array[Vector2] = []
+	for id in roster:
+		if not players.has(id):
+			continue
+		scores["You" if id == local_id else _player_name(id)] = players[id].earnings
+		if id != local_id and poses.has(id):
+			var p: Vector3 = poses[id].position
+			others.append(Vector2(p.x, p.z))
+	race_hud.party(scores, chaos_players.get(local_id, {}), others)
+	race_hud.refresh(local, int(state.get("remaining_ms", 0)))
 
 
 func _process(delta: float) -> void:

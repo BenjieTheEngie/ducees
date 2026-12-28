@@ -156,6 +156,8 @@ func run_client() -> void:
 	var id: int = game.get_multiplayer().get_unique_id()
 	var initial_state: Dictionary = game.get("latest_state")
 	check(initial_state["players"].size() == 2 and initial_state["players"].has(id), "client receives both racers")
+	var hud = game.get_node("UI/HUD/RaceHud")
+	check(hud.targets.size() == 3 and hud._scores.size() == 2 and hud._others.size() == 1, "client sees own list and the other racer")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Input.action_press("move_forward")
 	print("Client input diagnostic: axis=", Input.get_axis("move_back", "move_forward"), " enabled=", game.get("_input_enabled"))

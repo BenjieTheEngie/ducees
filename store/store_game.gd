@@ -1,5 +1,7 @@
 extends Node3D
 
+const RaceHud = preload("res://ui/race_hud.gd")
+var race_hud := RaceHud.new()
 const Rules = preload("res://game/round_rules.gd")
 const InventoryVisual = preload("res://store/cart_inventory_visual.gd")
 const StoreVariation = preload("res://store/store_variation.gd")
@@ -24,6 +26,13 @@ func _ready() -> void:
 		add_child(variation)
 		variation.call("configure", $StoreStock)
 		variation.call("apply", Time.get_ticks_usec())
+	var pickups := {}
+	for spot in $StoreStock/Pickups.get_children():
+		pickups[spot.get("item_id")] = spot
+	race_hud.name = "RaceHud"
+	$HUD.add_child(race_hud)
+	race_hud.bind_level(self, player, pickups, not timed)
+	round_manager.connect("hud_updated", race_hud.refresh)
 	round_manager.connect("shopping_list_changed", _queue_vehicle_sync)
 	player.global_transform = spawn_point.global_transform
 	player.velocity = Vector3.ZERO
