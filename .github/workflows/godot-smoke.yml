@@ -77,3 +77,26 @@ jobs:
             exit 1
           fi
           grep -F 'Duckees authority:' "$RUNNER_TEMP/duckees-authority.log"
+
+      - name: Exercise two real ENet peers on localhost
+        shell: bash
+        run: |
+          set -euo pipefail
+          host_log="$RUNNER_TEMP/duckees-host.log"
+          client_log="$RUNNER_TEMP/duckees-client.log"
+          timeout 55s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/smoke_network.gd -- --host >"$host_log" 2>&1 &
+          host_pid=$!
+          trap 'kill "$host_pid" 2>/dev/null || true' EXIT
+          sleep 2
+          client_status=0
+          timeout 50s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/smoke_network.gd -- --client >"$client_log" 2>&1 || client_status=$?
+          host_status=0
+          wait "$host_pid" || host_status=$?
+          cat "$host_log" "$client_log"
+          test "$host_status" -eq 0
+          test "$client_status" -eq 0
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource|FAIL:' "$host_log" "$client_log"; then
+            exit 1
+          fi
+          grep -F 'Duckees network host:' "$host_log"
+          grep -F 'Duckees network client:' "$client_log"

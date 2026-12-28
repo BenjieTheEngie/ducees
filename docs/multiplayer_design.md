@@ -8,4 +8,4 @@ Only the peer host simulates the racer CharacterBody3D from bounded throttle/yaw
 ## Prototype limits
 Remote carts are visuals attached to host-driven character bodies, not synchronized rigid bodies. No client prediction/interpolation, online wallet persistence, security against malicious hosts, relay/NAT traversal, Steam integration, player sabotage, or networked NPCs yet. The local solo and practice modes retain their separate existing cart physics and local wallet. Escape releases the mouse but does not pause a shared match. Human grocery-uniform models are original low-poly placeholders consistent with the notes.
 
-The next validation step is a two-process localhost integration test plus a manual LAN playtest with friends.
+The GitHub validation workflow includes a two-process localhost integration test, including real input packets, host-side collection, delivery and final standings. A manual LAN playtest with friends is still needed.

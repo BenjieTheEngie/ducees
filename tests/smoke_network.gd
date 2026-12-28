@@ -1,0 +1,146 @@
+extends SceneTree
+
+## Run two separate Godot processes with -- --host / --client.
+## Server tests actual client input, then positions that client at the
+## existing world triggers to exercise authoritative collection and scoring.
+const GAME: String = "res://network/NetworkGame.tscn"
+const PORT: int = 24679
+var failures: int = 0
+var checks: int = 0
+var game: Node
+var host_role: bool = false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if condition:
+		print("PASS: ", message)
+	else:
+		failures += 1
+		push_error("FAIL: " + message)
+
+
+func wait_until(predicate: Callable, timeout_ms: int = 10000) -> bool:
+	var deadline: int = Time.get_ticks_msec() + timeout_ms
+	while Time.get_ticks_msec() < deadline:
+		await process_frame
+		if predicate.call():
+			return true
+	return false
+
+
+func wait_physics(count: int) -> void:
+	for i in range(count):
+		await physics_frame
+
+
+func finish() -> void:
+	Input.action_release("move_forward")
+	print("Duckees network ", "host" if host_role else "client", ": ", checks - failures, "/", checks, " passed")
+	quit(0 if failures == 0 else 1)
+
+
+func _run() -> void:
+	host_role = OS.get_cmdline_user_args().has("--host")
+	if change_scene_to_file(GAME) != OK or not await wait_until(func(): return current_scene != null and current_scene.scene_file_path == GAME):
+		check(false, "party scene loads")
+		finish()
+		return
+	game = current_scene
+	check(true, "party scene loads")
+	if host_role:
+		await run_host()
+	else:
+		await run_client()
+	finish()
+
+
+func run_host() -> void:
+	if not bool(game.call("host_game", PORT)):
+		check(false, "host starts ENet server")
+		return
+	check(true, "host starts ENet server")
+	if not await wait_until(func(): return game.get("roster").size() == 2):
+		check(false, "second player joins")
+		return
+	check(true, "second player joins")
+	game.get_node("UI/Lobby/Center/Panel/Content/Mode").select(0)
+	game.call("start_match")
+	check(bool(game.get("match_running")), "host starts shared match")
+	var roster: Array = game.get("roster")
+	var client_id: int = 0
+	for peer_id in roster:
+		if int(peer_id) != 1:
+			client_id = int(peer_id)
+	if client_id <= 0 or not game.get("racers").has(client_id):
+		check(false, "host creates client racer")
+		return
+	var client_racer: CharacterBody3D = game.get("racers")[client_id]
+	var initial: Vector3 = client_racer.global_position
+	if not await wait_until(func(): return client_racer.global_position.distance_to(initial) > 0.65, 15000):
+		check(false, "remote movement input reaches host")
+		return
+	check(true, "remote movement input reaches host")
+	check(client_racer.velocity.length() < 8.0, "host bounds remote movement")
+	# Wait until client stops its test input before placing at triggers.
+	await create_timer(1.5).timeout
+	var authority = game.get("authority")
+	var state: Dictionary = authority.snapshot(Time.get_ticks_msec())
+	var items: Array = state["players"][client_id]["required"].duplicate()
+	var pickups: Dictionary = game.get("_pickups")
+	for item in items:
+		client_racer.global_position = pickups[item]
+		client_racer.velocity = Vector3.ZERO
+		await wait_physics(8)
+		check(authority.snapshot(Time.get_ticks_msec())["players"][client_id]["collected"].has(item), "host validates physical pickup: " + str(item))
+	client_racer.global_position = game.get_node("CheckoutOne").global_position
+	client_racer.velocity = Vector3.ZERO
+	await wait_physics(10)
+	state = authority.snapshot(Time.get_ticks_msec())
+	check(int(state["players"][client_id]["phase"]) == 1 and int(state["players"][client_id]["earnings"]) == 0, "checkout advances without payout")
+	client_racer.global_position = game.get_node("DeliveryBay/Delivery").global_position
+	client_racer.velocity = Vector3.ZERO
+	await wait_physics(10)
+	state = authority.snapshot(Time.get_ticks_msec())
+	check(int(state["players"][client_id]["earnings"]) == 45 and int(state["players"][1]["earnings"]) == 0, "only delivering racer earns money")
+	# The client receives a score update, then a reliable final result.
+	await create_timer(0.7).timeout
+	authority.deadline_ms = Time.get_ticks_msec()
+	if not await wait_until(func(): return bool(game.get("match_finished"))):
+		check(false, "host finishes shared match")
+		return
+	check(true, "host finishes shared match")
+	var rows: Array = game.get("standings")
+	check(rows.size() == 2 and int(rows[0]["peer_id"]) == client_id and int(rows[0]["earnings"]) == 45, "host ranks by money")
+	await create_timer(2.0).timeout
+
+
+func run_client() -> void:
+	if not bool(game.call("join_game", "127.0.0.1", PORT)):
+		check(false, "client starts ENet connection")
+		return
+	check(true, "client starts ENet connection")
+	if not await wait_until(func(): return bool(game.get("match_running")) and not game.get("latest_state").is_empty(), 15000):
+		check(false, "client receives match start and snapshot")
+		return
+	check(true, "client receives match start and snapshot")
+	var id: int = multiplayer.get_unique_id()
+	var initial_state: Dictionary = game.get("latest_state")
+	check(initial_state["players"].size() == 2 and initial_state["players"].has(id), "client receives both racers")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.action_press("move_forward")
+	await create_timer(0.9).timeout
+	Input.action_release("move_forward")
+	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("earnings", 0)) == 45, 15000):
+		check(false, "client receives authoritative delivery score")
+		return
+	check(true, "client receives authoritative delivery score")
+	if not await wait_until(func(): return bool(game.get("match_finished")), 15000):
+		check(false, "client receives reliable final standings")
+		return
+	var rows: Array = game.get("standings")
+	check(rows.size() == 2 and int(rows[0]["peer_id"]) == id and int(rows[0]["earnings"]) == 45, "client sees own win")
