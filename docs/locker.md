@@ -1,5 +1,7 @@
 # Locker room
 
+Choose Male or Female with the gold selector below the shopper preview, then choose Equip look. Both characters are free. They share every hat, uniform, movement setting and collider. A saved look without the new field keeps the original shopper. Party peers display the selected character.
+
 Start at the main menu. Rotate the shopper by dragging or using Q/E, the arrows, and Zoom in. Preview hats and uniforms together. Reset restores your last equipped look. Leaving the locker discards unconfirmed changes. The purchase receipt lists the cost of both pieces, excluding anything already owned. Cancel or Esc backs out without spending. Equip owned looks for free.
 
 V changes between first person and a trailing camera while shopping or practicing. It also works in private parties. The view stays selected for this session and the delivery van temporarily takes over. In a tight space the camera retracts and hides the shopper to protect the view. First-person cart handles use the uniform's accent color. Cosmetic parts have no hitboxes, speed modifiers or scoring effects.

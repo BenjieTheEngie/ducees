@@ -49,7 +49,7 @@ func dress(value: Dictionary, pushing := false) -> void:
 	_head.name = "HeadPivot"
 	_head.position.y = HEAD_Y
 	add_child(_head)
-	_piece(_head, "Face", face_mesh())
+	_piece(_head, "Face", face_mesh(look.get("female", false)))
 	_piece(_head, "Hat", Hats.mesh_for(look.hat), Vector3.UP * (HAT_Y - HEAD_Y))
 	_orbit = _piece(_head, "Orbit", Hats.orbit(look.hat), Vector3.UP * (HAT_Y - HEAD_Y))
 	_piece(self, "Uniform", uniform_mesh(look.outfit, pushing))
@@ -78,11 +78,12 @@ func _process(delta: float) -> void:
 		_orbit.position.y = HAT_Y - HEAD_Y + 0.035 * sin(_time * 3.5)
 
 
-static func face_mesh() -> ArrayMesh:
-	if _parts.has("head"):
-		return _parts.head
+static func face_mesh(female := false) -> ArrayMesh:
+	var key := "braided" if female else "head"
+	if _parts.has(key):
+		return _parts[key]
 	var b := Batch.new()
-	b.box(Vector3(0, 0.0, 0.002), Vector3(0.463, 0.477, 0.411), SKIN, 0.075, 1.068)
+	b.box(Vector3(0, 0.0, 0.002), Vector3(0.437 if female else 0.463, 0.477, 0.411), SKIN, 0.079 if female else 0.075, 1.116 if female else 1.068)
 	b.box(Vector3(0, 0.15, 0.086), Vector3(0.493, 0.205, 0.316), HAIR, 0.05)
 	b.box(Vector3(0, 0.193, -0.065), Vector3(0.48, 0.117, 0.308), HAIR, 0.044)
 	b.box(Vector3(0, 0.05, 0.193), Vector3(0.419, 0.243, 0.092), HAIR, 0.05)
@@ -91,7 +92,7 @@ static func face_mesh() -> ArrayMesh:
 		b.ball(Vector3(0.236 * side, -0.036, -0.001), Vector3(0.054, 0.067, 0.063), SKIN)
 		b.box(Vector3(0.096 * side, 0.009, -0.211), Vector3(0.047, 0.072, 0.022), INK, 0.01)
 		b.box(Vector3(0.096 * side + 0.007, 0.025, -0.225), Vector3(0.014, 0.018, 0.005), Color.WHITE)
-		b.beam(Vector3(0.058 * side, 0.077, -0.218), Vector3(0.145 * side, 0.093, -0.215), 0.0145, HAIR)
+		b.beam(Vector3(0.058 * side, 0.089 if female else 0.077, -0.218), Vector3(0.145 * side, 0.093, -0.215), 0.009 if female else 0.0145, HAIR)
 		b.ball(Vector3(0.15 * side, -0.066, -0.206), Vector3(0.041, 0.022, 0.009), Color("e27c56"))
 		for i in range(2):
 			b.ball(Vector3(side * (0.145 + 0.018 * i), -0.062 - 0.007 * i, -0.218), Vector3.ONE * 0.005, Color("a64d32"), 6, 4)
@@ -100,8 +101,25 @@ static func face_mesh() -> ArrayMesh:
 	b.beam(Vector3(-0.041, -0.128, -0.21), Vector3(-0.077, -0.109, -0.21), 0.011, HAIR)
 	b.frame(Vector3(0.086, 0.153, -0.197), Vector3(0, 0, -0.27))
 	b.box(Vector3.ZERO, Vector3(0.165, 0.058, 0.052), HAIR, 0.016)
-	_parts.head = b.bake()
-	return _parts.head
+	if female:
+		b.frame()
+		var chestnut := Color("783725")
+		b.box(Vector3(0, -0.019, 0.209), Vector3(0.476, 0.396, 0.106), chestnut, 0.043)
+		for side in [-1, 1]:
+			b.ball(Vector3(side * 0.222, -0.017, 0.07), Vector3(0.064, 0.191, 0.155), chestnut)
+			b.beam(Vector3(side*0.205,0.094,-0.096),Vector3(side*0.214,-0.248,-0.1),0.049,chestnut,0.029)
+			b.ball(Vector3(side * 0.234, -0.088, -0.07), Vector3.ONE * 0.027, GOLD)
+			b.beam(Vector3(side * 0.094, 0.036, -0.225), Vector3(side * 0.143, 0.055, -0.223), 0.011, INK, 0.004)
+			b.beam(Vector3(side * 0.101, 0.031, -0.224), Vector3(side * 0.14, 0.03, -0.224), 0.009, INK, 0.004)
+			for j in range(5):
+				var p := Vector3(side * (0.176 + 0.019 * (j % 2)), -0.153 - j * 0.078, 0.226 + j * 0.019)
+				b.ball(p, Vector3(0.085 - 0.007*j, 0.082, 0.077), chestnut if j % 2 else HAIR)
+			b.drum(Vector3(side * 0.18, -0.491, 0.304), 0.059, 0.041, GOLD)
+			b.ball(Vector3(side * 0.181, -0.551, 0.313), Vector3(0.054, 0.058, 0.054), chestnut)
+		b.beam(Vector3(-0.09, 0.171, -0.196), Vector3(0.216, 0.095, -0.18), 0.063, chestnut, 0.03)
+		b.beam(Vector3(0.055, -0.127, -0.217), Vector3(-0.058, -0.124, -0.217), 0.015, Color("ab4444"))
+	_parts[key] = b.bake()
+	return _parts[key]
 
 
 static func leg_mesh(id: String) -> ArrayMesh:

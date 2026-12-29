@@ -21,9 +21,9 @@ func check(condition: bool, message: String) -> void:
 # A 25 cm map of real fixture collisions at shopper height. Use a half
 # metre radius and expand cartons by the same amount, including corners.
 # This tests static access. The physical route test also steers the cart.
-func _base_grid(layout: Node3D) -> AStarGrid2D:
+func _base_grid(layout: Node3D, extra := 0) -> AStarGrid2D:
 	var grid := AStarGrid2D.new()
-	grid.region = Rect2i(-80, -112, 161, 174)
+	grid.region = Rect2i(-80, -112, 161+4*extra, 174)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
 	grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
@@ -34,7 +34,7 @@ func _base_grid(layout: Node3D) -> AStarGrid2D:
 	probe.radius = 0.5
 	query.shape = probe
 	query.collision_mask = 4
-	for x in range(-80,81):
+	for x in range(-80,81+extra*4):
 		for z in range(-112,62):
 			query.transform = Transform3D(Basis.IDENTITY,Vector3(x*0.25,0.65,z*0.25))
 			if not space.intersect_shape(query,1).is_empty():
@@ -103,5 +103,36 @@ func _run() -> void:
 	variant.call("reset")
 	check(variant.get_child_count() == 0, "reset removes obstacles")
 	check(stock.get_node("Pickups/Pickup_cereal").get("location_hint") == "A1", "reset restores original hint")
+	layout.queue_free()
+	stock.queue_free()
+	variant.queue_free()
+	await process_frame
+	for index in [1,2]:
+		await _extension(index)
 	print("Duckees variants: ", checks - failures, "/", checks, " passed")
 	quit(0 if failures == 0 else 1)
+
+
+func _extension(index: int) -> void:
+	var layout := Layout.instantiate()
+	var stock := Stock.instantiate()
+	var variation := Variation.new()
+	var wing := preload("res://store/branch.gd").new()
+	for node in [layout,stock,variation,wing]:
+		root.add_child(node)
+	variation.configure(stock)
+	wing.build(layout,stock,index,true)
+	await physics_frame
+	await physics_frame
+	var grid := _base_grid(layout,wing.WIDTHS[index])
+	check(wing.racks.size() == 4*index, "additional shelf count")
+	for seed_number in range(30):
+		variation.apply(seed_number)
+		wing.relocate()
+		_routes(grid,variation,stock,seed_number)
+		for id in wing.slots:
+			var item := stock.get_node("Pickups/Pickup_"+id)
+			check(item.position == wing.slots[id].point and item.location_hint == wing.slots[id].aisle, "branch pickup and sign after shuffle")
+	for node in [layout,stock,variation,wing]:
+		node.queue_free()
+	await process_frame

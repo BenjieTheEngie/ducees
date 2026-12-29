@@ -61,6 +61,25 @@ func _run() -> void:
 	check(is_zero_approx(rules.motion_scale(2, now)), "temporary knockdown")
 	check(is_equal_approx(rules.motion_scale(2, now + 1300), 1.0), "knockdown expires")
 	check(not rules.try_use(999, now, positions, Vector3.FORWARD, clear_path), "unknown player rejected")
+	rules.players[1].held = Chaos.ENERGY
+	rules.vehicle(1,true)
+	rules.vehicle(2,true)
+	now += 5000
+	positions[1] = Vector3(6.8,1,22)
+	check(not rules.try_use(1,now,positions,Vector3.BACK,clear_path),"protected loading zone")
+	positions[1].z = 36
+	check(rules.try_use(1,now,positions,Vector3.BACK,clear_path),"van drops a peel behind it")
+	check(not rules.try_use(1,now+500,positions,Vector3.BACK,clear_path),"one peel per van trip")
+	positions[1].z = 33.4
+	positions[2] = positions[1]
+	rules.tick(now+1,positions)
+	check(rules.motion_scale(1,now+1)==1.0 and is_equal_approx(rules.motion_scale(2,now+1),0.4),"only opposing driver slowed")
+	rules.tick(now+1800,positions)
+	check(rules.motion_scale(2,now+1800)==1.0,"same peel cannot hit a rival twice")
+	rules.vehicle(1,false)
+	check(rules.players[1].held==Chaos.ENERGY,"in-store item survives delivery")
+	rules.tick(now+15000,positions)
+	check(rules.spills.is_empty(),"expired peel removed")
 	rules.remove_player(2)
 	check(not rules.snapshot(now)["players"].has(2), "disconnect removes powers")
 	print("Duckees chaos: ", checks - failures, "/", checks, " passed")

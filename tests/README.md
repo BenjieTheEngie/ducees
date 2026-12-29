@@ -27,6 +27,16 @@ These tests are not a visual playtest. Confirm movement, cart steering, collisio
 
 The codec test checks the largest supported snapshot (661 payload bytes), exact round-trip of game state, collected item ordering, and malformed-packet rejection. The four-peer test also covers a connected rematch, previous-match/duplicate/malformed snapshots, previous-match input, and a client leaving while the remaining party completes a match. The network CI steps fail on oversized-unreliable-packet and ENet send warnings as well as script/assertion failures. Run actual LAN tests to judge perceived latency and control responsiveness.
 
+## Desktop Van Rally
+
+Use the same isolated project with a desktop or virtual X display.
+
+```sh
+godot --path "$testdir" --fixed-fps 60 --disable-render-loop --script res://tests/test_van_rally.gd
+```
+
+The driver uses steering and throttle actions plus F key events. All seven stops must complete with eight turns and seven successful rival slowdowns. The headless match suite separately checks wrong addresses, rally restart and wallet isolation.
+
 ## Desktop solo route
 
 Run these on the isolated project after import. Each run uses a fixed three-item order, the normal cart physics, live traffic and physical Shift + W events. The shopper passes a carton, checks out, sprints to the van and delivers one order. The test checks payment, respawn and camera restoration. The locker test in CI also loads a pre-repricing profile with an already purchased crown.

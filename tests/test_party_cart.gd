@@ -161,7 +161,7 @@ func _route() -> void:
 	check(driver.sprint.charge < 0.42, "the sprint to the loading bay draws stamina")
 	check(driver.driving_delivery and order.earnings == 0, "physical loading starts van without payout")
 	Input.action_press("move_forward")
-	for i in range(200):
+	for i in range(620):
 		await physics_frame
 		if order.completed_orders == 1:
 			break

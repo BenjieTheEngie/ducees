@@ -25,7 +25,12 @@ func _ready() -> void:
 	record_label.hide()
 	if get_tree().has_meta(RESULT_META):
 		var result: Dictionary = get_tree().get_meta(RESULT_META)
-		if str(result.get("kind", "")) == "delivery_match":
+		if result.get("kind") == "rally":
+			title.text = "VAN RALLY"
+			subtitle.text = "%d stops   •   %s\nYou   %d    /    Rival   %d" % [result.total,result.time_text,result.wins,result.total-result.wins]
+			record_label.show()
+			record_label.text = "You won the route!" if result.wins*2 > result.total else "The rival won this route."
+		elif str(result.get("kind", "")) == "delivery_match":
 			_show_match_result(result)
 		else:
 			_show_practice_result(result)

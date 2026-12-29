@@ -142,7 +142,7 @@ func _run() -> void:
 	_check(driver.driving_delivery and manager.match_earnings == 0, "Van loaded")
 	if not failed:
 		Input.action_press("move_forward")
-		for step in range(220):
+		for step in range(620):
 			await physics_frame
 			if manager.completed_orders > 0:
 				break

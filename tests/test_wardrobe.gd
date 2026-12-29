@@ -120,6 +120,13 @@ func _run() -> void:
 	check(shop.preview == saved.look, "reset restores equipped pieces")
 	shop._zoom.pressed.emit()
 	check(shop._stage.zoomed, "zoom toggled")
+	shop._shopper.pressed.emit()
+	check(shop.preview.get("female",false) and not Closet.profile(path).look.has("female"), "preview shopper before equipping")
+	shop._buy.pressed.emit()
+	check(Closet.profile(path).look.get("female",false) and Closet.profile(path).wallet == 0, "shopper saves without spending")
+	shop._shopper.pressed.emit()
+	shop._buy.pressed.emit()
+	check(Closet.profile(path).look == saved.look, "switch back without losing items")
 	shop.queue_free()
 	await process_frame
 	var model := Art.new()

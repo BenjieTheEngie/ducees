@@ -1,5 +1,7 @@
 extends Node3D
 
+const Branch = preload("res://store/branch.gd")
+var branch := Branch.new()
 const Crew = preload("res://store/stock_crew.gd")
 const RaceHud = preload("res://ui/race_hud.gd")
 var race_hud := RaceHud.new()
@@ -21,6 +23,9 @@ func _ready() -> void:
 	round_manager.set("record_mode", mode)
 	var timed: bool = not bool(get_tree().get_meta(Rules.PRACTICE_META, false))
 	round_manager.set("timed_match", timed)
+	round_manager.rally = bool(get_tree().get_meta("van_rally",false))
+	if round_manager.rally:
+		round_manager.record_mode = -1
 	if timed:
 		Crew.install($Shoppers)
 		var variation: Node3D = StoreVariation.new()
@@ -28,6 +33,9 @@ func _ready() -> void:
 		add_child(variation)
 		variation.call("configure", $StoreStock)
 		variation.call("apply", Time.get_ticks_usec())
+	branch.name = "Branch"
+	add_child(branch)
+	branch.build($DuckeesStoreLayout, $StoreStock, int(get_tree().get_meta("branch", 0)), timed)
 	var pickups := {}
 	for spot in $StoreStock/Pickups.get_children():
 		pickups[spot.get("item_id")] = spot
@@ -53,13 +61,26 @@ func _queue_vehicle_sync() -> void:
 
 func _sync_vehicle() -> void:
 	var active: bool = bool(round_manager.get("driving_delivery"))
+	if active and _vehicle_active and round_manager.rally and $DeliveryBay.active_stop != round_manager.completed_orders:
+		race_hud.finish_drive(not $DeliveryBay.rival_done)
+		$DeliveryBay.end_run()
+		_vehicle_active = false
 	if active == _vehicle_active:
 		return
 	_vehicle_active = active
 	if active:
+		$DeliveryBay.begin_run(round_manager.completed_orders, player)
 		player.global_position = $DeliveryBay/Delivery.global_position + Vector3(0, 0, 1.1)
 		player.rotation.y = PI
+		player.velocity = Vector3.ZERO
 	else:
-		# Return travel is compressed for this five-minute prototype.
+		race_hud.finish_drive(not $DeliveryBay.rival_done)
+		$DeliveryBay.end_run()
 		player.global_transform = spawn_point.global_transform
 	player.call("set_delivery_driving", active)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _vehicle_active and event.is_action_pressed("use_item") and not event.is_echo():
+		$DeliveryBay.drop(player)
+		get_viewport().set_input_as_handled()

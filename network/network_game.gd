@@ -52,7 +52,7 @@ var _pickups: Dictionary = {}
 var _pickup_nodes: Dictionary = {}
 var _checkouts: Array[Vector3] = []
 var _delivery: Vector3
-var _dropoff: Vector3
+const District = preload("res://store/district.gd")
 var _inputs: Dictionary = {}
 var _cart_models: Dictionary = {}
 var _local_yaw: float = 0.0
@@ -74,6 +74,9 @@ var _npc_targets: Dictionary = {}
 var party_records_path: String = MatchRecords.PATH
 var last_party_record: Dictionary = {}
 var looks: Dictionary = {}
+const Branch = preload("res://store/branch.gd")
+var branch: Branch
+var branch_id := 0
 var _host_addresses := ""
 var _build_id := str(ProjectSettings.get_setting("duckees/build_id", "dev"))
 
@@ -85,6 +88,7 @@ func _ready() -> void:
 	if scene_multiplayer != null:
 		scene_multiplayer.server_relay = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	branch_id = clampi(int(get_tree().get_meta("branch", 0)),0,2)
 	lobby_camera.position = Vector3(9.7, 2.43, 9.1)
 	lobby_camera.look_at(Vector3(-3, 1.75, -6.7))
 	lobby_camera.make_current()
@@ -104,7 +108,6 @@ func _ready() -> void:
 	_set_npcs_running(false)
 	_checkouts = [$CheckoutOne.global_position, $CheckoutTwo.global_position]
 	_delivery = $DeliveryBay/Delivery.global_position
-	_dropoff = $DeliveryBay/Dropoff.global_position
 	for i in range(Rules.MODE_NAMES.size()):
 		mode_option.add_item("%s - %d items" % [Rules.mode_name(i), Rules.item_count(i)])
 	mode_option.select(Rules.DEFAULT_MODE)
@@ -112,7 +115,6 @@ func _ready() -> void:
 		if hosting and not match_running:
 			_broadcast_roster()
 	)
-	$UI/Lobby/Center/Panel/Content/Title.text = "Private party    /    " + _build_id
 	host_button.pressed.connect(func(): host_game(int(port_input.value)))
 	join_button.pressed.connect(func(): join_game(address_input.text.strip_edges(), int(port_input.value)))
 	start_button.pressed.connect(start_match)
@@ -195,6 +197,7 @@ static func _private_addresses(addresses: PackedStringArray) -> String:
 
 
 func _set_lobby_status(message: String) -> void:
+	$UI/Lobby/Center/Panel/Content/Title.text = Branch.NAMES[branch_id] + "   /   Party   •   " + _build_id
 	status.text = message
 	if hosting:
 		status.text += "\nLAN IP    " + _host_addresses if not _host_addresses.is_empty() else "\nShare your computer’s LAN IP with the other players."
@@ -316,7 +319,7 @@ func _broadcast_roster() -> void:
 	roster.sort()
 	for id in multiplayer.get_peers():
 		if _can_send_to(id):
-			_receive_roster.rpc_id(id, roster, looks, mode_option.selected)
+			_receive_roster.rpc_id(id, roster, looks, mode_option.selected, branch_id)
 	_set_lobby_status("Lobby: %d/4 players. Start when everyone is ready." % roster.size())
 
 
@@ -331,11 +334,12 @@ func _request_roster(look: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_roster(ids: Array, styles: Dictionary, selected_mode: int) -> void:
+func _receive_roster(ids: Array, styles: Dictionary, selected_mode: int, store_id: int) -> void:
 	if hosting or match_running or match_finished:
 		return
 	roster.assign(ids)
 	_read_party_looks(ids, styles)
+	branch_id = clampi(store_id,0,2)
 	mode_option.select(Rules.valid_mode(selected_mode))
 	_set_lobby_status("Lobby: %d/4 players. Waiting for host." % roster.size())
 
@@ -357,14 +361,15 @@ func start_match() -> void:
 	_begin_local_match(roster, _mode, authority.seed_value, match_id)
 	for id in multiplayer.get_peers():
 		if _can_send_to(id):
-			_receive_start.rpc_id(id, roster, _mode, authority.seed_value, match_id, looks)
+			_receive_start.rpc_id(id, roster, _mode, authority.seed_value, match_id, looks, branch_id)
 	_send_snapshot()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_start(ids: Array, mode: int, seed_value: int, match_id: String, styles: Dictionary) -> void:
+func _receive_start(ids: Array, mode: int, seed_value: int, match_id: String, styles: Dictionary, store_id: int) -> void:
 	if connected and not hosting and not match_running and not match_finished and MatchRecords.valid_match_id(match_id):
 		_read_party_looks(ids, styles)
+		branch_id = clampi(store_id,0,2)
 		_begin_local_match(ids, mode, seed_value, match_id)
 
 
@@ -373,6 +378,13 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 	last_party_record.clear()
 	roster.assign(ids)
 	_variation.call("apply", seed_value)
+	if branch == null:
+		branch = Branch.new()
+		branch.name = "Branch"
+		add_child(branch)
+		branch.build($Store, $Stock, branch_id, true)
+	else:
+		branch.relocate()
 	_scan_pickups()
 	_set_npcs_running(true)
 	chaos.begin(roster)
@@ -474,7 +486,7 @@ func _physics_process(delta: float) -> void:
 		var drive: float = float(command["throttle"]) if now - int(command["time"]) < 500 else 0.0
 		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now), bool(command["sprint"]))
 		var prior_phase: int = int(authority.orders[id].phase)
-		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, _dropoff, now, racer.get_node("BasketCollision").global_position)
+		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, District.address(authority.orders[id].completed_orders), now, racer.get_node("BasketCollision").global_position)
 		var new_phase: int = int(authority.orders[id].phase)
 		if prior_phase != new_phase:
 			if new_phase == Order.Phase.DRIVING:
@@ -488,6 +500,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _switch_host_vehicle(id: int, driving: bool) -> void:
+	chaos.vehicle(id, driving)
 	var racer: CharacterBody3D = racers[id]
 	var yaw: float = PI if driving else 0.0
 	racer.call("set_delivery_driving", driving)
@@ -649,6 +662,8 @@ func _apply_snapshot(state: Dictionary) -> void:
 		marker.visible = not delivering and not driving and required.has(item) and not collected.has(item)
 	$DeliveryBay/Delivery.call("set_active", delivering)
 	$DeliveryBay/Dropoff.call("set_active", driving)
+	if driving:
+		$DeliveryBay.select(local.completed_orders)
 	var scores := {}
 	var others: Array[Vector2] = []
 	for id in roster:

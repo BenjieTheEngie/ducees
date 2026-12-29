@@ -68,6 +68,11 @@ func _make_station(kind: StringName, position_value: Vector3) -> Node3D:
 
 
 func _make_spill(position_value: Vector3) -> Node3D:
+	if position_value.z > 25:
+		var peel := preload("res://store/props/peel.gd").new()
+		add_child(peel)
+		peel.position = position_value
+		return peel
 	var root := Node3D.new()
 	add_child(root)
 	root.position = position_value

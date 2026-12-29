@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Provisional arcade party powers. Host owns every pickup, effect and timer.
 ## A spill is a temporary non-solid obstacle; it cannot permanently block an aisle.
+const BANANA: StringName = &"Banana peel"
 const ENERGY: StringName = &"Energy drink"
 const SPILL: StringName = &"Slippery spill"
 const QUACK: StringName = &"Quack blaster"
@@ -34,6 +35,17 @@ func begin(ids: Array[int]) -> void:
 		stations.append({"kind": KINDS[i], "position": POSITIONS[i], "ready_at": 0})
 
 
+func vehicle(id: int, driving: bool) -> void:
+	var state: Dictionary = players[id]
+	if driving and not state.has("saved"):
+		state.saved = state.held
+		state.held = BANANA
+	elif not driving and state.has("saved"):
+		state.held = state.saved
+		state.erase("saved")
+		state.slow_until = 0
+
+
 func remove_player(id: int) -> void:
 	players.erase(id)
 
@@ -47,7 +59,7 @@ func tick(now: int, positions: Dictionary) -> void:
 			continue
 		var position: Vector3 = positions[id]
 		var player: Dictionary = players[id]
-		if player["held"] == &"" and now >= int(player["stun_until"]):
+		if not player.has("saved") and player["held"] == &"" and now >= int(player["stun_until"]):
 			for station in stations:
 				if now < int(station["ready_at"]) or not _near(position, station["position"], PICKUP_RADIUS):
 					continue
@@ -56,8 +68,11 @@ func tick(now: int, positions: Dictionary) -> void:
 				break
 		for spill_id in spills:
 			var spill: Dictionary = spills[spill_id]
+			var peel: bool = spill.position.z > 25
+			if peel and not player.has("saved"):
+				continue
 			var hit: Dictionary = spill["hit"]
-			if int(spill["owner"]) != int(id) and not hit.has(id) and _near(position, spill["position"], SPILL_RADIUS):
+			if int(spill["owner"]) != int(id) and not hit.has(id) and _near(position, spill["position"], 1.32 if peel else SPILL_RADIUS):
 				hit[id] = true
 				player["slow_until"] = maxi(int(player["slow_until"]), now + 1600)
 
@@ -72,6 +87,12 @@ func try_use(id: int, now: int, positions: Dictionary, forward: Vector3, can_see
 	var origin: Vector3 = positions[id]
 	if held == ENERGY:
 		player["boost_until"] = now + 4500
+	elif held == BANANA:
+		if not player.has("saved") or origin.z < 29.0 or spills.size() >= MAX_SPILLS:
+			return false
+		var point := Vector3(origin.x,0,origin.z) - Vector3(forward.x,0,forward.z).normalized()*2.6
+		spills[_next_spill_id] = {"owner":id,"position":point,"expires":now+SPILL_LIFETIME_MS,"hit":{}}
+		_next_spill_id += 1
 	elif held == SPILL:
 		if origin.x < -19.2 or origin.x > 19.2 or origin.z < -27.0 or origin.z > 12.7:
 			return false

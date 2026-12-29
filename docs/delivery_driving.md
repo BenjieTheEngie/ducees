@@ -1,7 +1,15 @@
-# Arcade delivery route
+# Delivery and Van Rally
 
-Checkout moves an order into the loading stage. Push the cart through the entrance to the marked outdoor loading bay; the player switches into a low-poly delivery van, facing the road. W/S drive forward/reverse, A/D steer. Follow the short road through the curb opening and reach the highlighted drop-off. Only that stage earns the delivery payment. The prototype compresses the return journey by placing the racer at the entrance with a fresh order. Practice still ends at checkout.
+**Timed match** — Take the complete cart to either checkout, leave through the entrance and cross the gold loading pad. Accelerate with W and brake or reverse with S. A and D steer. The minimap draws a suggested road route. The arrow points directly to your address. Only the active gold ring pays. Each delivery returns you to the entrance with a new order. No cash is paid for unfinished orders.
 
-The same state machine is used in solo and peer-hosted matches. Host validates loading and drop-off positions and simulates van input. Cars have a wider collision shape, faster movement, third-person camera, and original primitive art. This is arcade kinematic movement, not final vehicle simulation, traffic, or a separate delivery map. No payout if the match expires during loading/driving. The tests check both stages, no premature rewards, cart restoration, and actual remote van input.
+**Van Rally** — Choose this solo mode on the main menu for seven consecutive trips from the loading bay. Beat the red van to four houses to win. The race timer includes your time at the start of each leg. The rival starts chasing once you set off. The results show your time and head-to-head score. Rally leaves cash and shopping records untouched.
 
-Provisional decisions: short road in the same map, automatic vehicle loading and automatic return after delivery. These can be expanded into longer driving routes later.
+## Streets
+
+Maple runs straight from the loading bay. Bay is the first cross street and Pine is the second. The loop connects seven addresses in the same sequence for all drivers. Road speed reaches 12 m/s. Grass cuts forward speed to about a third. Release W as you approach a turn and steer through it. Reverse if you get stuck. The rival follows a fixed route and drives through other vehicles.
+
+## Banana peels
+
+Each load grants one peel. Drive past the curb and press F. The peel lands 2.6 m behind the van. The opening straight is the best place to catch a trailing driver. A hit slows the other van for 1.6 seconds. The owner stays immune. A party peel can catch several drivers once each and expires after 14 seconds. Your shopping power returns when you finish the delivery.
+
+Solo has one computer rival per trip. A successful peel slows the rival to 4 m/s. In a party, human drivers race each other and the host owns the peel, motion and payment checks. Everyone should use the same build.

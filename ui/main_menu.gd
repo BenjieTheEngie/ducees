@@ -21,6 +21,7 @@ const MatchRecords = preload("res://game/match_records.gd")
 func _ready() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().set_meta("van_rally", false)
 	mode_option.clear()
 	for i in range(Rules.MODE_NAMES.size()):
 		mode_option.add_item("%s - %d items" % [Rules.mode_name(i), Rules.item_count(i)], i)
@@ -72,16 +73,28 @@ func _design() -> void:
 	for i in range(3):
 		S.panel(ui, Rect2(69 + i * 161, 157, 156, 9), [S.RED, S.GOLD, S.SEA][i], 5)
 	S.label(ui, "Fill the cart. Beat the clock. Get paid.", Rect2(68, 176, 495, 36), 23, S.SEA)
-	S.label(ui, "Order size", Rect2(68, 236, 136, 48), 19)
-	S.paint(mode_option, S.PAPER, S.INK, 18, 2, S.LINE, 1)
+	var branch := OptionButton.new()
+	branch.name = "Branch"
+	branch.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.add_child(branch)
+	for label in ["Market  •  8 aisles", "Harbor  •  12 aisles", "Depot  •  16 aisles"]:
+		branch.add_item(label)
+	branch.select(clampi(int(get_tree().get_meta("branch", 0)), 0, 2))
+	branch.item_selected.connect(func(i: int): get_tree().set_meta("branch", i))
+	S.paint(branch, S.PAPER, S.INK, 17, 2, S.LINE, 1)
+	S.rect(branch, 68, 236, 235, 48)
+	S.paint(mode_option, S.PAPER, S.INK, 16, 2, S.LINE, 1)
 	mode_option.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	S.rect(mode_option, 198, 236, 350, 48)
+	S.rect(mode_option, 313, 236, 235, 48)
 	S.paint(play_button, S.GOLD, S.INK, 26, 5)
 	S.rect(play_button, 68, 301, 480, 66)
 	S.paint(practice_button, S.SEA, S.PAPER, 21)
-	S.rect(practice_button, 68, 384, 226, 53)
+	S.rect(practice_button, 68, 384, 130, 53)
+	var rally := S.button(ui, "Van Rally", Rect2(209,384,148,53), _rally, S.INK, S.GOLD, 18)
+	rally.name = "VanRally"
+	rally.tooltip_text = "Seven solo drives against a rival. No shopping or wallet payouts."
 	S.paint(multiplayer_button, S.SEA, S.PAPER, 21)
-	S.rect(multiplayer_button, 307, 384, 241, 53)
+	S.rect(multiplayer_button, 368, 384, 180, 53)
 	var locker := S.button(ui, "Locker room       •       " + Closet.cash(profile.wallet), Rect2(68, 453, 480, 54), _locker, S.INK, S.PAPER, 21)
 	locker.name = "LockerButton"
 	S.rect(best_label, 69, 520, 481, 38)
@@ -100,6 +113,11 @@ func _locker() -> void:
 
 
 func _on_play_pressed() -> void:
+	_start_game(false)
+
+
+func _rally() -> void:
+	get_tree().set_meta("van_rally", true)
 	_start_game(false)
 
 

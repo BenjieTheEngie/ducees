@@ -181,4 +181,44 @@ func _run() -> void:
 	manager = current_scene.get_node("RoundManager")
 	check(bool(manager.get("timed_match")) and int(manager.get("match_earnings")) == 0, "match replay resets score")
 	check(get_nodes_in_group("restock_crew").size() == 6 and get_nodes_in_group("variant_obstacles").size() == 20, "replay has no duplicate crew or cases")
+	await _rally()
 	finish()
+
+
+func _rally() -> void:
+	var district = preload("res://store/district.gd")
+	change_scene_to_file(MENU)
+	await scene_changed
+	current_scene.get_node("CenterContainer/MenuContent/VanRally").pressed.emit()
+	await scene_changed
+	var game = current_scene
+	var van = game.player
+	var bay = game.get_node("DeliveryBay")
+	var before := Records.summary(0, records_path)
+	game.round_manager.match_records_path = records_path
+	for stop in range(district.STOPS.size()):
+		await wait_physics(6)
+		check(van.driving_delivery and bay.available and bay.active_stop == stop, "rally launches with one fresh peel")
+		check(bay.get_node("Dropoff").position == district.address(stop), "active address matches route")
+		check(not bay.drop(van),"no peel at launch pad")
+		van.position = Vector3(6.8,1,33)
+		check(bay.drop(van) and not bay.drop(van), "one peel per leg")
+		van.position = district.address((stop+1)%7)
+		await wait_physics(4)
+		check(game.round_manager.completed_orders == stop, "wrong house ignored")
+		van.position = district.address(stop)
+		if stop < district.STOPS.size()-1:
+			await wait_physics(4)
+			check(game.round_manager.completed_orders == stop+1, "one rally point per arrival")
+	if not await wait_scene(END):
+		check(false,"rally reaches results")
+		return
+	check(current_scene.title.text == "VAN RALLY" and current_scene.subtitle.text.contains("7 stops"), "rally scorecard")
+	check(Records.summary(0,records_path)==before, "training leaves the wallet unchanged")
+	current_scene.replay_button.pressed.emit()
+	await scene_changed
+	await wait_physics(5)
+	check(current_scene.player.driving_delivery and current_scene.round_manager.completed_orders==0,"rally restarts in the van")
+	change_scene_to_file(MENU)
+	await scene_changed
+	check(not get_meta("van_rally"),"normal shopping restored on exit")

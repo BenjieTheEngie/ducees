@@ -27,6 +27,9 @@ var match_earnings: int = 0
 var completed_orders: int = 0
 var delivery_pending: bool = false
 var driving_delivery: bool = false
+var rally := false
+var rally_wins := 0
+const District = preload("res://store/district.gd")
 
 var required_items: Array[StringName] = []
 var collected_items: Dictionary = {}
@@ -73,7 +76,10 @@ func _start_round() -> void:
 	completed_orders = 0
 	delivery_pending = false
 	driving_delivery = false
-	if timed_match:
+	if rally:
+		match_order.phase = Order.Phase.DRIVING
+		driving_delivery = true
+	elif timed_match:
 		match_order.begin(available_items, number_of_items, Time.get_ticks_usec())
 		_sync_match_order()
 	else:
@@ -92,7 +98,9 @@ func _start_round() -> void:
 	_paused_at_ms = -1
 	_paused_total_ms = 0
 	_last_display_tenth = -1
-	if required_items.is_empty():
+	if rally:
+		_update_hud("Beat the rival van")
+	elif required_items.is_empty():
 		_update_hud("No grocery pickups are configured in this level.")
 	elif timed_match:
 		_update_hud("Fill the order, checkout, then deliver outside!")
@@ -133,7 +141,7 @@ func _sync_match_order() -> void:
 func _process(_delta: float) -> void:
 	if finished or _round_started_ms < 0:
 		return
-	if timed_match and remaining_ms() <= 0:
+	if timed_match and not rally and remaining_ms() <= 0:
 		_finish_match()
 		return
 	if status_label == null and not hud_updated.has_connections():
@@ -169,7 +177,7 @@ func remaining_ms() -> int:
 func _action_allowed() -> bool:
 	if finished or _round_started_ms < 0 or _paused_at_ms >= 0:
 		return false
-	if timed_match and remaining_ms() <= 0:
+	if timed_match and not rally and remaining_ms() <= 0:
 		_finish_match()
 		return false
 	return true
@@ -268,6 +276,25 @@ func try_load_vehicle() -> bool:
 func try_delivery() -> bool:
 	if not timed_match or not _action_allowed() or not driving_delivery:
 		return false
+	if rally:
+		var bay = get_parent().get_node("DeliveryBay")
+		if bay.active_stop != completed_orders:
+			return false
+		if not bay.rival_done:
+			rally_wins += 1
+		completed_orders += 1
+		if completed_orders == District.STOPS.size():
+			finished = true
+			get_tree().set_meta(RESULT_META, {
+				"kind":"rally", "wins":rally_wins, "total":completed_orders,
+				"time_text": Rules.format_time(_elapsed_ms()), "replay_path":get_parent().scene_file_path
+			})
+			get_tree().call_deferred("change_scene_to_file","res://ui/end_screen.tscn")
+		else:
+			_play_cue(SoundCues.checkout_sound())
+			_update_hud("Next delivery")
+			shopping_list_changed.emit()
+		return true
 	var pay: int = match_order.deliver()
 	if pay <= 0:
 		return false
@@ -312,8 +339,9 @@ func _update_hud(message: String) -> void:
 		hud_updated.emit({
 			"required": required_items, "collected": collected_items.keys(),
 			"phase": match_order.phase if timed_match else Order.Phase.SHOPPING,
-			"earnings": match_earnings, "completed_orders": completed_orders
-		}, remaining_ms() if timed_match else _elapsed_ms(), message)
+			"earnings": match_earnings, "completed_orders": completed_orders,
+			"rally": rally, "wins": rally_wins
+		}, remaining_ms() if timed_match and not rally else _elapsed_ms(), message)
 		if status_label == null:
 			return
 	if status_label == null:

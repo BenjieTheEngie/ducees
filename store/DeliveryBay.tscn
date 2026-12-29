@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://store/district.gd" id="street"]
+
 [ext_resource type="Script" path="res://store/props/delivery_trim.gd" id="trim"]
 
 [ext_resource type="Script" path="res://store/delivery_zone.gd" id="1_delivery"]
@@ -38,6 +40,7 @@ size = Vector3(3.6, 2.4, 3.0)
 size = Vector3(5.5, 0.35, 0.35)
 
 [node name="DeliveryBay" type="Node3D"]
+script = ExtResource("street")
 
 [node name="ParkingApron" type="MeshInstance3D" parent="."]
 position = Vector3(6, 0.012, 20)
@@ -191,7 +194,7 @@ outline_size = 9
 text = "LOADING BAY"
 
 [node name="Dropoff" type="Area3D" parent="."]
-position = Vector3(6.8, 1.1, 35.5)
+position = Vector3(6.8, 1.1, 84)
 collision_layer = 0
 collision_mask = 1
 monitorable = false
@@ -208,7 +211,7 @@ mesh = SubResource("Box")
 material_override = SubResource("Paint")
 
 [node name="Marker" type="Label3D" parent="Dropoff"]
-position = Vector3(0, 2.0, 0)
+position = Vector3(0, 3.8, 0)
 billboard = 1
 font_size = 72
 pixel_size = 0.009

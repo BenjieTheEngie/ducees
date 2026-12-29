@@ -6,7 +6,11 @@ A work-in-progress 3D arcade supermarket party game inspired by the team's Milan
 
 1. Pull the latest `master` branch from GitHub.
 2. Open the repository-root `project.godot` with Godot 4.7.2 (not the nested legacy prototype).
-3. Press F5 and choose a five-minute match, Practice, Private party, or Locker room.
+3. Press F5 and choose a five-minute match, Practice, Van Rally, Private party, or Locker room.
+
+Choose Market (8 aisles), Harbor (12) or Depot (16) beside the order size. The host chooses the branch before opening a party. In the locker, the gold selector changes the shopper. Save with **Equip look**.
+
+**Van Rally** runs all seven routes against a red van without shopping. Follow the gold line and aim for the ring. Press **F** with a rival behind you to drop a banana peel. [Driving guide](docs/delivery_driving.md)
 
 ### Windows playtest
 
@@ -28,7 +32,7 @@ The private validation workflow packages a Windows x64 ZIP when run manually or 
 | A / D | Steer |
 | Hold Shift while moving forward | Sprint with a cart for up to three seconds |
 | Mouse | Look and steer while shopping |
-| F | Use held multiplayer power-up |
+| F | Use a shopping power in a party or drop a peel while driving |
 | V | Toggle first-person and trailing camera while shopping |
 | M | Show or hide the live map |
 | Q / E or drag | Rotate your shopper in the locker |
@@ -39,10 +43,10 @@ The private validation workflow packages a Windows x64 ZIP when run manually or 
 - Five-minute repeatable shopping, checkout, load van, drive and drop-off cycle.
 - 24 grocery types, original low-poly product models, stocked shelves and seeded aisle changes.
 - Aisle signs, department counters and a shared live map with nearest-item bearings, active checkout lanes and delivery targets.
-- [Busy aisles](docs/store_variants.md) with three shoppers, six stock workers and 20 striped cases per timed match. Practice retains its quieter floor.
+- [Busy aisles](docs/store_variants.md) with three shoppers, six stock workers and 20 to 28 striped cases per timed match. Practice retains its quieter floor.
 - Shared sprint meter for solo and parties, plus competitive energy drinks, spills and quack blasters in parties.
 - Independent earnings, standings with shared ties, saved local wallet and replay.
-- [Locker room](docs/locker.md) with 15 original hats, a bare-head option, eight store uniforms, earned-cash purchases, a pinned savings goal, 3D preview and visible party outfits.
+- [Locker room](docs/locker.md) with male and female shoppers, 15 original hats, a bare-head option, eight store uniforms, earned-cash purchases, a pinned savings goal, 3D preview and visible party outfits.
 - Arcade cart momentum and delivery van steering.
 - Compact host-authoritative multiplayer snapshots, smoother remote shopper motion, and graceful mid-match departures.
 

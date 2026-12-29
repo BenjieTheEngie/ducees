@@ -11,6 +11,7 @@ const TURN_LIMIT: float = 9.0
 const VehicleMount = preload("res://store/vehicle_mount.gd")
 const ShopperView = preload("res://store/shopper_view.gd")
 var shopper_view: ShopperView
+const District = preload("res://store/district.gd")
 const DriveMotion = preload("res://game/drive_motion.gd")
 var driving_delivery: bool = false
 var _vehicle_mount: Node3D
@@ -90,10 +91,10 @@ func simulate(throttle: float, target_yaw: float, pitch: float, delta: float, sp
 	camera_arm.rotation.x = 0.0 if driving_delivery else clampf(pitch, -1.35, 1.35)
 	var speed := sprint.tick(delta, sprint_held, throttle, driving_delivery, speed_scale)
 	if driving_delivery:
-		speed = 9.9
+		speed = 12.0 * District.traction(global_position)
 	var requested := throttle * (speed if throttle >= 0.0 else REVERSE_SPEED * (1.8 if driving_delivery else 1.0)) * speed_scale
 	var forward: Vector3 = -global_transform.basis.z.normalized()
-	var grip: float = 3.4 if driving_delivery else 5.5
+	var grip: float = 10.6 if driving_delivery else 5.5
 	var horizontal := Vector3.ZERO if speed_scale <= 0.0 else DriveMotion.step(velocity, forward, requested, ACCELERATION, BRAKING, grip, delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z

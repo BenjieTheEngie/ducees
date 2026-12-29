@@ -82,7 +82,7 @@ func _store_shell() -> void:
 			old.hide()
 	b.box(Vector3(0, 5.91, -7.2), Vector3(40.4, 0.22, 41.6), Color("d2dfda"))
 	for wall in $Perimeter.get_children():
-		if not str(wall.name).ends_with("Wall"):
+		if wall.name == &"RightWall" or not str(wall.name).ends_with("Wall"):
 			continue
 		var face: MeshInstance3D = wall.get_node("Visual")
 		var paint := StandardMaterial3D.new()
@@ -105,7 +105,7 @@ func _store_shell() -> void:
 			_lit.box(Vector3(x, 5.127, z), Vector3(3.31, 0.049, 0.54), WHITE)
 	for x in [-15, -10, -5, 0, 5, 10, 15]:
 		b.box(Vector3(x, 5.69, -7.2), Vector3(0.09, 0.2, 41.2), Color("bad1ce"))
-	for side in [-1, 1]:
+	for side in [-1]:
 		for i in range(11):
 			var pos := Vector3(19.798 * side, 1.874, -25.6 + i * 3.57)
 			b.box(pos, Vector3(0.08, 2.05, 3.13), INK)
@@ -200,23 +200,8 @@ func _outside() -> void:
 	for side in [-1, 1]:
 		b.box(Vector3(6.8 + side * 3.21, 0.042, 33.61), Vector3(0.087, 0.014, 14.1), WHITE)
 		b.box(Vector3(6.8 + side * 4.296, 0.006, 34.5), Vector3(1.6, 0.05, 15.82), Color("c5c6b5"))
-		for i in range(5):
+		for i in range(4):
 			var p := Vector3(6.8 + (7.2 + (i % 2) * 1.3) * side, 0, 28.1 + i * 4.2)
 			b.drum(p + Vector3.UP * 1.05, 0.262, 2.08, Color("77533d"), 0.201)
 			for j in range(3):
 				b.drum(p + Vector3.UP * (2.3 + j * 1.01), 1.51 - 0.308 * j, 1.95, Color("287c5e") if j % 2 else Color("469d64"), 0.15, 0.97, 8)
-	for i in range(3):
-		var x := -4.6 + 11.4 * i
-		var paint: Color = [Color("d6754a"), Color("5ca5bf"), Color("e5b443")][i]
-		b.box(Vector3(x, 1.817, 45), Vector3(8.14, 3.645, 6.0), paint)
-		b.box(Vector3(x, 3.626, 45), Vector3(8.53, 0.23, 6.48), WHITE)
-		b.box(Vector3(x, 4.414, 45), Vector3(8.62, 1.511, 6.56), INK, 0.035, 0.57)
-		b.box(Vector3(x, 1.173, 41.93), Vector3(1.346, 2.396, 0.215), CORAL if i == 1 else TEAL)
-		b.box(Vector3(x, 2.6, 41.5), Vector3(2.08, 0.19, 1.32), WHITE)
-		b.ball(Vector3(x + 0.48, 1.24, 41.8), Vector3.ONE * 0.11, GOLD)
-		for d in [-1, 1]:
-			var px: float = x + d * 2.38
-			b.box(Vector3(px, 1.836, 41.89), Vector3(1.662, 1.585, 0.145), WHITE)
-			b.box(Vector3(px, 1.836, 41.799), Vector3(1.48, 1.409, 0.105), INK)
-			b.box(Vector3(px, 1.836, 41.704), Vector3(0.079, 1.427, 0.115), WHITE)
-			b.box(Vector3(px, 1.836, 41.704), Vector3(1.5, 0.081, 0.115), WHITE)

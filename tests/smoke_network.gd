@@ -49,6 +49,7 @@ func finish() -> void:
 
 func _run() -> void:
 	host_role = OS.get_cmdline_user_args().has("--host")
+	set_meta("branch", 2 if host_role else 0)
 	if change_scene_to_file(GAME) != OK or not await wait_until(func(): return current_scene != null and current_scene.scene_file_path == GAME):
 		check(false, "party scene loads")
 		finish()
@@ -121,7 +122,11 @@ func run_host() -> void:
 	check(int(state["players"][client_id]["earnings"]) == 0, "loading does not pay")
 	var van_start: Vector3 = client_racer.global_position
 	check(await wait_until(func(): return client_racer.global_position.distance_to(van_start) > 0.65, 8000), "remote van movement reaches host")
-	await create_timer(1.1).timeout
+	check(await wait_until(func(): return not game.chaos.spills.is_empty(), 4500), "client peel accepted by host")
+	client_racer.global_position = Vector3(38,1,48)
+	client_racer.velocity = Vector3.ZERO
+	await wait_physics(8)
+	check(authority.orders[client_id].earnings == 0,"incorrect house never pays")
 	client_racer.global_position = game.get_node("DeliveryBay/Dropoff").global_position
 	client_racer.velocity = Vector3.ZERO
 	await wait_physics(10)
@@ -156,6 +161,7 @@ func run_client() -> void:
 		return
 	check(true, "client receives match start and snapshot")
 	check(game.mode_option.selected == 0, "client follows order size selected by host")
+	check(game.branch.index == 2 and game.branch.racks.size() == 8, "guest uses host Depot branch")
 	check(game.call("layout_signature") == game.get("latest_state").get("layout_signature", {}), "client matches host seeded layout")
 	check(game.get("latest_state").get("npc_poses", {}).size() == 9, "client receives three shoppers and six crew")
 	check(game.get("latest_state").get("chaos", {}).get("stations", []).size() == 6, "client receives six power-up stations")
@@ -176,8 +182,11 @@ func run_client() -> void:
 		check(false, "client receives van mode")
 		return
 	check(true, "client receives van mode")
+	check(game.latest_state.chaos.players[id].held == &"Banana peel","client sees a peel")
 	Input.action_press("move_forward")
-	await create_timer(0.9).timeout
+	await wait_until(func(): return game.racers[id].global_position.z > 32, 3000)
+	game.use_held_item()
+	check(await wait_until(func(): return not game.latest_state.chaos.spills.is_empty(),3000),"host replicates peel to client")
 	Input.action_release("move_forward")
 	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("earnings", 0)) == 45, 15000):
 		check(false, "client receives authoritative delivery score")

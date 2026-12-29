@@ -11,6 +11,9 @@ const MAP_TILE := Color("29616a")
 const MUTED := Color("a7c7c6")
 const RIVAL := Color("ff907f")
 
+const District = preload("res://store/district.gd")
+var district: District
+var branch
 var map_open := true
 var objective := ""
 var targets: Dictionary = {}
@@ -43,6 +46,8 @@ func _ready() -> void:
 
 func bind_level(level: Node, racer: Node3D, pickups: Dictionary, practice := false) -> void:
 	_racer = racer
+	district = level.get_node("DeliveryBay")
+	branch = level.get_node("Branch")
 	_practice = practice
 	_order = {}
 	_scores = {}
@@ -105,7 +110,7 @@ func refresh(order: Dictionary, clock_ms: int, message := "") -> void:
 	match int(order.phase):
 		Order.Phase.DRIVING:
 			objective = "DRIVE TO DROP-OFF"
-			targets["Drop-off"] = _goals["Drop-off"]
+			targets["Drop-off"] = _flat(District.address(order.completed_orders))
 		Order.Phase.DELIVERY:
 			objective = "LOAD THE VAN OUTSIDE"
 			targets["Load van"] = _goals["Load van"]
@@ -128,6 +133,11 @@ func refresh(order: Dictionary, clock_ms: int, message := "") -> void:
 			nearest = label
 			_bearing = _flat(-_racer.global_basis.z).angle_to(offset)
 	queue_redraw()
+
+
+func finish_drive(won: bool) -> void:
+	_notice = ("Delivered!    /    " if _order.get("rally",false) else _notice + "    /    ") + ("Beat the rival!" if won else "Rival arrived first")
+	_notice_until = Time.get_ticks_msec() + 2400
 
 
 func _panel(rect: Rect2, color: Color, radius := 11) -> void:
@@ -154,9 +164,10 @@ func _draw() -> void:
 	var items: Array = _order.required
 	var got: Array = _order.collected
 	var shopping := objective == "SHOPPING LIST"
+	var rally: bool = _order.get("rally",false)
 	_panel(Rect2(17, 17, 238, 52), DARK)
-	_word(Vector2(31, 51), Rules.format_time(_clock), 25, RIVAL if _clock < 30000 and not _practice else S.PAPER)
-	_word(Vector2(138, 51), "Practice" if _practice else "$%d" % _order.earnings, 19 if _practice else 24, S.GOLD, 102)
+	_word(Vector2(31, 51), Rules.format_time(_clock), 25, RIVAL if _clock < 30000 and not _practice and not rally else S.PAPER)
+	_word(Vector2(138, 51), "Van Rally" if rally else ("Practice" if _practice else "$%d" % _order.earnings), 18 if _practice or rally else 24, S.GOLD, 102)
 	_panel(Rect2(17, 76, 238, 39 + 25 * items.size() if shopping else 39), S.PAPER)
 	_word(Vector2(31, 101), objective, 16, S.SEA)
 	if shopping:
@@ -173,11 +184,17 @@ func _draw() -> void:
 				draw_polyline(PackedVector2Array([Vector2(35,y-6),Vector2(37,y-4),Vector2(41,y-8)]), S.PAPER, 1.5, true)
 			_word(Vector2(53,y), str(item), 17, S.FOG if done else S.INK)
 			_word(Vector2(146,y), str(_locations.get(item, {}).get("hint", "")), 15, S.INK if current else S.SEA, 94)
-	if not _practice:
+	if rally:
+		_panel(Rect2(17,121,238,30),DARK)
+		_word(Vector2(31,142),"Stop   %d / %d" % [_order.completed_orders+1,District.STOPS.size()],15,S.MINT)
+		_word(Vector2(124,142),"Wins   %d" % _order.wins,15,S.GOLD,115)
+	elif not _practice:
 		var y := 121 + (25 * items.size() if shopping else 0)
 		_panel(Rect2(17,y,238,30), DARK, 9)
 		_word(Vector2(31,y+21), "Delivered   %d" % _order.completed_orders, 15, S.MINT)
 		_word(Vector2(134,y+21), "+$%d / order" % (Order.BASE_PAY + Order.ITEM_PAY * items.size()), 14, S.GOLD, 106)
+	if _order.phase == Order.Phase.DRIVING:
+		_drive_panel()
 	if map_open:
 		_draw_map()
 	if not _scores.is_empty():
@@ -231,7 +248,7 @@ func _draw_party() -> void:
 		y += 23
 	var held := str(_powers.get("held",""))
 	_panel(Rect2(x,76+h,197,35), S.GOLD if held != "" else DARK)
-	_word(Vector2(x+14,99+h), "F    " + held if held != "" else "Find a power-up", 16, S.INK if held != "" else MUTED)
+	_word(Vector2(x+14,99+h), "F    " + held if held != "" else ("Peel used" if _order.phase == Order.Phase.DRIVING else "Find a power-up"), 16, S.INK if held != "" else MUTED)
 	for effect in [["stun_ms", "Quacked!"], ["slow_ms","Slipped!"], ["boost_ms","Speed boost"]]:
 		var ms := int(_powers.get(effect[0], 0))
 		if ms > 0:
@@ -253,12 +270,18 @@ func _draw_map() -> void:
 	_panel(Rect2(x,y,197,239), DARK, 16)
 	var pos := _flat(_racer.global_position)
 	var outside: bool = _order.phase in [Order.Phase.DELIVERY, Order.Phase.DRIVING] or pos.y > 13.4
-	_map_scale = 2.68 if outside else 4.19
-	_map_origin = Vector2(x+98, y+39 + 27.8 * _map_scale)
+	var w: float = branch.WIDTHS[branch.index]
+	_map_scale = minf(174.0/(40.0+w), 3.45 if outside else 4.19)
+	_map_origin = Vector2(x+98-w*0.5*_map_scale, y+38 + 27.8*_map_scale + (0 if outside else (174.0-41.2*_map_scale)*0.5))
+	if _order.phase == Order.Phase.DRIVING:
+		_road_map(x,y,pos)
+		return
 	_word(Vector2(x+14,y+24), "DELIVERY" if outside else "STORE MAP", 14, S.PAPER)
 	_word(Vector2(x+129,y+24), "M", 14, MUTED, 51)
 	var top_left := _pin(Vector2(-20,-27.8))
-	draw_rect(Rect2(top_left, Vector2(40,41.2)*_map_scale), MAP_TILE)
+	draw_rect(Rect2(top_left, Vector2(40+w,41.2)*_map_scale), MAP_TILE)
+	for rack: Rect2 in branch.racks:
+		draw_rect(Rect2(_pin(rack.position),rack.size*_map_scale),MUTED)
 	for i in range(8):
 		var far := i < 4
 		var start := _pin(Vector2(Variation.X_CENTERS[i], -22.2 if far else -2.5))
@@ -268,11 +291,11 @@ func _draw_map() -> void:
 	draw_line(_pin(Vector2(2,13.4)),_pin(Vector2(10,13.4)),S.JADE,3)
 	if outside:
 		draw_rect(Rect2(_pin(Vector2(0,13.4)),Vector2(12,13)*_map_scale),MAP_TILE)
-		draw_rect(Rect2(_pin(Vector2(3.5,26.3)),Vector2(6.6,14)*_map_scale),MAP_TILE)
+		draw_rect(Rect2(_pin(Vector2(3.5,26.3)),Vector2(6.6,2)*_map_scale),MAP_TILE)
 	for carton in _cartons:
 		draw_rect(Rect2(_pin(carton)-Vector2(2,2),Vector2(4,4)),Color("dfa273"))
 	for point in _others:
-		if _inside(point, outside):
+		if _inside(point, outside) or (point.x>20 and point.x<=20+w and point.y<=13.5):
 			draw_circle(_pin(point), 4, RIVAL, true, -1, true)
 	for item in targets:
 		var p := _pin(targets[item])
@@ -292,4 +315,70 @@ func _draw_map() -> void:
 
 
 static func _inside(point: Vector2, outside: bool) -> bool:
-	return absf(point.x) <= 20 and point.y >= -28 and point.y <= (40.5 if outside else 13.5)
+	return absf(point.x) <= 20 and point.y >= -28 and point.y <= (27.5 if outside else 13.5)
+
+
+func _drive_panel() -> void:
+	var index := int(_order.completed_orders) % District.STOPS.size()
+	var here := _flat(_racer.global_position)
+	var road := District.traction(_racer.global_position) > 0.5
+	_panel(Rect2(17,159,238,87),DARK)
+	_word(Vector2(31,185),District.NAMES[index] + " St",21,S.GOLD)
+	_word(Vector2(31,211),"%d km/h" % roundi(_racer.velocity.length()*3.6),16,S.PAPER)
+	_word(Vector2(128,211),"On road" if road else "On grass",15,S.MINT if road else RIVAL)
+	var guide := "Follow the gold line"
+	var stop: Vector2 = District.STOPS[index]
+	if absf(here.x-stop.x)<4:
+		guide = "Enter gold ring" if _distance < 12 else "Follow Maple"
+	elif absf(here.x-6.8) < 5:
+		var turn := minf(73,stop.y)
+		guide = ("Left" if stop.x>6.8 else "Right") + (" on Bay" if turn==48 else " on Pine")
+		guide += "   •   %d m" % ceili(turn-here.y) if turn-here.y>9 else "   •   Turn now"
+		if here.y > turn+5 or -_racer.global_basis.z.z < 0.5:
+			guide = "Follow the gold line"
+	elif stop.y == 84:
+		guide = "Turn toward Maple"
+	else:
+		guide = "Enter gold ring" if _distance<12 else "Follow the gold line"
+	_word(Vector2(31,234),guide,15,S.PAPER)
+	if not _scores.is_empty():
+		return
+	_panel(Rect2(17,size.y-140,238,82),DARK)
+	var rival := "Rival delivered" if district.rival_done else ("Rival on route" if district.launched else "W   Start driving")
+	if district.rival_slow>0 and not district.rival_done:
+		rival = "Rival slipped!  %.1fs" % district.rival_slow
+	_word(Vector2(31,size.y-114),rival,16,RIVAL)
+	var tip := "F    Drop banana peel" if here.y>=29 else "Peel arms past curb"
+	_word(Vector2(31,size.y-91),tip if district.available and not district.rival_done else "Peel spent" if not district.available else "Finish the route",16,S.GOLD)
+	_word(Vector2(31,size.y-70),"Beat the red van",14,S.PAPER)
+
+
+func _road_map(x: float, y: float, pos: Vector2) -> void:
+	_map_scale = 2.14
+	_map_origin = Vector2(x+84,y+1)
+	_word(Vector2(x+14,y+24),"DELIVERY",14,S.PAPER)
+	_word(Vector2(x+131,y+24),"M",14,MUTED,48)
+	draw_rect(Rect2(_pin(Vector2(3.3,21)),Vector2(7,20)*_map_scale),MAP_TILE)
+	for road: Rect2 in District.ROADS:
+		draw_rect(Rect2(_pin(road.position),road.size*_map_scale),MAP_TILE)
+	for stop: Vector2 in District.STOPS:
+		draw_circle(_pin(stop),3,MUTED)
+	var path := District.route(_order.completed_orders)
+	for i in range(1,path.size()):
+		draw_line(_pin(path[i-1]),_pin(path[i]),S.GOLD,2.25,true)
+	draw_circle(_pin(path.back()),6,S.GOLD)
+	draw_circle(_pin(path.back()),9,S.PAPER,false,1.4,true)
+	if is_instance_valid(district.opponent) and not district.rival_done:
+		draw_circle(_pin(_flat(district.opponent.position)),4,RIVAL)
+	for p in _others:
+		if p.y >= 20:
+			draw_circle(_pin(p),4,RIVAL)
+	var marker := _pin(pos).clamp(Vector2(x+10,y+35),Vector2(x+187,y+205))
+	_arrow(marker,-_racer.global_rotation.y,S.INK,11)
+	_arrow(marker,-_racer.global_rotation.y,Color.WHITE,8)
+	draw_circle(Vector2(x+19,y+221),4,S.GOLD)
+	_word(Vector2(x+29,y+226),"Stop",13,S.PAPER)
+	draw_circle(Vector2(x+83,y+221),4,RIVAL)
+	_word(Vector2(x+93,y+226),"Rival",13,S.PAPER)
+	_arrow(Vector2(x+145,y+221),0,Color.WHITE,7)
+	_word(Vector2(x+155,y+226),"You",13,S.PAPER)

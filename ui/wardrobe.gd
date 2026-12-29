@@ -28,6 +28,7 @@ var _pager: Label
 var _buy: Button
 var _reset: Button
 var _zoom: Button
+var _shopper: Button
 var _tabs: Dictionary = {}
 var _cells: Array[Dictionary] = []
 var _page_buttons: Array[Button] = []
@@ -86,7 +87,8 @@ func _build() -> void:
 	_wearing = S.label(_root, "", Rect2(30, 511, 376, 32), 15, S.PAPER, HORIZONTAL_ALIGNMENT_CENTER)
 	S.button(_root, "‹", Rect2(28, 569, 55, 48), _rotate.bind(-0.52), S.SEA, S.PAPER, 32)
 	S.button(_root, "›", Rect2(352, 569, 56, 48), _rotate.bind(0.52), S.SEA, S.PAPER, 32)
-	_zoom = S.button(_root, "Zoom in", Rect2(96, 569, 243, 48), _toggle_zoom, S.MINT, S.INK, 17)
+	_zoom = S.button(_root, "Zoom in", Rect2(91, 569, 108, 48), _toggle_zoom, S.MINT, S.INK, 17)
+	_shopper = S.button(_root, "", Rect2(207, 569, 137, 48), _swap, S.GOLD, S.INK, 16)
 	_tabs.hat = S.button(_root, "Hats", Rect2(436, 89, 150, 44), _tab.bind("hat"))
 	_tabs.outfit = S.button(_root, "Uniforms", Rect2(597, 89, 150, 44), _tab.bind("outfit"))
 	_pager = S.label(_root, "", Rect2(946, 88, 111, 44), 17, S.FOG, HORIZONTAL_ALIGNMENT_CENTER)
@@ -185,7 +187,16 @@ func _go_to_goal() -> void:
 	_tab(slot)
 
 
+func _swap() -> void:
+	if preview.get("female", false):
+		preview.erase("female")
+	else:
+		preview["female"] = true
+	_refresh("Choose Equip look to save your shopper.")
+
+
 func _refresh(message := "") -> void:
+	_shopper.text = "‹   Female   ›" if preview.get("female", false) else "‹   Male   ›"
 	_stage.present(preview)
 	_wallet.text = "Wallet   " + Closet.cash(state.wallet)
 	_goal.visible = not state.goal.is_empty()
@@ -257,7 +268,7 @@ func _action() -> void:
 func _commit() -> void:
 	if _quoted_cost < 0:
 		return
-	var result := Closet.apply(preview.hat, preview.outfit, _quoted_cost, records_path)
+	var result := Closet.apply(preview.hat, preview.outfit, _quoted_cost, records_path, preview.get("female", false))
 	_quoted_cost = -1
 	_receipt.hide()
 	state = Closet.profile(records_path)

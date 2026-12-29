@@ -4,7 +4,19 @@ Extract the entire ZIP. Keep Duckees.exe and Duckees.pck in the same
 folder and open Duckees.exe. Everyone should use the same build.
 This is an unsigned test build for Windows x64. No Godot install is needed.
 
+Pick Market (8 aisles), Harbor (12) or Depot (16) in the left selector.
+The party host chooses a store before opening Private party.
 Try Standard shop and Start 5-minute match to see the busy store.
+
+Choose Van Rally to drive all seven stops solo. Each leg starts from
+the loading bay. Follow the gold line and turn into the marked ring.
+W accelerates, S brakes and reverses. Ease off before intersections.
+Press F past the curb to drop one banana peel behind your van.
+Try it when the red van is behind you on the first stretch.
+Win four of seven legs to beat the rival. Rally pays no wallet cash.
+
+The gold button below the locker preview switches Male / Female.
+Select Equip look to save the change for free with owned gear.
 Hold Shift while moving forward for up to three seconds. The sprint
 meter fills while you rest, cruise or drive the van. If it empties,
 wait for 40% before sprinting again. Watch for striped boxes and workers
@@ -23,8 +35,7 @@ Practice is timed separately and pays no cash.
 Solo playtest
 Play a Standard match in each camera view. Check the total deliveries,
 where you had to brake, and whether a snag felt unfair. Try one more
-match after pinning a goal. The countdown is five minutes in every mode
-except Practice.
+match after pinning a goal. Practice and Van Rally count up. Paid matches count down.
 
 For two to four people on one trusted home network
 
@@ -44,7 +55,7 @@ A/D or arrows     Steer
 Mouse             Steer and look while shopping
 V                 Switch shopping camera
 M                 Toggle map
-F                 Use held power in a party
+F                 Drop a peel while driving or use a party shopping power
 Esc               Pause solo or release the mouse in a party
 Q/E or drag       Rotate your shopper in the locker
 

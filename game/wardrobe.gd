@@ -45,7 +45,10 @@ static func safe_look(value: Variant) -> Dictionary:
 		var hat: Variant = value.get("hat")
 		var outfit: Variant = value.get("outfit")
 		if hat is String and outfit is String and valid_look(hat, outfit):
-			return {"hat": hat, "outfit": outfit}
+			var clean := {"hat": hat, "outfit": outfit}
+			if is_same(value.get("female"), true):
+				clean["female"] = true
+			return clean
 	return {"hat": DEFAULT_HAT, "outfit": DEFAULT_OUTFIT}
 
 
@@ -61,6 +64,8 @@ static func _read(cfg: ConfigFile) -> Dictionary:
 		"hat": hat if HATS.has(hat) and owned.has(hat) else DEFAULT_HAT,
 		"outfit": outfit if OUTFITS.has(outfit) and owned.has(outfit) else DEFAULT_OUTFIT
 	}
+	if is_same(cfg.get_value("wearing", "female", false), true):
+		look["female"] = true
 	var goal: Variant = cfg.get_value("closet_goal", "item", "")
 	if not goal is String or owned.has(goal) or (not HATS.has(goal) and not OUTFITS.has(goal)):
 		goal = ""
@@ -118,7 +123,7 @@ static func pin(id: String, path: String = Records.PATH) -> bool:
 
 ## Re-read before committing. A preview or stale confirmation can never
 ## create an unquoted charge. Both pieces and wallet share one save.
-static func apply(hat: String, outfit: String, confirmed_cost: int, path: String = Records.PATH) -> Dictionary:
+static func apply(hat: String, outfit: String, confirmed_cost: int, path: String = Records.PATH, female: Variant = null) -> Dictionary:
 	if not valid_look(hat, outfit):
 		return {"ok": false, "message": "Unknown item."}
 	var cfg := ConfigFile.new()
@@ -135,6 +140,8 @@ static func apply(hat: String, outfit: String, confirmed_cost: int, path: String
 		return {"ok": false, "message": "You need more delivery money."}
 	for id in [hat, outfit]:
 		cfg.set_value("closet", id, true)
+	if female is bool:
+		cfg.set_value("wearing", "female", female)
 	cfg.set_value("wearing", "hat", hat)
 	cfg.set_value("wearing", "outfit", outfit)
 	cfg.set_value("profile", "wallet", current.wallet - cost)
