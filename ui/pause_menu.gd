@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const Phone = preload("res://ui/phone_controls.gd")
+
 ## Local-only pause overlay. CanvasLayer processes input even when the tree
 ## is paused, and the round manager excludes the pause duration from results.
 @onready var overlay: Control = $Overlay
@@ -12,9 +14,18 @@ func _ready() -> void:
 	add_to_group("pause_controller")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	overlay.hide()
+	if Phone.enabled():
+		$Overlay/Center/Buttons/Controls.text = "Slide to drive. Push up past the ring to sprint.\nSwipe to aim. Tap Quack to clear a lane."
+		for button in [resume_button,restart_button,menu_button]:
+			button.custom_minimum_size.y = 76
 	resume_button.pressed.connect(_resume)
 	restart_button.pressed.connect(_restart)
 	menu_button.pressed.connect(_main_menu)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and is_node_ready() and Phone.enabled() and not get_tree().paused:
+		_pause()
 
 
 func _input(event: InputEvent) -> void:
@@ -47,7 +58,8 @@ func _resume() -> void:
 	overlay.hide()
 	_set_clock_pause(false)
 	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not Phone.enabled():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _restart() -> void:

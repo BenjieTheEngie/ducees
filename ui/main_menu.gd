@@ -1,5 +1,7 @@
 extends Control
 
+const Phone = preload("res://ui/phone_controls.gd")
+
 const Closet = preload("res://game/wardrobe.gd")
 const Stage = preload("res://ui/turntable.gd")
 const S = preload("res://ui/shop_style.gd")
@@ -43,6 +45,10 @@ func _update_best(index: int) -> void:
 	best_label.text = "Solo best   $%d      Party best   $%d      Practice   %s" % [
 		int(stats.best), int(stats.party_best), Rules.format_time(best) if best > 0 else "--:--.-"
 	]
+
+
+	if OS.has_feature("web") or OS.get_cmdline_user_args().has("--phone"):
+		best_label.text = "Best   $%d      Practice   %s" % [int(stats.best),Rules.format_time(best) if best > 0 else "--:--.-"]
 
 
 func _resize() -> void:
@@ -104,6 +110,14 @@ func _design() -> void:
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	S.paint(quit_button, S.PAPER, S.INK, 16, 1, S.LINE, 1)
 	S.rect(quit_button, 68, 570, 77, 38)
+	if Phone.enabled():
+		quit_button.hide()
+		if OS.has_feature("web") or OS.get_cmdline_user_args().has("--phone"):
+			multiplayer_button.hide()
+			S.rect(practice_button,68,384,232,56)
+			S.rect(rally,315,384,233,56)
+		S.label(ui,"Slide to drive   •   Swipe to aim   •   Tap to fire",Rect2(68,557,500,51),19,S.SEA)
+		return
 	S.label(ui, "W/S drive   A/D steer   Shift sprint   M map   V view", Rect2(159, 566, 410, 46), 15, S.FOG, HORIZONTAL_ALIGNMENT_LEFT, 600)
 
 

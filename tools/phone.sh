@@ -16,6 +16,7 @@ printf '\ntextures/vram_compression/import_etc2_astc=true\n' >> "$work/project.g
 sed -i.bak -e 's|config/name="ducees"|config/name="Duckees"|' \
   -e 's|stretch/mode="canvas_items"|stretch/mode="viewport"|' "$work/project.godot"
 rm "$work/project.godot.bak"
+printf '\n[input_devices]\npointing/emulate_touch_from_mouse=true\n' >> "$work/project.godot"
 preset=Phone
 file=index.html
 if [[ "${2:-}" == ios ]]; then

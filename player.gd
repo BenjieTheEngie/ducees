@@ -1,8 +1,11 @@
 extends CharacterBody3D
 
+const Phone = preload("res://ui/phone_controls.gd")
+
 ## Arcade first-person cart pushing: forward/reverse acceleration and A/D steering.
 const District = preload("res://store/district.gd")
 const Sprint = preload("res://game/sprint.gd")
+var pad: Phone
 var sprint := Sprint.new()
 @export var reverse_speed: float = 2.6
 @export var acceleration: float = Sprint.ACCEL
@@ -23,7 +26,8 @@ var _camera_rotation: Vector3
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not Phone.enabled():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	add_to_group("local_shopper")
 	_camera_position = $CameraArm/Camera.position
 	_camera_rotation = $CameraArm/Camera.rotation
@@ -42,12 +46,17 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	var throttle: float = 0.0
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	var boost := Input.is_action_pressed("sprint")
+	if pad:
+		throttle = pad.axis.y
+		rotate_y(-pad.axis.x * deg_to_rad(steering_degrees_per_second)*delta*(0.67 if driving_delivery else 1.0))
+		boost = pad.sprinting
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		throttle = Input.get_axis("move_back", "move_forward")
 		var steering: float = Input.get_axis("steer_left", "steer_right")
 		rotate_y(-steering * deg_to_rad(steering_degrees_per_second) * delta * (0.67 if driving_delivery else 1.0))
 
-	var speed := sprint.tick(delta, Input.is_action_pressed("sprint"), throttle, driving_delivery)
+	var speed := sprint.tick(delta, boost, throttle, driving_delivery)
 	if driving_delivery:
 		speed = 12.0 * District.traction(global_position)
 	var target_speed := throttle * (speed if throttle >= 0.0 else reverse_speed * (1.8 if driving_delivery else 1.0))
@@ -83,6 +92,8 @@ func set_delivery_driving(active: bool) -> void:
 	if driving_delivery == active:
 		return
 	driving_delivery = active
+	if pad:
+		pad.reset()
 	shopper_view.set_delivery(active)
 	velocity = Vector3.ZERO
 	_vehicle_mount.call("set_vehicle_active", active, true)

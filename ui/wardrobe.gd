@@ -1,5 +1,7 @@
 extends Control
 
+const Phone = preload("res://ui/phone_controls.gd")
+
 const S = preload("res://ui/shop_style.gd")
 const Stage = preload("res://ui/turntable.gd")
 const Backdrop = preload("res://ui/stage_backdrop.gd")
@@ -244,7 +246,7 @@ func _refresh(message := "") -> void:
 	_buy.disabled = not state.readable or not changed or state.wallet < cost
 	_reset.disabled = not changed
 	_buy.text = "Equipped" if not changed else ("Equip look" if cost == 0 else "Buy & equip   •   " + Closet.cash(cost))
-	_balance.text = "Drag the preview to rotate.  Q / E turn the view."
+	_balance.text = "Swipe the preview to rotate." if Phone.enabled() else "Drag the preview to rotate.  Q / E turn the view."
 	if not state.readable:
 		_balance.text = "Could not read your save. Purchases disabled."
 	elif cost > state.wallet:

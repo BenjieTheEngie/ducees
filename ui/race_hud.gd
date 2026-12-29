@@ -1,5 +1,7 @@
 extends Control
 
+const Phone = preload("res://ui/phone_controls.gd")
+
 ## Shared by practice, delivery matches and hosted games. Pins come from the
 ## actual stock for this match. No score, movement or inventory is set here.
 const Blaster = preload("res://game/blaster.gd")
@@ -15,6 +17,7 @@ const RIVAL := Color("ff907f")
 const District = preload("res://store/district.gd")
 var district: District
 var branch
+var pad: Phone
 var map_open := true
 var objective := ""
 var targets: Dictionary = {}
@@ -47,6 +50,14 @@ func _ready() -> void:
 
 func bind_level(level: Node, racer: Node3D, pickups: Dictionary, practice := false) -> void:
 	_racer = racer
+	if Phone.enabled():
+		if not pad:
+			pad = Phone.new()
+			add_child(pad)
+		var party_game := level.has_method("use_held_item")
+		pad.bind(self,level,racer,party_game)
+		if not party_game:
+			racer.pad = pad
 	district = level.get_node("DeliveryBay")
 	branch = level.get_node("Branch")
 	_practice = practice
@@ -163,6 +174,11 @@ func _arrow(at: Vector2, heading: float, ink: Color, length: float) -> void:
 func _draw() -> void:
 	if _order.is_empty() or not is_instance_valid(_racer):
 		return
+	var left := 0.0
+	if pad:
+		# Allow landscape camera cutouts and leave room for the home indicator.
+		left = pad.inset()
+		draw_set_transform(Vector2(left,0))
 	var items: Array = _order.required
 	var got: Array = _order.collected
 	var shopping := objective == "SHOPPING LIST"
@@ -197,21 +213,32 @@ func _draw() -> void:
 		_word(Vector2(134,y+21), "+$%d / order" % (Order.BASE_PAY + Order.ITEM_PAY * items.size()), 14, S.GOLD, 106)
 	if _order.phase == Order.Phase.DRIVING:
 		_drive_panel()
+	if pad:
+		draw_set_transform(Vector2.ZERO)
 	if map_open:
 		_draw_map()
 	if not _scores.is_empty():
+		if pad:
+			draw_set_transform(Vector2(0,35))
 		_draw_party()
-	if _order.phase != Order.Phase.DRIVING and (_scores.is_empty() or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE):
+		draw_set_transform(Vector2.ZERO)
+	if pad and _order.phase != Order.Phase.DRIVING:
+		_draw_blaster()
+	elif _order.phase != Order.Phase.DRIVING and (_scores.is_empty() or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE):
 		_draw_blaster()
 		_draw_sprint()
-	_panel(Rect2(17, size.y-48, 215, 32), DARK, 9)
-	_word(Vector2(30, size.y-26), "M   Map     /     " + ("W S   Drive" if _order.phase == Order.Phase.DRIVING else "V   Camera"), 15, S.PAPER)
+	if not pad:
+		_panel(Rect2(17, size.y-48, 215, 32), DARK, 9)
+		_word(Vector2(30, size.y-26), "M   Map     /     " + ("W S   Drive" if _order.phase == Order.Phase.DRIVING else "V   Camera"), 15, S.PAPER)
 	if not nearest.is_empty():
 		var cx := floorf(size.x * 0.5)
+		if pad:
+			draw_set_transform(Vector2(0,-31))
 		_panel(Rect2(cx-115, size.y-63, 230, 46), DARK, 23)
 		_arrow(Vector2(cx-88, size.y-40), _bearing, S.GOLD, 13)
 		_word(Vector2(cx-65,size.y-34), nearest, 18, S.PAPER)
 		_word(Vector2(cx+37,size.y-34), "%d m" % ceili(_distance), 17, S.GOLD, 56)
+	draw_set_transform(Vector2.ZERO)
 	if _notice != "" and Time.get_ticks_msec() < _notice_until:
 		var span := S.font().get_string_size(_notice, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 32
 		var x := (size.x - span) / 2
@@ -224,11 +251,12 @@ func _draw_blaster() -> void:
 	var y := size.y-161
 	var ready := gun.remaining <= 0
 	var tint := S.GOLD if ready else S.MINT
-	_panel(Rect2(17,y,215,41),DARK,9)
-	_panel(Rect2(29,y+9,53,22),tint,5)
-	_word(Vector2(39,y+25),"LMB",13,S.INK)
-	_word(Vector2(91,y+25),"Quack" if ready else "Charge",15,S.PAPER)
-	_word(Vector2(157,y+25),"Ready" if ready else "%.1fs" % gun.remaining,14,tint,62)
+	if not pad:
+		_panel(Rect2(17,y,215,41),DARK,9)
+		_panel(Rect2(29,y+9,53,22),tint,5)
+		_word(Vector2(39,y+25),"LMB",13,S.INK)
+		_word(Vector2(91,y+25),"Quack" if ready else "Charge",15,S.PAPER)
+		_word(Vector2(157,y+25),"Ready" if ready else "%.1fs" % gun.remaining,14,tint,62)
 	var camera := get_viewport().get_camera_3d()
 	if not camera:
 		return
@@ -267,6 +295,8 @@ func _draw_sprint() -> void:
 
 func _draw_party() -> void:
 	var x := size.x - 214
+	if pad:
+		x -= 245 + pad.inset()
 	var h := 16 + 23 * _scores.size()
 	_panel(Rect2(x,68,197,h), DARK)
 	var y := 91
@@ -277,14 +307,14 @@ func _draw_party() -> void:
 		y += 23
 	var held := str(_powers.get("held",""))
 	_panel(Rect2(x,76+h,197,35), S.GOLD if held != "" else DARK)
-	_word(Vector2(x+14,99+h), "F    " + held if held != "" else ("Peel used" if _order.phase == Order.Phase.DRIVING else "Find a power-up"), 16, S.INK if held != "" else MUTED)
+	_word(Vector2(x+14,99+h), ("Use   " if pad else "F    ") + held if held != "" else ("Peel used" if _order.phase == Order.Phase.DRIVING else "Find a power-up"), 16, S.INK if held != "" else MUTED)
 	for effect in [["stun_ms", "Quacked!"], ["slow_ms","Slipped!"], ["boost_ms","Speed boost"]]:
 		var ms := int(_powers.get(effect[0], 0))
 		if ms > 0:
 			_panel(Rect2(x,118+h,197,32), DARK)
 			_word(Vector2(x+14,140+h), "%s   %.1f s" % [effect[1], ms / 1000.0], 15, S.GOLD)
 			break
-	if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+	if not pad and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		_panel(Rect2(17,size.y-92,304,36), DARK)
 		_word(Vector2(30,size.y-68), "Clock running!   Esc to steer again", 16, S.GOLD)
 
@@ -294,8 +324,8 @@ func _pin(point: Vector2) -> Vector2:
 
 
 func _draw_map() -> void:
-	var x := size.x - 214
-	var y := size.y - 256
+	var x := size.x - 214 - (pad.inset() if pad else 0.0)
+	var y := 14.0 if pad else size.y - 256
 	_panel(Rect2(x,y,197,239), DARK, 16)
 	var pos := _flat(_racer.global_position)
 	var outside: bool = _order.phase in [Order.Phase.DELIVERY, Order.Phase.DRIVING] or pos.y > 13.4
@@ -306,7 +336,7 @@ func _draw_map() -> void:
 		_road_map(x,y,pos)
 		return
 	_word(Vector2(x+14,y+24), "DELIVERY" if outside else "STORE MAP", 14, S.PAPER)
-	_word(Vector2(x+129,y+24), "M", 14, MUTED, 51)
+	_word(Vector2(x+129,y+24), "Tap" if pad else "M", 14, MUTED, 51)
 	var top_left := _pin(Vector2(-20,-27.8))
 	draw_rect(Rect2(top_left, Vector2(40+w,41.2)*_map_scale), MAP_TILE)
 	for rack: Rect2 in branch.racks:
@@ -372,6 +402,11 @@ func _drive_panel() -> void:
 	_word(Vector2(31,234),guide,15,S.PAPER)
 	if not _scores.is_empty():
 		return
+	if pad:
+		_panel(Rect2(17,253,238,43),DARK)
+		var status := "Rival delivered" if district.rival_done else ("Rival slipped!" if district.rival_slow > 0 else "Beat the red van")
+		_word(Vector2(31,281),status,18,S.GOLD)
+		return
 	_panel(Rect2(17,size.y-140,238,82),DARK)
 	var rival := "Rival delivered" if district.rival_done else ("Rival on route" if district.launched else "W   Start driving")
 	if district.rival_slow>0 and not district.rival_done:
@@ -386,7 +421,7 @@ func _road_map(x: float, y: float, pos: Vector2) -> void:
 	_map_scale = 2.14
 	_map_origin = Vector2(x+84,y+1)
 	_word(Vector2(x+14,y+24),"DELIVERY",14,S.PAPER)
-	_word(Vector2(x+131,y+24),"M",14,MUTED,48)
+	_word(Vector2(x+131,y+24),"Tap" if pad else "M",14,MUTED,48)
 	draw_rect(Rect2(_pin(Vector2(3.3,21)),Vector2(7,20)*_map_scale),MAP_TILE)
 	for road: Rect2 in District.ROADS:
 		draw_rect(Rect2(_pin(road.position),road.size*_map_scale),MAP_TILE)

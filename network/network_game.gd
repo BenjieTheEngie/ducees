@@ -1,5 +1,7 @@
 extends Node3D
 
+const Phone = preload("res://ui/phone_controls.gd")
+
 ## Direct-IP peer-hosted prototype. Only the host simulates movement and
 ## scores. Clients submit bounded input and receive server snapshots.
 const Authority = preload("res://game/match_authority.gd")
@@ -426,7 +428,19 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 	race_hud.bind_level(self, racers[multiplayer.get_unique_id()], _pickup_nodes)
 	hud.show()
 	_input_enabled = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not Phone.enabled():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func fire_blaster() -> void:
+	if not match_running or not _input_enabled:
+		return
+	var shooter = racers.get(multiplayer.get_unique_id())
+	if shooter != null and not shooter.driving_delivery and shooter.shopper_view.blaster.remaining <= 0:
+		if hosting:
+			_pending_shots[1] = true
+		elif _can_send_to(1):
+			_request_shot.rpc_id(1,_match_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -442,12 +456,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			racer.get("shopper_view").toggle_view()
 		get_viewport().set_input_as_handled()
 	elif Blaster.pressed(event) and _input_enabled:
-		var shooter = racers.get(multiplayer.get_unique_id())
-		if shooter != null and not shooter.driving_delivery and shooter.shopper_view.blaster.remaining <= 0:
-			if hosting:
-				_pending_shots[1] = true
-			elif _can_send_to(1):
-				_request_shot.rpc_id(1,_match_id)
+		fire_blaster()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("use_item") and not event.is_echo() and _input_enabled:
 		use_held_item()
@@ -465,14 +474,15 @@ func _physics_process(delta: float) -> void:
 		return
 	var throttle: float = 0.0
 	if _input_enabled:
-		throttle = Input.get_axis("move_back", "move_forward")
+		throttle = race_hud.pad.axis.y if race_hud.pad else Input.get_axis("move_back", "move_forward")
 		var steering_racer: Node = racers.get(multiplayer.get_unique_id())
 		var steering_scale: float = 0.67 if steering_racer != null and bool(steering_racer.get("driving_delivery")) else 1.0
-		_local_yaw = wrapf(_local_yaw - Input.get_axis("steer_left", "steer_right") * 1.85 * delta * steering_scale, -PI, PI)
+		var turn: float = race_hud.pad.axis.x if race_hud.pad else Input.get_axis("steer_left", "steer_right")
+		_local_yaw = wrapf(_local_yaw - turn * 1.85 * delta * steering_scale, -PI, PI)
 	var local_id: int = multiplayer.get_unique_id()
 	if racers.has(local_id):
 		racers[local_id].get_node("CameraArm").rotation.x = _local_pitch
-	var sprint_held := _input_enabled and Input.is_action_pressed("sprint")
+	var sprint_held := _input_enabled and (race_hud.pad.sprinting if race_hud.pad else Input.is_action_pressed("sprint"))
 	_send_accum += delta
 	if hosting:
 		_inputs[1] = {"throttle": throttle, "sprint": sprint_held, "yaw": _local_yaw, "pitch": _local_pitch, "seq": _seq, "time": Time.get_ticks_msec()}
