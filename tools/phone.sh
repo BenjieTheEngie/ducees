@@ -10,6 +10,12 @@ python3 "$root/tools/prepare_smoke_project.py" "$work"
 mkdir -p "$out"
 mv "$work/tests" "$dest/checks"
 cp "$root/tools/phone_presets.cfg" "$work/export_presets.cfg"
+cp "$root/tools/phone_icon.svg" "$work/icon.svg"
+# ETC2 textures are required by mobile WebGL and the iOS exporter.
+printf '\ntextures/vram_compression/import_etc2_astc=true\n' >> "$work/project.godot"
+sed -i.bak -e 's|config/name="ducees"|config/name="Duckees"|' \
+  -e 's|stretch/mode="canvas_items"|stretch/mode="viewport"|' "$work/project.godot"
+rm "$work/project.godot.bak"
 preset=Phone
 file=index.html
 if [[ "${2:-}" == ios ]]; then
