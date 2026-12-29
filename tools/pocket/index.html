@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#096a69">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Duckees">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Duckees</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./index.apple-touch-icon.png">
+<link rel="icon" href="./index.icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,html{height:100%;overscroll-behavior:none;margin:0;overflow:hidden;touch-action:none;background:#096a69;color:#fff6df;font:600 17px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas,main,#rotate{position:fixed;inset:0;width:100%;height:100%;outline:none}
+main,#rotate{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;background:#096a69}
+img{width:min(28vmin,150px);display:block}
+h1{margin:-5px 0 0;font:italic 1000 clamp(2rem,10vmin,4rem)/1 Arial,sans-serif;letter-spacing:-.055em;text-shadow:0 .06em #132f39}
+progress{width:min(63vw,270px);height:12px;accent-color:#ffcb48}
+p{margin:0;max-width:31rem}button{background:#ffcb48;border:0;color:#132f39;border-radius:12px;font:inherit;padding:14px 30px}
+#rotate{display:none}#rotate p{font-size:1.2rem;color:#ffcb48}
+[hidden]{display:none!important}
+@media(orientation:portrait){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Duckees supermarket race" width="1152" height="648"></canvas>
+<main id="loading">
+<img src="./index.apple-touch-icon.png" alt="">
+<h1>DUCKEES</h1>
+<progress id="progress" max="1"></progress>
+<p id="info">Stocking the shelves…</p>
+<button hidden id="retry" onclick="location.reload()">Try again</button>
+</main>
+<section id="rotate">
+<img src="./index.apple-touch-icon.png" alt="">
+<h1>DUCKEES</h1>
+<p>Turn your phone sideways to play</p>
+<span>Keep portrait lock off.</span>
+</section>
+<script src="./index.js"></script>
+<script src="./launch.js"></script>
+</body>
+</html>

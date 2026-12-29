@@ -50,6 +50,14 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource' "$RUNNER_TEMP/phone.log"; then exit 1; fi
           timeout 55s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckphone/project" --fixed-fps 60 --script "$RUNNER_TEMP/duckphone/checks/test_phone.gd" -- --phone 2>&1 | tee "$RUNNER_TEMP/controls.log"
           grep -F "Duckees phone: 12/12 passed" "$RUNNER_TEMP/controls.log"
+      - name: Package Home Screen web app
+        run: |
+          python3 tools/pocket.py "$RUNNER_TEMP/duckphone/game"
+          cd "$RUNNER_TEMP/duckphone/game"
+          node --check launch.js
+          node --check index.js
+          gzip -t engine.bin
+          test -s index.apple-touch-icon.png
       - name: Private mobile bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

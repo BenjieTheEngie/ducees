@@ -1,0 +1,11 @@
+{
+  "name": "Duckees",
+  "short_name": "Duckees",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#096a69",
+  "theme_color": "#096a69",
+  "icons": [{"src":"./index.icon.png","sizes":"any","type":"image/png"}]
+}
