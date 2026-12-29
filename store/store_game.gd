@@ -1,5 +1,7 @@
 extends Node3D
 
+const Blaster = preload("res://game/blaster.gd")
+var _fire := false
 const Branch = preload("res://store/branch.gd")
 var branch := Branch.new()
 const Crew = preload("res://store/stock_crew.gd")
@@ -81,6 +83,24 @@ func _sync_vehicle() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _vehicle_active and event.is_action_pressed("use_item") and not event.is_echo():
+	if Blaster.pressed(event) and not _vehicle_active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_fire = true
+		get_viewport().set_input_as_handled()
+	elif _vehicle_active and event.is_action_pressed("use_item") and not event.is_echo():
 		$DeliveryBay.drop(player)
 		get_viewport().set_input_as_handled()
+
+
+func _physics_process(_delta: float) -> void:
+	if not _fire:
+		return
+	_fire = false
+	var gun: Blaster = player.shopper_view.blaster
+	if round_manager.driving_delivery or round_manager.finished or gun.remaining > 0:
+		return
+	var shot := gun.trace(player,$Shoppers)
+	var message := "Miss"
+	if shot.worker >= 0:
+		var npc := $Shoppers.get_child(shot.worker)
+		message = "Lane clear!" if npc.quack(Blaster.STAFF_SECONDS) else "Protected"
+	gun.play_shot(shot.point,message)

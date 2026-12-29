@@ -2,6 +2,7 @@ extends Control
 
 ## Shared by practice, delivery matches and hosted games. Pins come from the
 ## actual stock for this match. No score, movement or inventory is set here.
+const Blaster = preload("res://game/blaster.gd")
 const S = preload("res://ui/shop_style.gd")
 const Rules = preload("res://game/round_rules.gd")
 const Order = preload("res://game/delivery_order.gd")
@@ -60,8 +61,9 @@ func bind_level(level: Node, racer: Node3D, pickups: Dictionary, practice := fal
 	_cartons.clear()
 	for item in pickups:
 		var spot: Node3D = pickups[item]
+		spot.follow(racer)
 		var hint := str(spot.get("location_hint")).replace("Fridge / freezer", "Cold case")
-		_locations[item] = {"hint":hint, "pos": _flat(spot.global_position)}
+		_locations[item] = {"hint":hint, "spot":spot}
 	for box in get_tree().get_nodes_in_group("variant_obstacles"):
 		if level.is_ancestor_of(box):
 			_cartons.append(_flat(box.global_position))
@@ -118,7 +120,7 @@ func refresh(order: Dictionary, clock_ms: int, message := "") -> void:
 			objective = "SHOPPING LIST"
 			for item in order.required:
 				if not order.collected.has(item) and _locations.has(item):
-					targets[str(item)] = _locations[item].pos
+					targets[str(item)] = _flat(_locations[item].spot.closest_face(_racer.global_position))
 			if targets.is_empty() and not order.required.is_empty():
 				objective = "GO TO CHECKOUT"
 				for lane in ["Checkout 1", "Checkout 2"]:
@@ -200,6 +202,7 @@ func _draw() -> void:
 	if not _scores.is_empty():
 		_draw_party()
 	if _order.phase != Order.Phase.DRIVING and (_scores.is_empty() or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE):
+		_draw_blaster()
 		_draw_sprint()
 	_panel(Rect2(17, size.y-48, 215, 32), DARK, 9)
 	_word(Vector2(30, size.y-26), "M   Map     /     " + ("W S   Drive" if _order.phase == Order.Phase.DRIVING else "V   Camera"), 15, S.PAPER)
@@ -214,6 +217,32 @@ func _draw() -> void:
 		var x := (size.x - span) / 2
 		_panel(Rect2(x, 18, span, 36), S.GOLD)
 		_word(Vector2(x+16,42), _notice, 16, S.INK)
+
+
+func _draw_blaster() -> void:
+	var gun: Blaster = _racer.shopper_view.blaster
+	var y := size.y-161
+	var ready := gun.remaining <= 0
+	var tint := S.GOLD if ready else S.MINT
+	_panel(Rect2(17,y,215,41),DARK,9)
+	_panel(Rect2(29,y+9,53,22),tint,5)
+	_word(Vector2(39,y+25),"LMB",13,S.INK)
+	_word(Vector2(91,y+25),"Quack" if ready else "Charge",15,S.PAPER)
+	_word(Vector2(157,y+25),"Ready" if ready else "%.1fs" % gun.remaining,14,tint,62)
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return
+	var aim := Blaster.origin(_racer) + Blaster.aim(_racer)*5.5
+	if camera.is_position_behind(aim):
+		return
+	var center := camera.unproject_position(aim) * size / get_viewport_rect().size
+	draw_circle(center,3,DARK)
+	draw_circle(center,1.7,Color.WHITE)
+	draw_arc(center,10,0,TAU,32,DARK,3,true)
+	draw_arc(center,10,-PI/2,TAU*(1-gun.remaining/Blaster.RECHARGE)-PI/2,32,tint,2,true)
+	if gun.flash > 0:
+		_panel(Rect2(center.x-65,center.y+35,130,31),DARK)
+		_word(center+Vector2(-53,56),gun.feedback,15,S.GOLD,106)
 
 
 func _draw_sprint() -> void:

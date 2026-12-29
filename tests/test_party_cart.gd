@@ -48,6 +48,34 @@ func _collision_checks() -> void:
 	var box := Box.instantiate()
 	box.position = Vector3(0,0,-3.5)
 	room.add_child(box)
+	var staff := Node3D.new()
+	room.add_child(staff)
+	var worker := preload("res://store/props/HumanShopper.tscn").instantiate()
+	staff.add_child(worker)
+	var gun = driver.shopper_view.blaster
+	worker.position = Vector3(0,0.81,-5)
+	await physics_frame
+	check(gun.trace(driver,staff).worker == -1, "carton stops shots")
+	box.position.x = 5
+	var shelf := preload("res://store/props/DuckeesSupermarketShelf.tscn").instantiate()
+	room.add_child(shelf)
+	shelf.position.z = -3
+	await physics_frame
+	check(gun.trace(driver,staff).worker == -1, "shelf blocks shots")
+	shelf.queue_free()
+	await physics_frame
+	check(gun.trace(driver,staff).worker == 0, "worker in an open lane")
+	worker.position.z = -8.1
+	check(gun.trace(driver,staff).worker == -1, "beyond blaster range")
+	worker.position.z = 2
+	check(gun.trace(driver,staff).worker == -1, "cannot fire backwards")
+	worker.position.z = -4
+	check(worker.quack(2.2) and worker.collision_layer == 0, "stunned worker lets carts pass")
+	check(not worker.quack(2.2), "worker resists chained shots")
+	await _steps(139, 0.0, 0.0)
+	check(worker.collision_layer == 4 and worker.stun == 0, "worker recovers")
+	staff.queue_free()
+	box.position.x = 0
 	await _steps(90, 1.0, 0.0)
 	var front: float = driver.basket.global_position.z - 0.51
 	check(absf(front + 3.07) < 0.045, "basket stops at the carton before the shopper reaches it")

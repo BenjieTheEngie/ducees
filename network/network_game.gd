@@ -9,6 +9,8 @@ const Rules = preload("res://game/round_rules.gd")
 const RacerScene = preload("res://network/Racer.tscn")
 const Crew = preload("res://store/stock_crew.gd")
 const StoreVariation = preload("res://store/store_variation.gd")
+const Blaster = preload("res://game/blaster.gd")
+var _pending_shots := {}
 const Chaos = preload("res://game/chaos_rules.gd")
 const ChaosVisuals = preload("res://network/chaos_visuals.gd")
 const SnapshotCodec = preload("res://network/snapshot_codec.gd")
@@ -48,6 +50,7 @@ var match_finished: bool = false
 var connected: bool = false
 var hosting: bool = false
 
+var _reverse_pickups := {}
 var _pickups: Dictionary = {}
 var _pickup_nodes: Dictionary = {}
 var _checkouts: Array[Vector3] = []
@@ -161,6 +164,7 @@ func _style_panels() -> void:
 
 
 func _scan_pickups() -> void:
+	_reverse_pickups.clear()
 	_pickups.clear()
 	_pickup_nodes.clear()
 	for node in get_tree().get_nodes_in_group("grocery_pickups"):
@@ -168,6 +172,8 @@ func _scan_pickups() -> void:
 			var item: StringName = node.get("item_id")
 			_pickups[item] = node.global_position
 			_pickup_nodes[item] = node
+			if node.reverse_offset != Vector3.ZERO:
+				_reverse_pickups[item] = node.global_position + node.reverse_offset
 
 
 func _set_npcs_running(running: bool) -> void:
@@ -388,6 +394,7 @@ func _begin_local_match(ids: Array, mode: int, seed_value: int, match_id: String
 	_scan_pickups()
 	_set_npcs_running(true)
 	chaos.begin(roster)
+	_pending_shots.clear()
 	_pending_uses.clear()
 	_mode = Rules.valid_mode(mode)
 	mode_option.select(_mode)
@@ -434,6 +441,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if racer != null:
 			racer.get("shopper_view").toggle_view()
 		get_viewport().set_input_as_handled()
+	elif Blaster.pressed(event) and _input_enabled:
+		var shooter = racers.get(multiplayer.get_unique_id())
+		if shooter != null and not shooter.driving_delivery and shooter.shopper_view.blaster.remaining <= 0:
+			if hosting:
+				_pending_shots[1] = true
+			elif _can_send_to(1):
+				_request_shot.rpc_id(1,_match_id)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("use_item") and not event.is_echo() and _input_enabled:
 		use_held_item()
 		get_viewport().set_input_as_handled()
@@ -478,7 +493,13 @@ func _physics_process(delta: float) -> void:
 	for id in _pending_uses.keys():
 		if racers.has(id):
 			var direction: Vector3 = -racers[id].global_transform.basis.z
-			chaos.try_use(int(id), now, positions, direction, _can_see_racer)
+			var battery: bool = chaos.players[id].held == Chaos.QUACK
+			var gun: Blaster = racers[id].shopper_view.blaster
+			if chaos.try_use(int(id), now, positions, direction, gun.remaining > 0) and battery:
+				_relay_effect(id,Vector3.ZERO,"",-1)
+	for id in _pending_shots:
+		_shoot(id,now)
+	_pending_shots.clear()
 	_pending_uses.clear()
 	for id in racers:
 		var racer: CharacterBody3D = racers[id]
@@ -486,7 +507,7 @@ func _physics_process(delta: float) -> void:
 		var drive: float = float(command["throttle"]) if now - int(command["time"]) < 500 else 0.0
 		racer.call("simulate", drive, float(command["yaw"]), float(command["pitch"]), delta, chaos.motion_scale(int(id), now), bool(command["sprint"]))
 		var prior_phase: int = int(authority.orders[id].phase)
-		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, District.address(authority.orders[id].completed_orders), now, racer.get_node("BasketCollision").global_position)
+		authority.evaluate_position(int(id), racer.global_position, _pickups, _checkouts, _delivery, District.address(authority.orders[id].completed_orders), now, racer.get_node("BasketCollision").global_position, _reverse_pickups)
 		var new_phase: int = int(authority.orders[id].phase)
 		if prior_phase != new_phase:
 			if new_phase == Order.Phase.DRIVING:
@@ -523,13 +544,51 @@ func _racer_positions() -> Dictionary:
 	return positions
 
 
-func _can_see_racer(from_id: int, to_id: int) -> bool:
-	if not racers.has(from_id) or not racers.has(to_id):
-		return false
-	var from: Vector3 = racers[from_id].global_position + Vector3(0, 0.35, 0)
-	var to: Vector3 = racers[to_id].global_position + Vector3(0, 0.35, 0)
-	var query := PhysicsRayQueryParameters3D.create(from, to, 4)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+@rpc("any_peer", "call_remote", "reliable")
+func _request_shot(match_id: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if hosting and match_running and match_id == _match_id and id != 1 and racers.has(id):
+		_pending_shots[id] = true
+
+
+func _shoot(id: int, now: int) -> void:
+	if not racers.has(id) or not chaos.can_fire(id,now):
+		return
+	var gun: Blaster = racers[id].shopper_view.blaster
+	if gun.remaining > 0:
+		return
+	var shot := gun.trace(racers[id],$Shoppers,racers)
+	var feedback := "Miss"
+	if shot.rival != 0:
+		feedback = "Quacked!" if chaos.stun(shot.rival,now) else "Protected"
+	elif shot.worker >= 0:
+		var worker := $Shoppers.get_child(shot.worker)
+		if worker.quack(Blaster.STAFF_SECONDS):
+			feedback = "Lane clear!"
+		else:
+			shot.worker = -1
+			feedback = "Protected"
+	_relay_effect(id,shot.point,feedback,shot.worker)
+
+
+func _relay_effect(id: int, point: Vector3, feedback: String, worker: int) -> void:
+	_shot_effect(_match_id,id,point,feedback,worker)
+	for peer in multiplayer.get_peers():
+		if _can_send_to(peer):
+			_shot_effect.rpc_id(peer,_match_id,id,point,feedback,worker)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _shot_effect(match_id: String, id: int, point: Vector3, feedback: String, worker: int) -> void:
+	if match_id != _match_id or not match_running or not racers.has(id):
+		return
+	var gun: Blaster = racers[id].shopper_view.blaster
+	if feedback.is_empty():
+		gun.remaining = 0
+		return
+	if not hosting and worker >= 0 and worker < $Shoppers.get_child_count():
+		$Shoppers.get_child(worker).quack(Blaster.STAFF_SECONDS)
+	gun.play_shot(point,feedback)
 
 
 func use_held_item() -> void:

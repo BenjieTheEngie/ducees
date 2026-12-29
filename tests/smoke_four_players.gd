@@ -60,9 +60,10 @@ func _run() -> void:
 	# Spend the entire fixture balance, preserving zero as the initial wallet.
 	var hat := "beacon" if host_role else "western"
 	var outfit := "harbor" if host_role else "spur"
-	var cost := Closet.price(hat, outfit, Closet.profile(records_path).owned)
+	var skin := "ice" if host_role else "gilt"
+	var cost := Closet.price(hat, outfit, Closet.profile(records_path).owned, skin)
 	Records.record_match(0, cost, records_path)
-	check(Closet.apply(hat, outfit, cost, records_path, host_role).ok, "local wardrobe fixture saved")
+	check(Closet.apply(hat, outfit, cost, records_path, host_role, skin).ok, "local wardrobe fixture saved")
 	if host_role:
 		await run_host()
 	else:
@@ -74,7 +75,7 @@ func check_looks() -> void:
 	var styles: Dictionary = game.get("looks")
 	var racers: Dictionary = game.get("racers")
 	for id in racers:
-		var expected := {"hat":"beacon", "outfit":"harbor","female":true} if id == 1 else {"hat":"western", "outfit":"spur"}
+		var expected := {"hat":"beacon", "outfit":"harbor","female":true,"skin":"ice"} if id == 1 else {"hat":"western", "outfit":"spur","skin":"gilt"}
 		check(styles.get(id) == expected, "shared appearance IDs for " + str(id))
 		check(racers[id].shopper_view.actor.look == expected, "racer wears synchronized pieces " + str(id))
 

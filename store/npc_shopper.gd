@@ -9,6 +9,10 @@ extends CharacterBody3D
 
 @onready var visual: Node3D = $Visual
 @onready var vest: MeshInstance3D = $Visual/Vest
+var stun := 0.0
+var _guard := 0.0
+var _stars: MeshInstance3D
+var _solid := false
 var _next_index: int = 1
 var _wait_remaining: float = 0.0
 var _stuck_time: float = 0.0
@@ -43,7 +47,52 @@ func _ready() -> void:
 	visual.add_child(face)
 
 
+func quack(seconds: float) -> bool:
+	if _guard > 0.0:
+		return false
+	_guard = seconds + 2.0
+	stun = seconds
+	velocity = Vector3.ZERO
+	# Only the host and solo simulation have solid employees.
+	_solid = collision_layer != 0
+	collision_layer = 0
+	collision_mask = 0
+	if _stars == null:
+		var b := Batch.new()
+		for i in range(5):
+			b.frame(Vector3(0.30,1.02,0).rotated(Vector3.UP,i*TAU/5.0),Vector3(0,i*TAU/5.0,0.65))
+			b.box(Vector3.ZERO,Vector3(0.13,0.13,0.13),Color("ffd337"))
+		_stars = MeshInstance3D.new()
+		_stars.mesh = b.bake()
+		add_child(_stars)
+	_stars.show()
+	return true
+
+
+func _update_stun(delta: float) -> void:
+	_guard = maxf(0,_guard-delta)
+	stun = maxf(0,stun-delta)
+	if _stars != null:
+		_stars.visible = stun > 0
+		_stars.rotation.y += delta*5
+		visual.rotation.z = sin(stun*11.0)*0.19 if stun > 0 else 0.0
+
+
 func _physics_process(delta: float) -> void:
+	_update_stun(delta)
+	if stun > 0:
+		return
+	if _solid:
+		# Never restore a worker inside a passing cart.
+		var probe := PhysicsShapeQueryParameters3D.new()
+		probe.shape = $CollisionShape3D.shape
+		probe.transform = $CollisionShape3D.global_transform
+		probe.collision_mask = 1 | 2 | 8
+		if not get_world_3d().direct_space_state.intersect_shape(probe,1).is_empty():
+			return
+		collision_layer = 4
+		collision_mask = 7
+		_solid = false
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	velocity.x = 0.0
@@ -82,6 +131,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_physics_processing():
+		_update_stun(delta)
 	var distance := Vector2(position.x - _last_position.x, position.z - _last_position.z).length()
 	_last_position = position
 	var walking := distance > 0.0005 and distance < 1.0
@@ -105,6 +156,13 @@ func _advance_waypoint() -> void:
 
 
 func reset_route() -> void:
+	if _solid:
+		collision_layer = 4
+		collision_mask = 7
+	stun = 0
+	_guard = 0
+	_solid = false
+	_update_stun(0)
 	_next_index = 1
 	_wait_remaining = 0.0
 	_stuck_time = 0.0

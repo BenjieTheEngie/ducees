@@ -2,6 +2,8 @@ extends Node3D
 
 ## Camera-only component. Keep collision and all order validation on the racer.
 ## First person remains the default. The saved preference lasts this session.
+const Blaster = preload("res://game/blaster.gd")
+var blaster := Blaster.new()
 const Art = preload("res://store/props/shopper_art.gd")
 const CAMERA_META := &"duckees_chase_view"
 const RADIUS := 0.18
@@ -22,6 +24,8 @@ func setup(value: Dictionary, cart: Node3D, camera: Camera3D, is_local: bool) ->
 	actor.name = "Shopper"
 	add_child(actor)
 	actor.dress(value, true)
+	add_child(blaster)
+	blaster.setup(actor.look, camera, local)
 	Art.trim_cart(cart, actor.look.outfit)
 	actor.visible = not local
 	if not local:
@@ -44,6 +48,8 @@ func setup(value: Dictionary, cart: Node3D, camera: Camera3D, is_local: bool) ->
 
 func set_delivery(active: bool) -> void:
 	delivery = active
+	blaster.visible = not active
+	blaster._pose()
 	_apply_view()
 
 

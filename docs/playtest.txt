@@ -15,6 +15,18 @@ Press F past the curb to drop one banana peel behind your van.
 Try it when the red van is behind you on the first stretch.
 Win four of seven legs to beat the rival. Rally pays no wallet cash.
 
+Shop the freestanding shelves from either side. Both sides count as
+one product. The map highlights the closer face. Cold cases and
+service departments still have a single pickup point.
+
+Aim along the cart and left-click to fire the Quack Blaster. Everyone
+starts with it. It reaches 8 m and takes 5 seconds to recharge even on
+a miss. Shelves and cartons block shots. Stunned workers let your cart
+through for 2.2 seconds. In a party a rival stops for 1 second, then
+has 3.5 seconds of protection. Use F to spend a Quick charge pickup
+while recharging. The blaster stays in the store when you drive.
+Try the Blasters tab in the locker. All finishes play exactly alike.
+
 The gold button below the locker preview switches Male / Female.
 Select Equip look to save the change for free with owned gear.
 Hold Shift while moving forward for up to three seconds. The sprint
@@ -22,7 +34,7 @@ meter fills while you rest, cruise or drive the van. If it empties,
 wait for 40% before sprinting again. Watch for striped boxes and workers
 carrying stock. Practice keeps the quieter layout.
 
-Locker room lets you track one unowned hat or uniform. The ending screen
+Locker room lets you track one hat, uniform or finish. The ending screen
 shows how much more you need. Tracking never buys anything. Existing
 cash and owned cosmetics stay on this PC.
 
@@ -52,12 +64,13 @@ For two to four people on one trusted home network
 W/S or up/down    Drive and reverse
 Shift + forward   Sprint with your cart
 A/D or arrows     Steer
+Left click        Fire Quack Blaster on foot
 Mouse             Steer and look while shopping
 V                 Switch shopping camera
 M                 Toggle map
 F                 Drop a peel while driving or use a party shopping power
 Esc               Pause solo or release the mouse in a party
-Q/E or drag       Rotate your shopper in the locker
+Q/E or drag       Rotate your preview in the locker
 
 The yellow ring highlights the nearest goal by straight-line distance.
 Allow room for the front of your cart. Back up before turning at a wall.

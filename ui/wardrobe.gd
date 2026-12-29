@@ -91,6 +91,7 @@ func _build() -> void:
 	_shopper = S.button(_root, "", Rect2(207, 569, 137, 48), _swap, S.GOLD, S.INK, 16)
 	_tabs.hat = S.button(_root, "Hats", Rect2(436, 89, 150, 44), _tab.bind("hat"))
 	_tabs.outfit = S.button(_root, "Uniforms", Rect2(597, 89, 150, 44), _tab.bind("outfit"))
+	_tabs.skin = S.button(_root, "Blasters", Rect2(758, 89, 127, 44), _tab.bind("skin"))
 	_pager = S.label(_root, "", Rect2(946, 88, 111, 44), 17, S.FOG, HORIZONTAL_ALIGNMENT_CENTER)
 	_page_buttons.append(S.button(_root, "‹", Rect2(895, 88, 47, 44), _page.bind(-1), S.PAPER, S.INK, 29))
 	_page_buttons.append(S.button(_root, "›", Rect2(1062, 88, 47, 44), _page.bind(1), S.PAPER, S.INK, 29))
@@ -142,12 +143,15 @@ func _page(delta: int) -> void:
 
 func _tab(slot: String) -> void:
 	category = slot
-	page = 0 if category == "outfit" else floori(Closet.HATS.keys().find(preview.hat) / 8.0)
+	page = 0 if category != "hat" else floori(Closet.HATS.keys().find(preview.hat) / 8.0)
 	_refresh()
 
 
 func _select(index: int) -> void:
-	preview[category] = _cells[index].id
+	if category == "skin" and _cells[index].id == Closet.DEFAULT_SKIN:
+		preview.erase("skin")
+	else:
+		preview[category] = _cells[index].id
 	_refresh()
 
 
@@ -171,7 +175,7 @@ func _toggle_zoom() -> void:
 func _pin_item() -> void:
 	if _receipt.visible or not _pin.visible:
 		return
-	var key: String = preview[category]
+	var key: String = preview.get(category, Closet.DEFAULT_SKIN)
 	var clear: bool = state.goal == key
 	var saved := Closet.pin("" if clear else key, records_path)
 	state = Closet.profile(records_path)
@@ -182,7 +186,7 @@ func _go_to_goal() -> void:
 	if _receipt.visible or state.goal.is_empty():
 		return
 	preview = state.look.duplicate()
-	var slot := "hat" if Closet.HATS.has(state.goal) else "outfit"
+	var slot := "hat" if Closet.HATS.has(state.goal) else ("skin" if Closet.SKINS.has(state.goal) else "outfit")
 	preview[slot] = state.goal
 	_tab(slot)
 
@@ -197,17 +201,24 @@ func _swap() -> void:
 
 func _refresh(message := "") -> void:
 	_shopper.text = "‹   Female   ›" if preview.get("female", false) else "‹   Male   ›"
-	_stage.present(preview)
+	var skin: String = preview.get("skin", Closet.DEFAULT_SKIN)
+	if category == "skin":
+		_stage.show_blaster(skin)
+	else:
+		_stage.present(preview)
+	_shopper.disabled = category == "skin"
 	_wallet.text = "Wallet   " + Closet.cash(state.wallet)
 	_goal.visible = not state.goal.is_empty()
 	if _goal.visible:
-		var target: Array = Closet.HATS[state.goal] if Closet.HATS.has(state.goal) else Closet.OUTFITS[state.goal]
+		var target: Array = Closet.HATS[state.goal] if Closet.HATS.has(state.goal) else (Closet.SKINS[state.goal] if Closet.SKINS.has(state.goal) else Closet.OUTFITS[state.goal])
 		_goal.text = "Goal    /    " + str(target[0])
-	_pin.visible = state.readable and not state.owned.has(preview[category])
-	_pin.text = "Unpin goal" if state.goal == preview[category] else ("Track hat" if category == "hat" else "Track uniform")
-	_collection.text = "%d of %d owned" % [state.owned.size(), Closet.HATS.size() + Closet.OUTFITS.size()]
+	_pin.visible = state.readable and not state.owned.has(preview.get(category, Closet.DEFAULT_SKIN))
+	_pin.text = "Unpin goal" if state.goal == preview.get(category, Closet.DEFAULT_SKIN) else ("Track hat" if category == "hat" else ("Track finish" if category == "skin" else "Track uniform"))
+	_collection.text = "%d of %d owned" % [state.owned.size(), Closet.HATS.size() + Closet.OUTFITS.size() + Closet.SKINS.size()]
 	_wearing.text = "%s   /   %s" % [Closet.HATS[preview.hat][0], Closet.OUTFITS[preview.outfit][0]]
-	var catalog: Dictionary = Closet.HATS if category == "hat" else Closet.OUTFITS
+	if category == "skin":
+		_wearing.text = "QUACK BLASTER    /    " + Closet.SKINS[skin][0]
+	var catalog: Dictionary = {"hat": Closet.HATS, "outfit": Closet.OUTFITS, "skin": Closet.SKINS}[category]
 	for key in _tabs:
 		S.paint(_tabs[key], S.INK if key == category else S.PAPER, S.PAPER if key == category else S.INK)
 	_pager.text = "%d  /  2" % (page + 1) if category == "hat" else ""
@@ -216,8 +227,8 @@ func _refresh(message := "") -> void:
 	for i in range(PAGE_SIZE):
 		var cell := _cells[i]
 		var id: String = catalog.keys()[page * PAGE_SIZE + i]
-		var selected: bool = preview[category] == id
-		var worn: bool = state.look[category] == id
+		var selected: bool = preview.get(category, Closet.DEFAULT_SKIN) == id
+		var worn: bool = state.look.get(category, Closet.DEFAULT_SKIN) == id
 		var owned: bool = state.owned.has(id)
 		if cell.id != id:
 			cell.id = id
@@ -226,14 +237,14 @@ func _refresh(message := "") -> void:
 		cell.price.text = "Equipped" if worn else ("Owned" if owned else Closet.cash(catalog[id][1]))
 		cell.price.add_theme_color_override("font_color", S.SEA if owned else S.FOG)
 		S.paint(cell.button, S.MINT if selected else S.PAPER, S.INK, 17, 3, S.SEA if selected else S.LINE, 3 if selected else 1)
-	_title.text = catalog[preview[category]][0]
-	_flavor.text = catalog[preview[category]][2]
-	var cost := Closet.price(preview.hat, preview.outfit, state.owned)
+	_title.text = catalog[preview.get(category, Closet.DEFAULT_SKIN)][0]
+	_flavor.text = catalog[preview.get(category, Closet.DEFAULT_SKIN)][2]
+	var cost := Closet.price(preview.hat, preview.outfit, state.owned, preview.get("skin", Closet.DEFAULT_SKIN))
 	var changed: bool = preview != state.look
 	_buy.disabled = not state.readable or not changed or state.wallet < cost
 	_reset.disabled = not changed
 	_buy.text = "Equipped" if not changed else ("Equip look" if cost == 0 else "Buy & equip   •   " + Closet.cash(cost))
-	_balance.text = "Drag the shopper to rotate.  Q / E turn the view."
+	_balance.text = "Drag the preview to rotate.  Q / E turn the view."
 	if not state.readable:
 		_balance.text = "Could not read your save. Purchases disabled."
 	elif cost > state.wallet:
@@ -241,7 +252,7 @@ func _refresh(message := "") -> void:
 	elif cost > 0:
 		_balance.text = "Your balance after purchase will be %s." % Closet.cash(state.wallet - cost)
 	elif changed:
-		_balance.text = "Both pieces are in your locker."
+		_balance.text = "All pieces are in your locker."
 	if not message.is_empty():
 		_balance.text = message
 
@@ -249,15 +260,14 @@ func _refresh(message := "") -> void:
 func _action() -> void:
 	if _buy.disabled or _receipt.visible:
 		return
-	_quoted_cost = Closet.price(preview.hat, preview.outfit, state.owned)
+	_quoted_cost = Closet.price(preview.hat, preview.outfit, state.owned, preview.get("skin", Closet.DEFAULT_SKIN))
 	if _quoted_cost == 0:
 		_commit()
 		return
 	var lines := PackedStringArray()
-	for row in [[preview.hat, Closet.HATS], [preview.outfit, Closet.OUTFITS]]:
+	for row in [[preview.hat, Closet.HATS], [preview.outfit, Closet.OUTFITS], [preview.get("skin", Closet.DEFAULT_SKIN), Closet.SKINS]]:
 		var entry: Array = row[1][row[0]]
 		lines.append("%s    %s" % [entry[0], "Owned" if state.owned.has(row[0]) else Closet.cash(entry[1])])
-	lines.append("")
 	lines.append("Total   " + Closet.cash(_quoted_cost))
 	lines.append("Wallet   %s   →   %s" % [Closet.cash(state.wallet), Closet.cash(state.wallet - _quoted_cost)])
 	_receipt_text.text = "\n".join(lines)
@@ -268,7 +278,7 @@ func _action() -> void:
 func _commit() -> void:
 	if _quoted_cost < 0:
 		return
-	var result := Closet.apply(preview.hat, preview.outfit, _quoted_cost, records_path, preview.get("female", false))
+	var result := Closet.apply(preview.hat, preview.outfit, _quoted_cost, records_path, preview.get("female", false), preview.get("skin", Closet.DEFAULT_SKIN))
 	_quoted_cost = -1
 	_receipt.hide()
 	state = Closet.profile(records_path)

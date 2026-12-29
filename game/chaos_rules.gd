@@ -5,13 +5,14 @@ extends RefCounted
 const BANANA: StringName = &"Banana peel"
 const ENERGY: StringName = &"Energy drink"
 const SPILL: StringName = &"Slippery spill"
-const QUACK: StringName = &"Quack blaster"
+const QUACK: StringName = &"Quick charge"
 const RESPAWN_MS: int = 12000
 const SPILL_LIFETIME_MS: int = 14000
 const MAX_SPILLS: int = 12
 const PICKUP_RADIUS: float = 0.85
 const SPILL_RADIUS: float = 1.05
-const QUACK_RANGE: float = 5.0
+const STUN_MS := 1000
+const RECOVERY_MS := 3500
 const KINDS: Array[StringName] = [ENERGY, SPILL, QUACK, ENERGY, SPILL, QUACK]
 const POSITIONS: Array[Vector3] = [
 	Vector3(4.0, 0, -4.7), Vector3(8.0, 0, -8.0), Vector3(-13.0, 0, -4.2),
@@ -77,7 +78,7 @@ func tick(now: int, positions: Dictionary) -> void:
 				player["slow_until"] = maxi(int(player["slow_until"]), now + 1600)
 
 
-func try_use(id: int, now: int, positions: Dictionary, forward: Vector3, can_see: Callable) -> bool:
+func try_use(id: int, now: int, positions: Dictionary, forward: Vector3, recharging := false) -> bool:
 	if not players.has(id) or not positions.has(id):
 		return false
 	var player: Dictionary = players[id]
@@ -102,29 +103,25 @@ func try_use(id: int, now: int, positions: Dictionary, forward: Vector3, can_see
 		spills[_next_spill_id] = {"owner": id, "position": point, "expires": now + SPILL_LIFETIME_MS, "hit": {}}
 		_next_spill_id += 1
 	elif held == QUACK:
-		var flat := Vector3(forward.x, 0, forward.z).normalized()
-		var nearest_id: int = 0
-		var nearest_distance: float = QUACK_RANGE + 1.0
-		for other in players:
-			if int(other) == id or not positions.has(other):
-				continue
-			var offset: Vector3 = positions[other] - origin
-			offset.y = 0
-			var distance: float = offset.length()
-			if distance <= 0.01 or distance > QUACK_RANGE or distance >= nearest_distance:
-				continue
-			if flat.dot(offset.normalized()) < 0.78:
-				continue
-			if can_see.is_valid() and not bool(can_see.call(id, int(other))):
-				continue
-			nearest_distance = distance
-			nearest_id = int(other)
-		if nearest_id != 0:
-			players[nearest_id]["stun_until"] = maxi(int(players[nearest_id]["stun_until"]), now + 1250)
+		# A spare battery can only be spent during recharge.
+		if not recharging:
+			return false
 	else:
 		return false
 	player["held"] = &""
 	player["use_after"] = now + 400
+	return true
+
+
+func can_fire(id: int, now: int) -> bool:
+	return players.has(id) and not players[id].has("saved") and now >= players[id].stun_until
+
+
+func stun(id: int, now: int) -> bool:
+	if not can_fire(id, now) or now < players[id].get("guard_until",0):
+		return false
+	players[id].stun_until = now + STUN_MS
+	players[id].guard_until = now + STUN_MS + RECOVERY_MS
 	return true
 
 

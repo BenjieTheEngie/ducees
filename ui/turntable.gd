@@ -1,6 +1,9 @@
 extends SubViewportContainer
 
 ## Isolated 3D portrait. Static thumbnail viewports redraw only on selection.
+const BlasterArt = preload("res://store/props/blaster_art.gd")
+const Closet = preload("res://game/wardrobe.gd")
+var _blaster: MeshInstance3D
 const Art = preload("res://store/props/shopper_art.gd")
 const Hats = preload("res://store/props/hat_art.gd")
 var viewport: SubViewport
@@ -56,6 +59,9 @@ func _aim(height: float, span: float) -> void:
 func _reframe() -> void:
 	if not _stage:
 		return
+	if _blaster != null and _blaster.visible:
+		_aim(0, 0.66 if zoomed else 0.90)
+		return
 	var aspect := size.x / maxf(size.y, 1.0)
 	_aim(0.657 if zoomed else 0.174, maxf(1.75, 1.13 / maxf(aspect, 0.25)) if zoomed else maxf(2.68, 1.38 / maxf(aspect, 0.25)))
 
@@ -69,7 +75,24 @@ func present(look: Dictionary, can_drag := true) -> void:
 		actor = Art.new()
 		pivot.add_child(actor)
 		pivot.rotation.y = -0.29
+	if _blaster != null and _blaster.visible:
+		_blaster.hide()
+		pivot.rotation.y = -0.29
+	actor.show()
 	actor.call("dress", look)
+	_reframe()
+
+
+func show_blaster(id: String) -> void:
+	if _blaster == null:
+		_blaster = MeshInstance3D.new()
+		pivot.add_child(_blaster)
+		_blaster.hide()
+	if not _blaster.visible:
+		pivot.rotation.y = 1.12
+	actor.hide()
+	_blaster.mesh = BlasterArt.mesh_for(id)
+	_blaster.show()
 	_reframe()
 
 
@@ -78,13 +101,20 @@ func thumbnail(id: String, outfit: bool) -> void:
 		pivot.remove_child(part)
 		part.queue_free()
 	var instance := MeshInstance3D.new()
-	if outfit:
+	if Closet.SKINS.has(id):
+		instance.mesh = BlasterArt.mesh_for(id)
+	elif outfit:
 		instance.mesh = Art.uniform_mesh(id, false)
 	elif id == "bare":
 		instance.mesh = Art.face_mesh()
 	else:
 		instance.mesh = Hats.mesh_for(id)
 	pivot.add_child(instance)
+	if Closet.SKINS.has(id):
+		pivot.rotation.y = 1.19
+		_aim(0, 0.49)
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		return
 	pivot.rotation.y = -0.36
 	var bounds := instance.mesh.get_aabb()
 	var radius := maxf(bounds.size.y * 1.1 + 0.16 * bounds.size.z, bounds.size.x * 0.88)

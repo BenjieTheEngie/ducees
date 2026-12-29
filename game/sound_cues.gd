@@ -4,6 +4,28 @@ extends RefCounted
 const SAMPLE_RATE: int = 22050
 
 
+static var _squeak: AudioStreamWAV
+
+
+static func quack() -> AudioStreamWAV:
+	if _squeak != null:
+		return _squeak
+	var data := PackedByteArray()
+	var count := roundi(0.19 * SAMPLE_RATE)
+	data.resize(2 * count)
+	var phase := 0.0
+	for i in range(count):
+		var u := i / float(count)
+		phase += TAU * (205 + 215 * sin(pow(u, 0.48) * PI)) / SAMPLE_RATE
+		var wave := sin(phase) + 0.58*sin(phase*3.0) + 0.34*sin(phase*5.0)
+		data.encode_s16(i*2,roundi(11200 * wave * minf(1.0,16*u) * (1-u)))
+	_squeak = AudioStreamWAV.new()
+	_squeak.format = AudioStreamWAV.FORMAT_16_BITS
+	_squeak.mix_rate = SAMPLE_RATE
+	_squeak.data = data
+	return _squeak
+
+
 static func pickup_sound() -> AudioStreamWAV:
 	return _chime([523.25, 783.99], 0.075)
 

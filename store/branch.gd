@@ -2,6 +2,7 @@ extends Node3D
 
 ## Each branch has one layout per scene. Timed rematches shuffle the main
 ## floor first, then restore the products assigned to the east wing.
+const Variation = preload("res://store/store_variation.gd")
 const Shelf = preload("res://store/props/DuckeesSupermarketShelf.tscn")
 const Case = preload("res://store/props/StockCarton.tscn")
 const Batch = preload("res://store/props/mesh_batch.gd")
@@ -41,6 +42,19 @@ func build(layout: Node3D, stock: Node3D, selected: int, traffic: bool) -> void:
 				box.position = origin + (Vector3(1.42,0,4.1) if index == 1 else Vector3(-3.1,0,1.45))
 				add_child(box)
 		relocate()
+	# Do this once, after the wing has replaced its former stock. Both faces
+	# travel with the display when a party rematch shuffles the shelves.
+	for row in stock.get_node("Shelves").get_children():
+		for display in row.get_children():
+			_fill(display)
+	for row in layout.get_node("Aisles").get_children():
+		for unit in row.get_children():
+			_trim(unit)
+	for pickup in stock.get_node("Pickups").get_children():
+		var hint: String = pickup.location_hint
+		if hint in Variation.AISLES:
+			var center: float = Variation.X_CENTERS[Variation.AISLES.find(hint)]
+			pickup.add_reverse(Vector3.RIGHT * (center - pickup.position.x) * 2.0)
 	var art := MeshInstance3D.new()
 	art.mesh = _batch.bake()
 	add_child(art)
@@ -52,6 +66,7 @@ func relocate() -> void:
 		var pickup := _stock.get_node("Pickups/Pickup_" + id)
 		pickup.position = slots[id].point
 		pickup.location_hint = slots[id].aisle
+		pickup.add_reverse(slots[id].reverse)
 
 
 func _shell(w: float) -> void:
@@ -114,11 +129,11 @@ func _rack(p: Vector3, i: int) -> void:
 	var z_axis := Vector3.BACK.rotated(Vector3.UP,yaw)
 	var id: String = ITEMS[i]
 	var aisle := ("C" if index == 1 else "D") + str(i+1)
-	slots[id] = {"point":p - z_axis * 1.14 + Vector3.UP,"aisle":aisle}
+	slots[id] = {"point":p - z_axis * 1.14 + Vector3.UP,"aisle":aisle,"reverse":z_axis*2.28}
 	var length := 5 if index == 1 else 3
 	var dims := Vector2(0.92,14.8) if index == 1 else Vector2(8.8,0.92)
 	racks.append(Rect2(Vector2(p.x,p.z)-dims/2,dims))
-	_sign(p, aisle + "   " + id.to_upper(), 4.6, yaw)
+	_sign(p + Vector3.UP * 3.94, aisle + "   " + id.to_upper(), 4.6, yaw)
 	if index == 1:
 		_sign(p + Vector3.UP * 3.94 - x_axis * 6.7, aisle, 1.6, yaw+PI/2)
 		_sign(p + Vector3.UP * 3.94 + x_axis * 6.7, aisle, 1.6, yaw+PI/2)
@@ -127,25 +142,13 @@ func _rack(p: Vector3, i: int) -> void:
 		var unit := Shelf.instantiate()
 		unit.position = p + x_axis * ((n - (length-1)*0.5)*3.0)
 		unit.rotation.y = yaw
-		_batch.frame(unit.position,Vector3(0,yaw,0))
-		_batch.box(Vector3(0,1.13,0.469),Vector3(2.78,1.98,0.026), INK)
-		_batch.box(Vector3(0,1.61,0.492),Vector3(2.78,0.63,0.027),_accent)
-		_batch.box(Vector3(0,1.28,0.508),Vector3(2.78,0.049,0.03),S.GOLD)
-		_batch.frame()
-		var banner := Label3D.new()
-		banner.position = unit.position + z_axis*0.53 + Vector3.UP*1.61
-		banner.rotation.y = yaw
-		banner.text = aisle + "   /   " + id.to_upper()
-		banner.font = S.font(900)
-		banner.font_size = 48
-		banner.pixel_size = 0.005
-		banner.outline_size = 0
-		add_child(banner)
 		add_child(unit)
-		for k in range(9):
-			var model := product.instantiate()
-			unit.add_child(model)
-			model.position = Vector3((k%3-1)*0.79,0.3375+floori(k/3.0)*0.49,-0.08)
+		var display := Node3D.new()
+		display.name = "Stock"
+		unit.add_child(display)
+		display.add_child(product.instantiate())
+		_fill(display)
+		_trim(unit)
 	# Fill the old display with the product that remains in that aisle.
 	var aisle_root := _stock.get_node("Shelves")
 	for group in aisle_root.get_children():
@@ -157,3 +160,60 @@ func _rack(p: Vector3, i: int) -> void:
 				group.remove_child(display)
 				display.queue_free()
 				group.add_child(replacement)
+
+
+# Preserve the original 92 cm footprint. Rotate complete packages so that
+# printed labels face out on both sides without mirrored type.
+func _fill(display: Node3D) -> void:
+	var originals := display.get_children()
+	var sample: Node3D = originals.front()
+	var poses: Array[Transform3D] = []
+	var product := sample.scene_file_path.get_file().get_basename().to_upper()
+	for side in [-1,1]:
+		var facing := Basis(Vector3.UP,0 if side < 0 else PI)
+		var label := Label3D.new()
+		label.text = product
+		label.transform = Transform3D(Basis(Vector3.UP,PI if side < 0 else 0), Vector3(0,2.185,side*0.445))
+		label.font = S.font(900)
+		label.font_size = 44
+		label.pixel_size = 0.004
+		label.outline_size = 0
+		display.add_child(label)
+		for row in range(3):
+			for col in range(-2,3):
+				poses.append(Transform3D(facing,Vector3(col*0.54,0.3375+row*0.49,side*0.236)))
+	# One draw per package part instead of 30. Keep printed type readable
+	# nearby and let the large shelf headers take over at a distance.
+	for part in sample.get_children():
+		if part is MeshInstance3D:
+			var copies := MultiMesh.new()
+			copies.transform_format = MultiMesh.TRANSFORM_3D
+			copies.mesh = part.mesh
+			copies.instance_count = poses.size()
+			for i in range(poses.size()):
+				copies.set_instance_transform(i,poses[i]*part.transform)
+			var instance := MultiMeshInstance3D.new()
+			instance.multimesh = copies
+			instance.material_override = part.material_override
+			display.add_child(instance)
+		elif part is Label3D:
+			for pose in poses:
+				var tag := part.duplicate()
+				tag.transform = pose * part.transform
+				tag.visibility_range_end = 8.0
+				display.add_child(tag)
+	for old in originals:
+		display.remove_child(old)
+		old.queue_free()
+
+
+func _trim(unit: Node3D) -> void:
+	# Batch all extra shelf edging into the branch mesh.
+	_batch.frame(unit.global_position - global_position, unit.global_rotation)
+	for y in [0.30,0.79,1.28,1.77]:
+		_batch.box(Vector3(0,y,0.43), Vector3(2.69,0.105,0.035), S.GOLD)
+		for i in range(-2,3):
+			_batch.box(Vector3(i*0.54,y,0.453), Vector3(0.21,0.044,0.01), PAPER)
+	_batch.box(Vector3(0,2.343,0.45),Vector3(2.8,0.022,0.05),S.GOLD)
+	_batch.frame()
+	unit.get_node("Visuals/CategoryLabel").hide()

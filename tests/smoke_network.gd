@@ -100,12 +100,22 @@ func run_host() -> void:
 	check(client_racer.sprint.active and client_racer.sprint.charge < 1.0, "host spends remote sprint charge")
 	# Wait until client stops its test input before placing at triggers.
 	await create_timer(1.5).timeout
+	# Place both carts in a clear lane after releasing movement. A client
+	# sends only the click. Authority chooses the victim from real poses.
+	client_racer.global_position = Vector3(6.8,1,10.4)
+	client_racer.velocity = Vector3.ZERO
+	game.racers[1].global_position = Vector3(6.8,1,6.4)
+	check(await wait_until(func(): return game.chaos.players[1].stun_until > Time.get_ticks_msec(),5000), "guest click stuns host")
+	check(client_racer.shopper_view.blaster.remaining > 0, "host owns guest cooldown")
+	var expiry: int = game.chaos.players[1].stun_until
+	game._shoot(client_id,Time.get_ticks_msec())
+	check(game.chaos.players[1].stun_until == expiry, "repeated request cannot stack")
 	var authority = game.get("authority")
 	var state: Dictionary = authority.snapshot(Time.get_ticks_msec())
 	var items: Array = state["players"][client_id]["required"].duplicate()
 	var pickups: Dictionary = game.get("_pickups")
 	for item in items:
-		client_racer.global_position = pickups[item]
+		client_racer.global_position = game._reverse_pickups.get(item,pickups[item])
 		client_racer.velocity = Vector3.ZERO
 		await wait_physics(8)
 		check(authority.snapshot(Time.get_ticks_msec())["players"][client_id]["collected"].has(item), "host validates physical pickup: " + str(item))
@@ -178,6 +188,13 @@ func run_client() -> void:
 	Input.action_release("move_forward")
 	Input.action_release("sprint")
 	check(game.racers[id].sprint.charge < 0.97, "remote meter follows host")
+	check(await wait_until(func(): return game.racers[1].position.distance_to(Vector3(6.8,1,6.4)) < 0.3,5000), "client sees aligned host")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	game._unhandled_input(click)
+	check(await wait_until(func(): return game.racers[id].shopper_view.blaster.feedback == "Quacked!",3000), "guest receives confirmed hit")
+	check(await wait_until(func(): return game.latest_state.chaos.players[1].stun_ms > 0,2500), "stun replicated to guest")
 	if not await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("phase", -1)) == 3, 15000):
 		check(false, "client receives van mode")
 		return

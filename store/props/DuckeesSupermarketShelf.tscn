@@ -72,8 +72,8 @@ scale = Vector3(0.037, 1.86, 0.8)
 mesh = SubResource("Box")
 material_override = SubResource("Mat_steel")
 
-[node name="BackBoard" type="MeshInstance3D" parent="Visuals"]
-position = Vector3(0, 1.13, 0.407)
+[node name="CenterBoard" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 1.13, 0)
 scale = Vector3(2.66, 1.86, 0.038)
 mesh = SubResource("Box")
 material_override = SubResource("Mat_steel")
@@ -86,7 +86,7 @@ material_override = SubResource("Mat_charcoal")
 
 [node name="ShelfDeck_1" type="MeshInstance3D" parent="Visuals"]
 position = Vector3(0, 0.3, 0)
-scale = Vector3(2.67, 0.075, 0.77)
+scale = Vector3(2.67, 0.075, 0.84)
 mesh = SubResource("Box")
 material_override = SubResource("Mat_light")
 
@@ -128,7 +128,7 @@ material_override = SubResource("Mat_cream")
 
 [node name="ShelfDeck_2" type="MeshInstance3D" parent="Visuals"]
 position = Vector3(0, 0.79, 0)
-scale = Vector3(2.67, 0.075, 0.77)
+scale = Vector3(2.67, 0.075, 0.84)
 mesh = SubResource("Box")
 material_override = SubResource("Mat_light")
 
@@ -170,7 +170,7 @@ material_override = SubResource("Mat_cream")
 
 [node name="ShelfDeck_3" type="MeshInstance3D" parent="Visuals"]
 position = Vector3(0, 1.28, 0)
-scale = Vector3(2.67, 0.075, 0.77)
+scale = Vector3(2.67, 0.075, 0.84)
 mesh = SubResource("Box")
 material_override = SubResource("Mat_light")
 
@@ -212,7 +212,7 @@ material_override = SubResource("Mat_cream")
 
 [node name="ShelfDeck_4" type="MeshInstance3D" parent="Visuals"]
 position = Vector3(0, 1.77, 0)
-scale = Vector3(2.67, 0.075, 0.77)
+scale = Vector3(2.67, 0.075, 0.84)
 mesh = SubResource("Box")
 material_override = SubResource("Mat_light")
 

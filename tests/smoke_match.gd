@@ -104,6 +104,19 @@ func _run() -> void:
 	check(bool(manager.get("timed_match")), "main mode is timed")
 	check(int(manager.call("remaining_ms")) > 290000, "five minute countdown starts")
 	var player: CharacterBody3D = current_scene.get_node("Level/tmpPlayer")
+	var blaster = player.shopper_view.blaster
+	var worker = crew[0]
+	move_test_player(player,Vector3(6.8,1,10.4))
+	worker.position = Vector3(6.8,0.81,6.4)
+	current_scene._fire = true
+	await wait_physics(3)
+	check(blaster.feedback == "Lane clear!" and worker.stun > 0 and worker.collision_layer == 0, "solo shot clears a restocker")
+	var left: float = blaster.remaining
+	current_scene._fire = true
+	await wait_physics(3)
+	check(blaster.remaining < left and blaster.remaining > 4.5, "another click cannot bypass recharge")
+	worker.reset_route()
+	check(worker.collision_layer == 4 and worker.stun == 0, "reset clears staff effects")
 	var display: Node = player.get_node("CarriageArm/CarriageBody/InventoryDisplay")
 	var bay: Area3D = current_scene.get_node("DeliveryBay/Delivery")
 	var dropoff: Area3D = current_scene.get_node("DeliveryBay/Dropoff")
@@ -130,9 +143,9 @@ func _run() -> void:
 			if pickup == null:
 				check(false, "requested product exists")
 				continue
-			var pos := pickup.global_position
+			var pos: Vector3 = pickup.closest_face(player.global_position)
 			check(hud.targets.get(str(item)) == Vector2(pos.x, pos.z), "seeded pin for " + str(item))
-			move_test_player(player, pickup.global_position)
+			move_test_player(player, pos)
 			await wait_physics(12)
 			check(manager.get("collected_items").has(item), "physical pickup: " + str(item))
 		check(hud.targets.size() == 2 and hud.targets.has("Checkout 1") and hud.targets.has("Checkout 2"), "either checkout is valid")

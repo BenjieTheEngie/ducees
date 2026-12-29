@@ -51,7 +51,7 @@ func remove_player(peer_id: int) -> void:
 	orders.erase(peer_id)
 
 
-func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, checkouts: Array[Vector3], loading: Vector3, dropoff: Vector3, now: int, basket: Vector3 = Vector3.INF) -> bool:
+func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, checkouts: Array[Vector3], loading: Vector3, dropoff: Vector3, now: int, basket: Vector3 = Vector3.INF, reverse: Dictionary = {}) -> bool:
 	tick(now)
 	if not active or not orders.has(peer_id) or not position.is_finite():
 		return false
@@ -68,9 +68,13 @@ func evaluate_position(peer_id: int, position: Vector3, pickups: Dictionary, che
 	for item in order.required:
 		if order.collected.has(item) or not pickups.has(item):
 			continue
-		var target: Vector3 = pickups[item]
-		if _near(position, target, PICKUP_RADIUS) or (basket_in_reach and _near(basket, target, PICKUP_RADIUS)):
-			changed = order.collect(item) or changed
+		for face in [pickups, reverse]:
+			if not face.has(item):
+				continue
+			var target: Vector3 = face[item]
+			if _near(position, target, PICKUP_RADIUS) or (basket_in_reach and _near(basket, target, PICKUP_RADIUS)):
+				changed = order.collect(item) or changed
+				break
 
 	for target in checkouts:
 		if _near(position, target, CHECKOUT_RADIUS):

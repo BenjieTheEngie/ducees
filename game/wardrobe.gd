@@ -5,6 +5,18 @@ extends RefCounted
 const Records = preload("res://game/match_records.gd")
 const DEFAULT_HAT := "bill"
 const DEFAULT_OUTFIT := "duckees"
+const DEFAULT_SKIN := "pond"
+# Name, cost, description, shell, trim and duck colors. Gameplay is shared.
+const SKINS := {
+	"pond": ["Pond Pop", 0, "The original Quack Blaster. Every finish fires the same shot.", "087d80","ff9838","ffda44"],
+	"cherry": ["Cherry Cola", 1100, "Cherry red with a cream stripe and a fizzy little copilot.", "bd2439","ffe6bf","ff9254"],
+	"ice": ["Slush Rush", 1850, "Blue raspberry on ice, straight from the fountain.", "2762cb","52f3ff","f0faff"],
+	"kiwi": ["Kiwi Split", 2750, "A fresh cut of lime with a watermelon-pink bill.", "399452","ff5773","d4fa64"],
+	"cosmic": ["Cosmic Berry", 3600, "A midnight shell with electric berry bands.", "6527ae","fc5eb8","73fff3"],
+	"tide": ["High Tide", 4900, "A deep Atlantic blue with rescue-orange rings.", "153968","ff8239","faf7d0"],
+	"mint": ["Mint Chip", 6200, "Chocolate trim, mint glaze and a scoop of vanilla.", "58e4bc","59334a","fff0b3"],
+	"gilt": ["Golden Goose", 9500, "Polished gold and black enamel for the top of the food chain.", "ffba32","242437","fff2ae"]
+}
 const HATS := {
 	"bill": ["Duck Bill", 0, "The house cap. One size fits mall."],
 	"duck": ["Pond Patrol", 0, "A rubber lookout with a very serious job."],
@@ -48,13 +60,16 @@ static func safe_look(value: Variant) -> Dictionary:
 			var clean := {"hat": hat, "outfit": outfit}
 			if is_same(value.get("female"), true):
 				clean["female"] = true
+			var skin: Variant = value.get("skin")
+			if skin is String and SKINS.has(skin) and skin != DEFAULT_SKIN:
+				clean["skin"] = skin
 			return clean
 	return {"hat": DEFAULT_HAT, "outfit": DEFAULT_OUTFIT}
 
 
 static func _read(cfg: ConfigFile) -> Dictionary:
 	var owned: Array[String] = []
-	for catalog in [HATS, OUTFITS]:
+	for catalog in [HATS, OUTFITS, SKINS]:
 		for id in catalog:
 			if catalog[id][1] == 0 or is_same(cfg.get_value("closet", id, false), true):
 				owned.append(id)
@@ -66,8 +81,11 @@ static func _read(cfg: ConfigFile) -> Dictionary:
 	}
 	if is_same(cfg.get_value("wearing", "female", false), true):
 		look["female"] = true
+	var skin := str(cfg.get_value("wearing", "skin", DEFAULT_SKIN))
+	if skin != DEFAULT_SKIN and SKINS.has(skin) and owned.has(skin):
+		look["skin"] = skin
 	var goal: Variant = cfg.get_value("closet_goal", "item", "")
-	if not goal is String or owned.has(goal) or (not HATS.has(goal) and not OUTFITS.has(goal)):
+	if not goal is String or owned.has(goal) or (not HATS.has(goal) and not OUTFITS.has(goal) and not SKINS.has(goal)):
 		goal = ""
 	var balance: Variant = cfg.get_value("profile", "wallet", 0)
 	return {"owned": owned, "goal": goal, "look": look, "wallet": maxi(0, balance) if balance is int else 0,
@@ -84,10 +102,12 @@ static func profile(path: String = Records.PATH) -> Dictionary:
 	return fallback
 
 
-static func price(hat: String, outfit: String, owned: Array) -> int:
-	if not valid_look(hat, outfit):
+static func price(hat: String, outfit: String, owned: Array, skin := DEFAULT_SKIN) -> int:
+	if not valid_look(hat, outfit) or not SKINS.has(skin):
 		return -1
 	var cost: int = 0 if owned.has(hat) else int(HATS[hat][1])
+	if not owned.has(skin):
+		cost += int(SKINS[skin][1])
 	return cost if owned.has(outfit) else cost + int(OUTFITS[outfit][1])
 
 
@@ -104,7 +124,7 @@ static func goal_status(state: Dictionary) -> String:
 	var key: String = state.goal
 	if key.is_empty():
 		return ""
-	var item: Array = HATS[key] if HATS.has(key) else OUTFITS[key]
+	var item: Array = HATS[key] if HATS.has(key) else (SKINS[key] if SKINS.has(key) else OUTFITS[key])
 	var needed: int = int(item[1]) - int(state.wallet)
 	return "%s   /   %s" % [item[0], cash(needed) + " to go" if needed > 0 else "Ready to buy!"]
 
@@ -115,16 +135,16 @@ static func pin(id: String, path: String = Records.PATH) -> bool:
 	if status != OK and status != ERR_FILE_NOT_FOUND:
 		return false
 	var current := _read(cfg)
-	if not current.readable or (not id.is_empty() and (current.owned.has(id) or not (HATS.has(id) or OUTFITS.has(id)))):
+	if not current.readable or (not id.is_empty() and (current.owned.has(id) or not (HATS.has(id) or OUTFITS.has(id) or SKINS.has(id)))):
 		return false
 	cfg.set_value("closet_goal", "item", id)
 	return _save(cfg, path)
 
 
 ## Re-read before committing. A preview or stale confirmation can never
-## create an unquoted charge. Both pieces and wallet share one save.
-static func apply(hat: String, outfit: String, confirmed_cost: int, path: String = Records.PATH, female: Variant = null) -> Dictionary:
-	if not valid_look(hat, outfit):
+## create an unquoted charge. All pieces and wallet share one save.
+static func apply(hat: String, outfit: String, confirmed_cost: int, path: String = Records.PATH, female: Variant = null, skin := DEFAULT_SKIN) -> Dictionary:
+	if not valid_look(hat, outfit) or not SKINS.has(skin):
 		return {"ok": false, "message": "Unknown item."}
 	var cfg := ConfigFile.new()
 	var status := cfg.load(path)
@@ -133,19 +153,20 @@ static func apply(hat: String, outfit: String, confirmed_cost: int, path: String
 	var current := _read(cfg)
 	if not current.readable:
 		return {"ok": false, "message": "Check your wallet save."}
-	var cost := price(hat, outfit, current.owned)
+	var cost := price(hat, outfit, current.owned, skin)
 	if cost != confirmed_cost:
 		return {"ok": false, "message": "Your closet changed. Review the price."}
 	if cost > current.wallet:
 		return {"ok": false, "message": "You need more delivery money."}
-	for id in [hat, outfit]:
+	for id in [hat, outfit, skin]:
 		cfg.set_value("closet", id, true)
 	if female is bool:
 		cfg.set_value("wearing", "female", female)
 	cfg.set_value("wearing", "hat", hat)
+	cfg.set_value("wearing", "skin", skin)
 	cfg.set_value("wearing", "outfit", outfit)
 	cfg.set_value("profile", "wallet", current.wallet - cost)
-	if current.goal == hat or current.goal == outfit:
+	if current.goal == hat or current.goal == outfit or current.goal == skin:
 		cfg.set_value("closet_goal", "item", "")
 	if not _save(cfg, path):
 		return {"ok": false, "message": "Could not save. No purchase made."}

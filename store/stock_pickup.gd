@@ -6,8 +6,36 @@ extends Area3D
 @export var location_hint: String = ""
 
 @onready var marker: Label3D = $Marker
+var reverse_offset := Vector3.ZERO
 var _requested: bool = false
 var _collected: bool = false
+var _shopper: Node3D
+
+
+func add_reverse(offset: Vector3) -> void:
+	if reverse_offset != Vector3.ZERO:
+		return
+	reverse_offset = offset
+	var shape := $CollisionShape3D.duplicate()
+	shape.position = offset
+	add_child(shape)
+
+
+func closest_face(from: Vector3) -> Vector3:
+	var other := global_position + reverse_offset
+	return other if from.distance_squared_to(other) < from.distance_squared_to(global_position) else global_position
+
+
+# Keep just one marker. Two overlapping billboard labels in a narrow lane
+# can obscure both products.
+func follow(shopper: Node3D) -> void:
+	_shopper = shopper
+
+
+func _process(_delta: float) -> void:
+	if marker.visible and reverse_offset != Vector3.ZERO and is_instance_valid(_shopper):
+		marker.position = Vector3.UP * 0.87 + (closest_face(_shopper.global_position) - global_position)
+
 
 
 func _ready() -> void:

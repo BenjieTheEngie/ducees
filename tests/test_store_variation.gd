@@ -55,6 +55,9 @@ func _routes(grid: AStarGrid2D, variant: Node, stock: Node, seed_value: int) -> 
 	var targets := {"Register 1": Vector2(11.85,-7), "Register 2": Vector2(16.05,-7), "Exit": Vector2(6.8,14.5)}
 	for item in stock.get_node("Pickups").get_children():
 		targets[item.name] = Vector2(item.position.x, item.position.z)
+		if item.reverse_offset != Vector3.ZERO:
+			var back: Vector3 = item.position + item.reverse_offset
+			targets[str(item.name) + " reverse"] = Vector2(back.x,back.z)
 	for name in targets:
 		var dest := Vector2i((targets[name] * 4.0).round())
 		check(not grid.get_id_path(Vector2i(24,40),dest).is_empty(), "seed %d path to %s" % [seed_value,name])
@@ -107,7 +110,7 @@ func _run() -> void:
 	stock.queue_free()
 	variant.queue_free()
 	await process_frame
-	for index in [1,2]:
+	for index in [0,1,2]:
 		await _extension(index)
 	print("Duckees variants: ", checks - failures, "/", checks, " passed")
 	quit(0 if failures == 0 else 1)
@@ -125,6 +128,35 @@ func _extension(index: int) -> void:
 	await physics_frame
 	await physics_frame
 	var grid := _base_grid(layout,wing.WIDTHS[index])
+	var stocked := 0
+	for item in stock.get_node("Pickups").get_children():
+		if item.reverse_offset != Vector3.ZERO:
+			stocked += 1
+			check(item.get_child_count() == 3, "two shapes and one marker")
+			var face: Vector3 = item.global_position + item.reverse_offset
+			check(item.closest_face(face) == face and item.closest_face(item.global_position) == item.global_position, "pick correct approach")
+	check(stocked == 16, "all sixteen shelf groceries have a reverse face")
+	var displays := stock.find_children("*","MultiMeshInstance3D",true,false)
+	displays.append_array(wing.find_children("*","MultiMeshInstance3D",true,false))
+	check(not displays.is_empty(), "stock batches exist")
+	var sections := {}
+	for batch in displays:
+		check(batch.multimesh.instance_count == 30, "thirty packages per section")
+		sections[batch.get_parent()] = true
+	check(sections.size() == 36 + [0,20,24][index], "every section has product meshes")
+	# Check actual printed faces, including on headless renderers that
+	# do not retain GPU instance transforms.
+	for section in sections:
+		var sides := Vector2i.ZERO
+		var labels := {}
+		for tag in section.get_children():
+			if tag is Label3D:
+				if tag.position.z > 0 and tag.basis.z.z > 0:
+					sides.y += 1
+				elif tag.position.z < 0 and tag.basis.z.z < 0:
+					sides.x += 1
+				labels[tag.text] = true
+		check(sides == Vector2i(16,16) and labels.size() <= 2, "fifteen outward package labels and one header per face")
 	check(wing.racks.size() == 4*index, "additional shelf count")
 	for seed_number in range(30):
 		variation.apply(seed_number)
