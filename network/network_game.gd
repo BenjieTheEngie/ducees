@@ -2,7 +2,9 @@ extends Node3D
 
 const Phone = preload("res://ui/phone_controls.gd")
 
-## Direct-IP peer-hosted prototype. Only the host simulates movement and
+var direct := preload("res://network/direct_party.gd").new()
+
+## Peer-hosted prototype. Only the host simulates movement and
 ## scores. Clients submit bounded input and receive server snapshots.
 const Authority = preload("res://game/match_authority.gd")
 const Order = preload("res://game/delivery_order.gd")
@@ -98,6 +100,8 @@ func _ready() -> void:
 	lobby_camera.look_at(Vector3(-3, 1.75, -6.7))
 	lobby_camera.make_current()
 	_style_panels()
+	add_child(direct)
+	direct.setup(self)
 	race_hud.name = "RaceHud"
 	hud.add_child(race_hud)
 	S.paint(leave_button, S.CREAM, S.INK, 15)
@@ -132,7 +136,7 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_connected_to_server)
 	multiplayer.connection_failed.connect(_connection_failed)
 	multiplayer.server_disconnected.connect(_server_disconnected)
-	_set_lobby_status("Host a private game or enter the host's IP address.")
+	_set_lobby_status("Host on LAN or enter the host’s IP address.")
 
 
 func _style_panels() -> void:
@@ -205,9 +209,9 @@ static func _private_addresses(addresses: PackedStringArray) -> String:
 
 
 func _set_lobby_status(message: String) -> void:
-	$UI/Lobby/Center/Panel/Content/Title.text = Branch.NAMES[branch_id] + "   /   Party   •   " + _build_id
-	status.text = message
-	if hosting:
+	$UI/Lobby/Center/Panel/Content/Title.text = Branch.NAMES[branch_id] + ("   /   P2P   •   " if direct.selected else "   /   LAN   •   ") + _build_id
+	status.text = message.replace("/4 players", "/2 players") if direct.selected else message
+	if hosting and not direct.selected:
 		status.text += "\nLAN IP    " + _host_addresses if not _host_addresses.is_empty() else "\nShare your computer’s LAN IP with the other players."
 	address_input.visible = not hosting
 	host_button.visible = not connected and not hosting
@@ -227,6 +231,7 @@ func _set_lobby_status(message: String) -> void:
 	var members: Label = $UI/Lobby/Center/Panel/Content/Looks
 	members.text = "\n".join(guest_list)
 	members.visible = not guest_list.is_empty()
+	direct.refresh()
 
 
 func host_game(port: int) -> bool:
@@ -263,21 +268,31 @@ func join_game(address: String, port: int) -> bool:
 
 
 func _connected_to_server() -> void:
+	if direct.selected:
+		direct.linked()
 	_set_lobby_status("Connected. Waiting for the host to start.")
 	if _can_send_to(1):
 		_request_roster.rpc_id(1, Closet.profile(party_records_path).look)
 
 
 func _connection_failed() -> void:
+	if _closing:
+		return
 	_close_connection()
+	if direct.selected:
+		_set_lobby_status("Direct connection failed. Try a fresh invite or switch to LAN.")
+		return
 	_set_lobby_status("Connection failed. Check the host IP, UDP port and firewall.")
 
 
 func _server_disconnected() -> void:
+	if _closing:
+		return
 	if match_finished:
 		# Keep the earned result onscreen, but detach the dead connection.
 		if multiplayer.has_multiplayer_peer():
 			multiplayer.multiplayer_peer = null
+		direct.shutdown()
 		connected = false
 		hosting = false
 		return
@@ -289,14 +304,19 @@ func _peer_connected(peer_id: int) -> void:
 	if not hosting:
 		return
 	if match_running or match_finished:
-		var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-		peer.disconnect_peer(peer_id)
+		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 		return
+	if direct.selected:
+		direct.linked()
 	_broadcast_roster()
 
 
 func _peer_disconnected(peer_id: int) -> void:
 	if _closing or not hosting:
+		return
+	if direct.selected:
+		# Let SceneMultiplayer finish polling before detaching this peer.
+		_direct_departure.call_deferred(direct.peer)
 		return
 	looks.erase(peer_id)
 	if racers.has(peer_id):
@@ -315,6 +335,22 @@ func _peer_disconnected(peer_id: int) -> void:
 		_snapshot_accum = 0.05
 	elif not match_finished:
 		_broadcast_roster.call_deferred()
+
+
+func _direct_departure(old_peer: WebRTCMultiplayerPeer) -> void:
+	if not hosting or direct.peer != old_peer:
+		return
+	if match_finished:
+		$UI/Results/Center/Panel/Content/NextMatch.hide()
+		_closing = true
+		multiplayer.multiplayer_peer = null
+		direct.shutdown()
+		hosting = false
+		connected = false
+		_closing = false
+		return
+	_close_connection()
+	_set_lobby_status("Guest disconnected. Create a fresh invite to play again.")
 
 
 func _broadcast_roster() -> void:
@@ -666,8 +702,12 @@ func _send_snapshot() -> void:
 func _can_send_to(id: int) -> bool:
 	if _closing or not multiplayer.has_multiplayer_peer():
 		return false
-	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	var peer := multiplayer.multiplayer_peer
 	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return false
+	if peer is WebRTCMultiplayerPeer:
+		return peer.has_peer(id) and peer.get_peer(id).get("connected", false)
+	if not peer is ENetMultiplayerPeer:
 		return false
 	var endpoint: ENetPacketPeer = peer.get_peer(id)
 	return endpoint != null and endpoint.get_state() == ENetPacketPeer.STATE_CONNECTED
@@ -899,6 +939,7 @@ func _close_connection() -> void:
 	if multiplayer.has_multiplayer_peer():
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null
+	direct.shutdown()
 	_reset_to_lobby()
 	roster.clear()
 	looks.clear()
@@ -913,6 +954,9 @@ func _return_to_menu() -> void:
 
 
 func _exit_tree() -> void:
+	_closing = true
 	if multiplayer.has_multiplayer_peer() and (hosting or connected):
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null
+	if is_instance_valid(direct):
+		direct.shutdown()

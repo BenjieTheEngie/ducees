@@ -11,6 +11,7 @@ var failures: int = 0
 var checks: int = 0
 var game: Node
 var host_role: bool = false
+var rtc := OS.get_cmdline_user_args().has("--rtc")
 
 
 func _initialize() -> void:
@@ -64,11 +65,57 @@ func _run() -> void:
 	finish()
 
 
+# The test replaces only the two private messages with files in a fresh
+# temporary directory. Both processes use real WebRTC data channels.
+func exchange() -> bool:
+	var dir := OS.get_environment("DUCKEES_SIGNAL_DIR")
+	if dir.is_empty() or not game.direct.switch_btn.visible:
+		check(false, "WebRTC extension and isolated signal directory available")
+		return false
+	var offer := dir.path_join("offer")
+	var answer := dir.path_join("answer")
+	game.direct.switch_btn.pressed.emit()
+	if host_role:
+		game.direct.host(false)
+	else:
+		if not await wait_until(func(): return FileAccess.file_exists(offer), 17000):
+			check(false, "host sends an invite")
+			return false
+		game.direct.accept_code(FileAccess.get_file_as_string(offer), false)
+	if not await wait_until(func(): return not game.direct.code.is_empty(), 16000):
+		check(false, "gather connection information / " + game.status.text)
+		return false
+	var code: String = game.direct.code
+	check(code.length() < 2000, "invite or reply fits a private chat message")
+	var dest := offer if host_role else answer
+	var handle := FileAccess.open(dest + ".tmp", FileAccess.WRITE)
+	handle.store_string(code)
+	handle.close()
+	if DirAccess.rename_absolute(dest + ".tmp", dest) != OK:
+		check(false, "test message delivered")
+		return false
+	if host_role:
+		game.direct.accept_code(code)
+		check(game.direct.code == code and game.status.text.contains("reply"), "host rejects own invite without losing it")
+		if not await wait_until(func(): return FileAccess.file_exists(answer), 17000):
+			check(false, "guest sends a reply")
+			return false
+		game.direct.accept_code(FileAccess.get_file_as_string(answer), false)
+	if not await wait_until(func(): return game.roster.size() == 2, 15000):
+		check(false, "P2P lobby / " + game.status.text)
+		return false
+	check(game.multiplayer.multiplayer_peer is WebRTCMultiplayerPeer and game.direct.code.is_empty(), "direct WebRTC connected and code discarded")
+	return true
+
+
 func run_host() -> void:
-	if not bool(game.call("host_game", PORT)):
+	if rtc:
+		if not await exchange():
+			return
+	elif not bool(game.call("host_game", PORT)):
 		check(false, "host starts ENet server")
 		return
-	check(true, "host starts ENet server")
+	check(true, "host starts party")
 	check(not game.address_input.visible, "host never advertises loopback in the join field")
 	check(game._private_addresses(PackedStringArray(["127.0.0.1","10.0.0.2","10.0.0.2","::1","172.15.0.9","172.31.0.2","172.32.0.9","192.168.0.7","169.254.0.2","192.0.2.8"])) == "10.0.0.2   /   172.31.0.2   /   192.168.0.7", "host hint filters private IPv4 candidates")
 	if not await wait_until(func(): return game.get("roster").size() == 2):
@@ -158,14 +205,20 @@ func run_host() -> void:
 	await create_timer(0.5).timeout
 	game.call("start_match")
 	check(bool(game.get("match_running")), "host starts another match without reconnecting")
-	await create_timer(1.5).timeout
+	if rtc:
+		check(await wait_until(func(): return not game.connected and game.lobby.visible, 15000), "guest exit returns host to lobby")
+	else:
+		await create_timer(1.5).timeout
 
 
 func run_client() -> void:
-	if not bool(game.call("join_game", "127.0.0.1", PORT)):
+	if rtc:
+		if not await exchange():
+			return
+	elif not bool(game.call("join_game", "127.0.0.1", PORT)):
 		check(false, "client starts ENet connection")
 		return
-	check(true, "client starts ENet connection")
+	check(true, "client starts party connection")
 	if not await wait_until(func(): return bool(game.get("match_running")) and not game.get("latest_state").is_empty(), 15000):
 		check(false, "client receives match start and snapshot")
 		return
@@ -221,3 +274,6 @@ func run_client() -> void:
 	check(await wait_until(func(): return bool(game.get("match_running")) and not bool(game.get("match_finished")), 10000), "client joins replay without reconnecting")
 	if bool(game.get("match_running")):
 		check(await wait_until(func(): return int(game.get("latest_state").get("players", {}).get(id, {}).get("earnings", -1)) == 0), "next match starts with fresh score")
+	if rtc:
+		game._close_connection()
+		await create_timer(0.35).timeout
