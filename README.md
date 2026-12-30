@@ -14,15 +14,16 @@ Choose Market (8 aisles), Harbor (12) or Depot (16) beside the order size. The h
 
 ### Windows playtest
 
-The private validation workflow packages a Windows x64 ZIP when run manually or on a master commit containing `[playtest]`. Use the artifact from a successful run. The build code on each lobby should match. Extract the full archive and run Duckees.exe next to Duckees.pck. [START-HERE](docs/playtest.txt) covers controls and a two-to-four-PC playtest. The executable is unsigned. The build uses the official engine template and ships its notices.
+The private validation workflow packages a Windows x64 ZIP when run manually or on a master commit containing `[playtest]`. Use the artifact from a successful run. The build code on each lobby should match. Extract the full archive and keep Duckees.exe, Duckees.pck, webrtc_native.gdextension and the DLL together. [START-HERE](docs/playtest.txt) covers controls and a two-to-four-PC playtest. The executable is unsigned. The build uses the official engine template and ships its notices.
 
 ### Private multiplayer
 
 - All players should run the same commit.
-- Host opens a party on the default UDP port **24567**. Friends enter the host's LAN IP from the lobby and the same port.
-- Once 2–4 players are connected, the host chooses order size and starts the match.
+- **Online P2P for two Windows players** — Open Private party and click Online P2P. Host creates and copies an invite. Guest pastes the invite, copies the reply and sends it back. Host pastes the reply. Exchange complete codes privately with a trusted friend. Both codes include network addresses.
+- **LAN for 2–4 players** — Host opens a party on UDP port **24567**. Friends enter the host's LAN IP from the lobby and the same port.
+- Once both shoppers appear, the host chooses order size and starts the match.
 - Complete the match to receive individual local wallet earnings. The host may select Next Match to keep the party connected.
-- For the first manual test use a trusted LAN. Direct IP is not automatic internet matchmaking; no relay or NAT traversal is implemented.
+- The online test uses WebRTC with Cloudflare STUN and no relay. Some network pairs cannot connect directly. [Setup and troubleshooting](docs/multiplayer_design.md)
 
 ### Controls
 
@@ -54,6 +55,6 @@ Current multiplayer is host-authoritative; solo uses an independent rigid cart a
 
 ## Verification
 
-GitHub Actions runs Godot 4.7.2 headlessly on an isolated active-project copy. It tests practice, solo delivery, host authority, real ENet peers, seeded variation, power-ups, movement, and a scripted shopping-to-delivery drive. Playtest builds repeat the drive against the exported pack and check Windows startup headlessly. Visual quality, comfort and network latency still need manual testing.
+GitHub Actions runs Godot 4.7.2 headlessly on an isolated active-project copy. It tests invite handling, practice, solo delivery, host authority, real ENet peers, seeded variation, power-ups, movement, and a scripted shopping-to-delivery drive. Playtest builds repeat the drive against the exported pack and test two Windows release processes over WebRTC. Visual quality, comfort and network latency still need manual testing.
 
 See [design reference](docs/milanote_design.md), [multiplayer](docs/multiplayer_design.md), and [cart motion](docs/cart_motion.md).

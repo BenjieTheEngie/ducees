@@ -40,3 +40,12 @@ if grep -E 'ERROR:|Parse Error|Failed to load' "$RUNNER_TEMP"/{pack-import,expor
 timeout 60s "$GODOT_BIN" --headless --main-pack "$out/Duckees.pck" --fixed-fps 60 --script "$root/tests/test_party_cart.gd" 2>&1 | tee "$RUNNER_TEMP/pack-route.log"
 if grep -E 'ERROR:|FAIL:' "$RUNNER_TEMP/pack-route.log"; then exit 1; fi
 grep -F 'Duckees physical route:' "$RUNNER_TEMP/pack-route.log"
+
+# Official release templates can ignore --script. Build a CI-only twin with
+# the external SceneTree test driver as main loop. Never ship this pack.
+cd "$root"
+mkdir "$RUNNER_TEMP/party-test"
+{ echo 'class_name DuckeesPeerCheck'; cat tests/smoke_network.gd; } > "$work/peer_check.gd"
+sed -i '/^\[application\]/a run/main_loop_type="DuckeesPeerCheck"' "$work/project.godot"
+timeout 60s "$GODOT_BIN" --headless --path "$work" --import
+timeout 60s "$GODOT_BIN" --headless --path "$work" --export-pack "Windows Desktop" "$RUNNER_TEMP/party-test/Duckees.pck"

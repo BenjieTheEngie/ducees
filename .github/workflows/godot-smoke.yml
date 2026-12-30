@@ -243,17 +243,25 @@ jobs:
           retention-days: 14
           overwrite: true
 
+      - name: Save test-only Windows party driver
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: CI-only-party-driver
+          path: ${{ runner.temp }}/party-test/
+          retention-days: 1
+          overwrite: true
+
   windows-launch:
     needs: package-party
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
     runs-on: windows-2025
     timeout-minutes: 5
     steps:
-      - name: Get external test driver for the packaged game
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Get test-only party driver
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          persist-credentials: false
-          sparse-checkout: tests
+          name: CI-only-party-driver
+          path: party-test
       - name: Retrieve the exact playtest archive
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -290,14 +298,15 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $env:DUCKEES_SIGNAL_DIR = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\messages" | Select-Object -ExpandProperty FullName
-          $script = (Resolve-Path "..\tests\smoke_network.gd").Path.Replace("\", "/")
+          Copy-Item Duckees.exe,*.dll,*.gdextension ..\party-test
+          Set-Location ..\party-test
           $processes = @{}
           try {
             foreach ($role in "host","client") {
-              $processes[$role] = Start-Process -FilePath ".\Duckees.exe" -ArgumentList "--headless","--log-file","$role.log","--script",$script,"--","--$role","--rtc" -PassThru
+              $processes[$role] = Start-Process -FilePath ".\Duckees.exe" -ArgumentList "--headless","--verbose","--log-file","$role.log","--","--$role","--rtc" -PassThru
             }
             foreach ($process in $processes.Values) {
-              if (!$process.WaitForExit(75000)) { throw "Connection test timed out" }
+              if (!$process.WaitForExit(48000)) { throw "Connection test timed out" }
             }
           } finally {
             foreach ($process in $processes.Values) {
