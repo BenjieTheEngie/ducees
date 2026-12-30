@@ -193,7 +193,7 @@ func _process(_delta: float) -> void:
 	if not failure.is_empty():
 		_fail(failure)
 		return
-	if not peer.has_peer(GUEST if game.hosting else HOST):
+	if peer == null or not peer.has_peer(GUEST if game.hosting else HOST):
 		_fail("Direct connection failed. Try a fresh invite or switch to LAN.")
 		return
 	if phase == Phase.GATHER and not local_sdp.is_empty():

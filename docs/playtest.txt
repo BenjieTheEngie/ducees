@@ -1,6 +1,6 @@
 DUCKEES    /    Private Windows playtest
 
-Extract the entire ZIP. Keep Duckees.exe and Duckees.pck in the same
+Extract the entire ZIP. Keep Duckees.exe, Duckees.pck and the DLL in one
 folder and open Duckees.exe. Everyone should use the same build.
 This is an unsigned test build for Windows x64. No Godot install is needed.
 
@@ -49,6 +49,25 @@ Play a Standard match in each camera view. Check the total deliveries,
 where you had to brake, and whether a snag felt unfair. Try one more
 match after pinning a goal. Practice and Van Rally count up. Paid matches count down.
 
+Online P2P for two Windows players
+
+1. Both players open Private party and select Online P2P. Check the build
+   codes match. Choose one person to host.
+2. Host selects Create invite, waits for Copy invite and clicks it.
+   Paste the whole code into a private message to the guest.
+3. Guest copies that message, clicks Paste invite in the game, then
+   Copy reply. Immediately send the reply privately to the host.
+4. Host copies the reply and clicks Paste reply. Wait for both shoppers.
+   Pick Quick shop and Start match. Try Next match after the first round.
+
+Treat both codes as private. They include network addresses. Only accept
+codes from a trusted friend. Cloudflare STUN helps find a direct route.
+No matchmaking or relay is included. If the connection times out, cancel
+and try a fresh invite with the other person hosting. Some networks block
+direct connections. Leave router and firewall protections in place.
+Record the build code, which step failed and the exact status message.
+Do not send the invite or reply in a bug report.
+
 For two to four people on one trusted home network
 
 1. Everyone opens Private party. Compare the build codes at the top.
@@ -76,7 +95,7 @@ The yellow ring highlights the nearest goal by straight-line distance.
 Allow room for the front of your cart. Back up before turning at a wall.
 The host runs the match clock even with the cursor released.
 
-If joining fails, verify the build, IP and port and that both PCs are on
+If LAN joining fails, verify the build, IP and port and that both PCs are on
 the same private LAN. Guest Wi-Fi may isolate devices. This version has
 no internet relay or public matchmaking.
 

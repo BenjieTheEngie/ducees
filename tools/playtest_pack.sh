@@ -28,8 +28,8 @@ timeout 30s "$GODOT_BIN" --headless --path "$work" --script "$root/tools/export_
 test -s "$out/NOTICES.txt"
 {
   echo
-  echo 'WebRTC native 1.2.2-stable, unmodified. Source and component revisions:'
-  echo 'https://github.com/godotengine/webrtc-native/tree/1.2.2-stable/thirdparty'
+  echo 'WebRTC native 1.2.1-stable, unmodified. Source and component revisions:'
+  echo 'https://github.com/godotengine/webrtc-native/tree/1.2.1-stable/thirdparty'
   for license in "$plugin"/LICENSE.*; do echo; echo "$(basename "$license")"; cat "$license"; done
 } >> "$out/NOTICES.txt"
 cp "$root/docs/playtest.txt" "$out/START-HERE.txt"

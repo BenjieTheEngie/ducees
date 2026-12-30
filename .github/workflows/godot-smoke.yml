@@ -78,6 +78,12 @@ jobs:
           fi
           grep -F 'Duckees authority:' "$RUNNER_TEMP/duckees-authority.log"
 
+      - name: Verify invite parsing and session checks
+        run: |
+          set -euo pipefail
+          timeout 20s "$GODOT_BIN" --headless --path "$RUNNER_TEMP/duckees-smoke" --script res://tests/test_invites.gd | tee "$RUNNER_TEMP/invites.log"
+          grep -F 'Duckees invite checks: 8/8 passed' "$RUNNER_TEMP/invites.log"
+
       - name: Exercise two real ENet peers on localhost
         shell: bash
         run: |
@@ -182,6 +188,34 @@ jobs:
           if grep -E 'ERROR:|FAIL:' "$log"; then exit 1; fi
           grep -F 'Duckees physical route:' "$log"
 
+
+  package-party:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Validate project references and layout
+        run: python3 tools/validate_project.py
+
+      - name: Install official Godot 4.7.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip \
+            -o godot.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  godot.zip" | sha256sum -c -
+          unzip -q godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          ./Godot_v4.7.2-stable_linux.x86_64 --version
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+
       # Only download the large template archive when making a playtest.
       - name: Package a private Windows x64 playtest
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
@@ -210,11 +244,16 @@ jobs:
           overwrite: true
 
   windows-launch:
-    needs: static-and-smoke
+    needs: package-party
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))
     runs-on: windows-2025
     timeout-minutes: 5
     steps:
+      - name: Get external test driver for the packaged game
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: tests
       - name: Retrieve the exact playtest archive
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -244,3 +283,31 @@ jobs:
             throw "Error while loading exported game on Windows"
           }
           Write-Output "Duckees Windows x64 launch passed"
+
+      - name: Exercise WebRTC with two Windows release processes
+        shell: pwsh
+        working-directory: game
+        run: |
+          $ErrorActionPreference = "Stop"
+          $env:DUCKEES_SIGNAL_DIR = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\messages" | Select-Object -ExpandProperty FullName
+          $script = (Resolve-Path "..\tests\smoke_network.gd").Path.Replace("\", "/")
+          $processes = @{}
+          try {
+            foreach ($role in "host","client") {
+              $processes[$role] = Start-Process -FilePath ".\Duckees.exe" -ArgumentList "--headless","--log-file","$role.log","--script",$script,"--","--$role","--rtc" -PassThru
+            }
+            foreach ($process in $processes.Values) {
+              if (!$process.WaitForExit(75000)) { throw "Connection test timed out" }
+            }
+          } finally {
+            foreach ($process in $processes.Values) {
+              if (!$process.HasExited) { $process.Kill() }
+            }
+            Get-Content host.log,client.log
+          }
+          foreach ($role in "host","client") {
+            $log = Get-Content "$role.log" -Raw
+            if ($processes[$role].ExitCode -ne 0 -or $log -match "ERROR:|FAIL:" -or $log -notmatch "Duckees network ${role}: [0-9]+/[0-9]+ passed") {
+              throw "Windows WebRTC $role failed"
+            }
+          }
