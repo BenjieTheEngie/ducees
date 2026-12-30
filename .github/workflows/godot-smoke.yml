@@ -231,7 +231,7 @@ jobs:
           unzip -p templates.tpz templates/windows_release_x86_64.exe > playtest/Duckees.exe
           test -s playtest/Duckees.exe
           cd playtest
-          sha256sum Duckees.exe Duckees.pck *.dll NOTICES.txt START-HERE.txt > SHA256SUMS.txt
+          sha256sum Duckees.exe Duckees.pck *.dll *.gdextension NOTICES.txt START-HERE.txt > SHA256SUMS.txt
 
       - name: Save the playtest for repository members
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[playtest]'))

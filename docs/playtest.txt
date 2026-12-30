@@ -1,7 +1,7 @@
 DUCKEES    /    Private Windows playtest
 
-Extract the entire ZIP. Keep Duckees.exe, Duckees.pck and the DLL in one
-folder and open Duckees.exe. Everyone should use the same build.
+Extract the entire ZIP. Keep the .exe, .pck, .gdextension and .dll
+together and open Duckees.exe. Everyone should use the same build.
 This is an unsigned test build for Windows x64. No Godot install is needed.
 
 Pick Market (8 aisles), Harbor (12) or Depot (16) in the left selector.

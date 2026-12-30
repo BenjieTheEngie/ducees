@@ -42,6 +42,10 @@ func _button(parent: Control, caption: String, action: Callable, bg: Color, fg: 
 
 func setup(level) -> void:
 	game = level
+	if OS.has_feature("windows") and not OS.has_feature("editor") and not ClassDB.class_exists("WebRTCLibPeerConnection"):
+		var path := OS.get_executable_path().get_base_dir().path_join("webrtc_native.gdextension")
+		if FileAccess.file_exists(path):
+			GDExtensionManager.load_extension(path)
 	var content: VBoxContainer = game.status.get_parent()
 	content.custom_minimum_size.x = 500
 	switch_btn = _button(content, "Online P2P    •    2 players", toggle, S.NAVY, S.PAPER)
